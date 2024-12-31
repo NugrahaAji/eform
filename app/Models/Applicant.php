@@ -7,7 +7,7 @@ use Jenssegers\Mongodb\Eloquent\Model;
 class Applicant extends Model
 {
     protected $connection = 'mongodb';
-    protected $table = 'applicant';
+    protected $collection = 'applicant';
 
     protected $fillable = [
         'nik',

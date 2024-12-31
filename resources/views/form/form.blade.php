@@ -50,13 +50,11 @@
             <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Provinsi</label>
               <div class="form-group">
-                <select name="provinsi_tinggal" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option></option>
-                  <option>Aceh</option>
-                  <option>Sumatera Utara</option>
-                  <option>Sumatera Barat</option>
-                  <option>Riau</option>
-                  <option>Lampung</option>
+                <select name="provinsi_tinggal" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Provinsi</option>
+                  @foreach ($provinsi as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -67,13 +65,11 @@
             <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Kabupaten/Kota</label>
               <div class="form-group">
-                <select name="kabupaten_tinggal" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option></option>
-                  <option>Bandar Lampung</option>
-                  <option>Bandar Jaya</option>
-                  <option>Metro</option>
-                  <option>Pringsewu</option>
-                  <option>Sukadana</option>
+                <select name="kabupaten_tinggal" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Kabupaten/Kota</option>
+                  @foreach ($kabupaten as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -84,12 +80,11 @@
             <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Kecamatan</label>
               <div class="form-group">
-                <select name="kecamatan_tinggal" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option>Tanjung Senang</option>
-                  <option>Tanjung Karang</option>
-                  <option>Telung Betung</option>
-                  <option>Antasari</option>
-                  <option>Rajabasa</option>
+                <select name="kecamatan_tinggal" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Kecamatan</option>
+                  @foreach ($kecamatan as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -109,16 +104,14 @@
           </div>
 
           <div class="form-row">
-            <div class="col-md-4 mb-3">
+          <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Provinsi</label>
               <div class="form-group">
-                <select name="provinsi_usaha" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option></option>
-                  <option>Aceh</option>
-                  <option>Sumatera Utara</option>
-                  <option>Sumatera Barat</option>
-                  <option>Riau</option>
-                  <option>Lampung</option>
+                <select name="provinsi_usaha" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Provinsi</option>
+                  @foreach ($provinsi as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -129,13 +122,11 @@
             <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Kabupaten/Kota</label>
               <div class="form-group">
-                <select name="kabupaten_usaha" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option></option>
-                  <option>Bandar Lampung</option>
-                  <option>Bandar Jaya</option>
-                  <option>Metro</option>
-                  <option>Pringsewu</option>
-                  <option>Sukadana</option>
+                <select name="kabupaten_usaha" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Kabupaten/Kota</option>
+                  @foreach ($kabupaten as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -146,12 +137,11 @@
             <div class="col-md-4 mb-3">
               <label for="validationTooltip03">Kecamatan</label>
               <div class="form-group">
-                <select name="kecamatan_usaha" class="form-control" id="exampleFormControlSelect1" type="text" required>
-                  <option>Tanjung Senang</option>
-                  <option>Tanjung Karang</option>
-                  <option>Telung Betung</option>
-                  <option>Antasari</option>
-                  <option>Rajabasa</option>
+                <select name="kecamatan_usaha" class="form-control" id="exampleFormControlSelect1" required>
+                  <option value="" disabled selected>Pilih Kecamatan</option>
+                  @foreach ($kecamatan as $item)
+                    <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="invalid-tooltip">
@@ -187,9 +177,19 @@
             <input name="jumlah_kredit" type="number" class="form-control" id="formGroupExampleInput2" placeholder="Jumlah Kredit">
           </div>
 
-          <div class="mb-3">
+          <!-- <div class="mb-3">
             <label for="formGroupExampleInput2" class="form-label">Jangka Waktu</label>
             <input name="jangka_waktu" type="number" class="form-control" id="formGroupExampleInput2" placeholder="Jangka Waktu">
+          </div> -->
+          
+          <div class="mb-3">
+            <label for="exampleFormControlSelect1">Jangka Waktu</label>
+            <select name="jangka_waktu" class="form-control" id="exampleFormControlSelect1">
+              <option></option>
+              <option>6 Bulan</option>
+              <option>9 Bulan</option>
+              <option>12 Bulan</option>
+            </select>
           </div>
 
           <div class="mb-3">
@@ -265,15 +265,12 @@
 
           <label for="exampleFormControlSelect1">Wilayah Pengajuan di Bank Lampung</label>
           <select name="wilayah_pengajuan" class="form-control" id="exampleFormControlSelect1">
-            <option></option>
-            <option>Bandar Lampung</option>
-            <option>Pringsewu</option>
-            <option>Sukadana</option>
-            <option>Metro</option>
-            <option>Panjanga</option>
+            <option value="" disabled selected>Pilih Wilayah</option>
+            @foreach ($wilayah as $item)
+              <option value="{{ $item->wilayah }}">{{ $item->wilayah }}</option>
+            @endforeach
           </select>
         </div>
-
       </div>
 
 

@@ -25,26 +25,148 @@
 	<link rel="stylesheet" href="../../assets/css/demo.css">
 </head>
 <body>
-	<div class="wrapper">
-    @yield('content')
+    
+<div class="main-header">
+        <!-- Logo Header -->
+        <div class="logo-header" data-background-color="blue">
+            <a href="{{ url('accountofficer/home') }}" class="logo">
+                <img src="../../assets/img/logo.svg" alt="navbar brand" class="navbar-brand">
+            </a>
+            <div class="nav-toggle">
+                <button class="btn btn-toggle toggle-sidebar">
+                    <i class="icon-menu"></i>
+                </button>
+            </div>
+        </div>
+        <!-- End Logo Header -->
 
-        <footer class="footer">
+        <!-- Navbar Header -->
+        <nav class="navbar navbar-header navbar-expand-lg" data-background-color="blue2">
             <div class="container-fluid">
-                <nav class="pull-left">
-                    <ul class="nav">
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">
-                                Kredit
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-danger">Logout</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary">Login</a>
+                @endauth
+            </div>
+        </nav>
+        <!-- End Navbar -->
+    </div>
+
+    <!-- Sidebar -->
+    @auth
+        <div class="sidebar sidebar-style-2">
+            <div class="sidebar-wrapper scrollbar scrollbar-inner">
+                <div class="sidebar-content">
+                    <ul class="nav nav-primary">
+                        <li class="nav-item active">
+                            <a href="{{ url('accountofficer/home') }}">
+                                <i class="fas fa-home"></i>
+                                <p>Home</p>
                             </a>
                         </li>
+                        <!-- Other menu items -->
                     </ul>
-                </nav>
-                <div class="copyright ml-auto">
-                    2018, made with <i class="fa fa-heart heart text-danger"></i> by <a href="#">ASE</a>
                 </div>
             </div>
-        </footer>
+        </div>
+    @endauth
+    
+    <!-- Sidebar -->
+    <div class="sidebar sidebar-style-2">
+        <div class="sidebar-wrapper scrollbar scrollbar-inner">
+            <div class="sidebar-content">
+                <div class="user">
+                    <div class="avatar-sm float-left mr-2">
+                        <img src="../../assets/img/profile.jpg" alt="..." class="avatar-img rounded-circle">
+                    </div>
+                    <div class="info">
+                        <a data-toggle="collapse" href="#collapseExample" aria-expanded="true">
+								<span>
+									Hizrian
+									<span class="user-level">Administrator</span>
+									<span class="caret"></span>
+								</span>
+                        </a>
+                        <div class="clearfix"></div>
+
+                        <div class="collapse in" id="collapseExample">
+                            <ul class="nav">
+                                <li>
+                                    <a href="#profile">
+                                        <span class="link-collapse">My Profile</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#edit">
+                                        <span class="link-collapse">Edit Profile</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#settings">
+                                        <span class="link-collapse">Settings</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <ul class="nav nav-primary">
+                    <li class="nav-item active">
+                        <a href="{{ url('admin/') }}" class="collapsed" aria-expanded="false">
+                            <i class="fas fa-home"></i>
+                            <p>Home</p>
+                        </a>
+                    </li>
+                    <li class="nav-section">
+							<span class="sidebar-mini-icon">
+								<i class="fa fa-ellipsis-h"></i>
+							</span>
+                        <h4 class="text-section">E-Form</h4>
+                    <li class="nav-item">
+                        <a href="{{ url('admin/incoming') }}">
+                            <i class="fas fa-table"></i>
+                            <p>Incoming</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.formsubmission') }}">
+                            <i class="fas fa-file-alt"></i>
+                            <p>Form Submission</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.pengaduan') }}">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>Pengaduan Layanan</p>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </div>
+    
+    @yield('content')
+    
+    <footer class="footer">
+        <div class="container-fluid">
+            <!-- <nav class="pull-left">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Kredit
+                        </a>
+                    </li>
+                </ul>
+            </nav> -->
+            <div class="copyright ml-auto">
+                2024, made with <i class="fa fa-heart heart text-danger"></i> by <a href="#">ASE</a>
+            </div>
+        </div>
+    </footer>
 
     <!-- Custom template | don't include it in your project! -->
     <div class="custom-template">

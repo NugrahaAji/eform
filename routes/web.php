@@ -8,6 +8,10 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\TestController;
+use App\Http\Controllers\SetorController;
+use App\Http\Controllers\TarikController;
+use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +30,8 @@ Route::get('/tes', function () {
 Route::get('/', HomeController::class);
 Route::get('/kredit', KreditController::class);
 //Route::get('/kredit', Kredit2Controller::class);
-Route::get('/form', FormController::class);
+Route::get('/form', [FormController::class, 'create'])->name('form.create');
+Route::post('/form', [FormController::class, 'store'])->name('form.store');
 Route::get('/info', function () {
     return view('info');
 });
@@ -49,7 +54,41 @@ Route::get('/h2', function () {
 Route::resource('/test', TestController::class);
 Route::resource('/mahasiswa',MahasiswaController::class);
 
+//Setor Tunai
+Route::get('/setor', SetorController::class);
+
+//Tarik Tunai
+Route::get('/tarik', TarikController::class);
+Route::post('/form-submit', [TarikController::class, 'store'])->name('form.store');
+
+//Pengaduan
+Route::get('/pengaduan', function () {
+    return view('pengaduan');
+})->name('pengaduan.page');
+
+Route::post('/pengaduan-submit', [PengaduanController::class, 'store'])->name('pengaduan.submit');
+
 // Account officer
-Route::get('/admin', [AccountOfficerController::class, 'incoming']);
-Route::get('/admin/in', [AccountOfficerController::class, 'incoming']);
-Route::get('/admin/detail/{id}', [AccountOfficerController::class, 'detail']);
+Route::prefix('admin')->group(function () {
+    Route::get('/', function () {
+        return view('accountofficer.index'); // Dashboard utama
+    })->name('admin.index');
+
+    Route::get('/incoming', [AccountOfficerController::class, 'incoming'])->name('admin.incoming'); 
+
+    Route::get('/formsubmission', [AccountOfficerController::class, 'FormSubmission'])->name('admin.formsubmission'); 
+
+    Route::get('/pengaduan', [AccountOfficerController::class, 'pengaduan'])->name('admin.pengaduan');
+});
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Proteksi rute admin
+Route::middleware('auth')->group(function () {
+    Route::get('/admin', function () {
+        return view('accountofficer.index'); // Halaman admin home
+    })->name('admin.index');
+});
+
