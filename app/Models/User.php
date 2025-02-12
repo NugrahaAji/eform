@@ -3,16 +3,29 @@
 namespace App\Models;
 
 use Jenssegers\Mongodb\Eloquent\Model;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 
 class User extends Model implements AuthenticatableContract
 {
     use Authenticatable;
 
-    protected $connection = 'mongodb';
     protected $collection = 'users';
-    protected $fillable = ['email', 'password'];
+    protected $connection = 'mongodb';
 
-    protected $hidden = ['password'];
+    protected $fillable = [
+        'username',
+        'password',
+        'role',
+        'officeCode',
+    ];
+
+    protected $hidden = [
+        'password',
+    ];
+
+    public function setPasswordAttribute($value)
+    {
+        $this->attributes['password'] = bcrypt($value);
+    }
 }

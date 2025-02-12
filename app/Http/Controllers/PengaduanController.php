@@ -3,26 +3,51 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Pengaduan;
+use App\Models\Complaint;
 
 class PengaduanController extends Controller
 {
-
-    public function __invoke()
+    public function index()
     {
-        echo view('pengaduan');
+        return view('pengaduan.pengaduan');
     }
+
     public function store(Request $request)
-{
-    $validatedData = $request->validate([
-        'nama_lengkap' => 'required|string|max:255',
-        'no_hp'        => 'required|string|max:20',
-        'email'        => 'required|email|max:255',
-        'laporan'      => 'required|string',
-    ]);
+    {
+        $validatedData = $request->validate([
+            'fullName'           => 'required|string|max:255',
+            'phoneNumber'        => 'required|string|max:255',
+            'email'              => 'required|email|max:255',
+            'complaint'          => 'required|string',
+        ]);
 
-    Pengaduan::create($validatedData);
+        $validatedData['status'] = 'Menunggu';
+        
+        Complaint::create($validatedData);
 
-    return redirect()->back()->with('success', 'Pengaduan berhasil disimpan!');
-}
+        session([
+            'fullName'           => $request->fullName,
+            'phoneNumber'        => $request->phoneNumber,
+            'email'              => $request->email,
+            'complaint'          => $request->complaint,
+        ]);
+
+        return view('popup.popup3');
+    }
+    
+    public function validation(Request $request)
+    {
+        $validatedData = $request->validate([
+            'fullName'           => 'required|string|max:255',
+            'phoneNumber' => 'required|string|max:255',
+            'email'              => 'required|email|max:255',
+            'complaint'          => 'required|string',
+        ]);
+
+        session(['formData' => $validatedData]);
+
+        $storeRoute = route('pengaduan.store');
+
+        return view('popup.validation', ['formData' => $validatedData, 'storeRoute' => $storeRoute]);
+    }
 }

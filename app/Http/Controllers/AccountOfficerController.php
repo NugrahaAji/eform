@@ -6,33 +6,27 @@ use Illuminate\Http\Request;
 use App\Models\Applicant;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
-use App\Models\FormSubmission;
-use App\Models\Pengaduan;
+use App\Models\Transaction; 
 
+use App\Models\Withdraw;   // Model untuk tabel withdraw
+use App\Models\Deposit;    // Model untuk tabel deposit
+use App\Models\Complaint;  // Model untuk tabel complaint
+
+// AccountOfficerController.php
 class AccountOfficerController extends Controller
 {
-    //
     public function index()
     {
-        // get overall data from database
-        return view('accountofficer.index');
-    }
+        // Mengambil jumlah transaksi untuk setiap kategori menggunakan model yang sesuai
+        $tarikTunai = Withdraw::count();    // Menghitung jumlah data di tabel withdraw
+        $setorTunai = Deposit::count();     // Menghitung jumlah data di tabel deposit
+        $pengaduanOnline = Complaint::count(); // Menghitung jumlah data di tabel complaint
+        $pengajuanKredit = Applicant::count(); // Menghitung jumlah data di tabel applicant
 
-    public function incoming()
-    {
-        $applicant = Applicant::all(); // Data dari tabel Incoming
-        return view('accountofficer.incoming', compact('applicant'));
+        // Mengirim data ke view
+        return view('accountofficer.adminsuper.index', compact('tarikTunai', 'setorTunai', 'pengaduanOnline', 'pengajuanKredit'));
     }
-
-    public function formSubmission()
-    {
-        $formSubmissions = FormSubmission::all(); // Data dari tabel FormSubmission
-        return view('accountofficer.formsubmission', compact('formSubmissions'));
-    }
-
-    public function pengaduan()
-    {
-        $pengaduan = Pengaduan::all(); // Ambil semua data pengaduan dari database
-        return view('accountofficer.pengaduan', compact('pengaduan'));
-    }
+   
 }
+
+
