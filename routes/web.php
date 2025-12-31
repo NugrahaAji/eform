@@ -23,10 +23,11 @@ use App\Http\Controllers\TellerController;
 use App\Http\Controllers\AccountController;
 use Mews\Captcha\Facades\Captcha;
 
-Route::get('/tes', function () {
-    return view('tes');
-});
-Route::get('/', HomeController::class);
+use App\Http\Controllers\Guest\HomepageController;
+
+Route::get('/', [HomepageController::class, 'index'])->name('homepage');
+
+
 
 Route::get('/info', function () {
     return view('info');
