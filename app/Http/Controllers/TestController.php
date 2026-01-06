@@ -2,121 +2,197 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Applicant;
+use App\Services\ProvinceService;
 use Illuminate\Http\Request;
-use PDF;
 
 class TestController extends Controller
 {
+    protected $provinceService;
+
+    public function __construct(ProvinceService $provinceService)
+    {
+        $this->provinceService = $provinceService;
+    }
+
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Display a listing of provinces
      */
     public function index()
     {
-        //
-        echo 'test';
+        $provinces = $this->provinceService->getAllProvinces();
+        $stats = $this->provinceService->getStatistics();
+
+        return view('test.index', [
+            'provinces' => $provinces,
+            'totalProvinces' => $stats['total_provinces'],
+            'totalCities' => $stats['total_cities'],
+            'totalDistricts' => $stats['total_districts']
+        ]);
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Display the specified province with cities
      */
-    public function create(Applicant $applicant)
+    public function show($id)
     {
-        echo($applicant);
-        $tes = Applicant::find($applicant->_id);
-        echo($tes);
-        
-        $pdf = PDF::loadView('tiket.cetak', compact('tes'));
-        return $pdf->stream('tkt.pdf');
-        //return view('test.create');
+        $province = $this->provinceService->getProvinceById($id);
+
+        if (!$province) {
+            abort(404);
+        }
+
+        return view('test.show', compact('province'));
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * Display city detail with districts
      */
-    public function store(Request $request)
+    public function showCity($provinceId, $cityId)
     {
+        $result = $this->provinceService->getCityDetail($provinceId, $cityId);
 
-        //echo ($request);
-        //echo ($request->nama_lengkap);
-        Applicant::create($request->all());
-        //echo ($request);
-        return view('tiket.show', compact('request'));
-        //return view('mahasiswa', compact('mahasiswa'));
-        
-        //return view('tiket.show', compact('request'));
-        //
-        //echo view('layout.header2');
-        //echo view('home');
-        //echo view('layout.footer2');
+        if (!$result) {
+            abort(404);
+        }
+
+        return view('test.kota', [
+            'province' => $result['province'],
+            'city' => $result['city']
+        ]);
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Applicant  $applicant
-     * @return \Illuminate\Http\Response
+     * API: Get all provinces
      */
-    public function show(Applicant $applicant)
+    public function apiIndex()
     {
-        //echo ('masuk show');
-        /*$mahasiswa = [
-            "Didik Prabowo",
-            "Prabowo Didik",
-            "Mas Didik Prabowo",
-            "Didik Prabowo Mas"
-        ];*/
-        //$pdf = PDF::loadView('mahasiswa', compact('mahasiswa'));
-        //return $pdf->stream('mahasiswa.pdf');
-        //$applicant = Applicant::find($applicant);
-        //echo ($tes);
-        //echo ('test');
-        $applicant = Applicant::all();
-        
-        //echo ($applicant);
-        //return view('tiket.print', compact('applicant'));
-        $pdf = PDF::loadView('tiket.print', compact('applicant'));
-        return $pdf->stream('tiket.pdf');
+        $provinces = $this->provinceService->getAllProvinces();
+
+        return response()->json([
+            'status' => true,
+            'data' => $provinces
+        ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Applicant  $applicant
-     * @return \Illuminate\Http\Response
+     * API: Get province by ID
      */
-    public function edit(Applicant $applicant)
+    public function apiShow($id)
     {
-        //
+        $province = $this->provinceService->getProvinceById($id);
+
+        if (!$province) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Province not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $province
+        ]);
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Applicant  $applicant
-     * @return \Illuminate\Http\Response
+     * API: Get cities in province
      */
-    public function update(Request $request, Applicant $applicant)
+    public function apiCities($id)
     {
-        //
+        $result = $this->provinceService->getCitiesInProvince($id);
+
+        if (!$result) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Province not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result
+        ]);
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Applicant  $applicant
-     * @return \Illuminate\Http\Response
+     * API: Get city detail
      */
-    public function destroy(Applicant $applicant)
+    public function apiCity($provinceId, $cityId)
     {
-        //
+        $result = $this->provinceService->getCityDetail($provinceId, $cityId);
+
+        if (!$result) {
+            return response()->json([
+                'status' => false,
+                'message' => 'City not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result
+        ]);
+    }
+
+    /**
+     * API: Get districts in city
+     */
+    public function apiDistricts($provinceId, $cityId)
+    {
+        $result = $this->provinceService->getDistrictsInCity($provinceId, $cityId);
+
+        if (!$result) {
+            return response()->json([
+                'status' => false,
+                'message' => 'City not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result
+        ]);
+    }
+
+    /**
+     * API: Get all districts from province
+     */
+    public function apiAllDistricts($id)
+    {
+        $result = $this->provinceService->getAllDistrictsFromProvince($id);
+
+        if (!$result) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Province not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result
+        ]);
+    }
+
+    /**
+     * API: Search province by name
+     */
+    public function apiSearch(Request $request)
+    {
+        $name = $request->input('name');
+
+        if (!$name) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Name parameter is required'
+            ], 400);
+        }
+
+        $provinces = $this->provinceService->searchProvinces($name);
+
+        return response()->json([
+            'status' => true,
+            'data' => $provinces
+        ]);
     }
 }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Kredit2Controller;
 use App\Http\Controllers\KreditController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\SetorController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\FormKreditController;
@@ -22,6 +21,26 @@ use App\Http\Controllers\CSController;
 use App\Http\Controllers\TellerController;
 use App\Http\Controllers\AccountController;
 use Mews\Captcha\Facades\Captcha;
+
+use App\Http\Controllers\TestController;
+
+
+// Web Routes
+Route::get('/', [TestController::class, 'index']);
+Route::get('/test', [TestController::class, 'index']);
+Route::get('/test/{id}', [TestController::class, 'show']);
+Route::get('/test/{province_id}/cities/{city_id}', [TestController::class, 'showCity']);
+
+// API Routes
+Route::prefix('api')->group(function () {
+    Route::get('/provinces', [TestController::class, 'apiIndex']);
+    Route::get('/provinces/search', [TestController::class, 'apiSearch']);
+    Route::get('/provinces/{id}', [TestController::class, 'apiShow']);
+    Route::get('/provinces/{id}/cities', [TestController::class, 'apiCities']);
+    Route::get('/provinces/{id}/districts', [TestController::class, 'apiAllDistricts']);
+    Route::get('/provinces/{province_id}/cities/{city_id}', [TestController::class, 'apiCity']);
+    Route::get('/provinces/{province_id}/cities/{city_id}/districts', [TestController::class, 'apiDistricts']);
+});
 
 Route::get('/tes', function () {
     return view('tes');
@@ -93,7 +112,7 @@ Route::get('/tentang-kami', TentangKamiController::class);
 // Login Account officer
 Route::get('/login-admin', [LoginController::class, 'index'])->name('login');
 Route::post('/login-admin', [LoginController::class, 'login'])->name('login.submit');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); 
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->name('update.password');
 Route::post('/update-photo-image', [LoginController::class, 'updatePhoto'])->name('profile.update.photo');
 
@@ -212,7 +231,7 @@ Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
 //     // Route::get('/cash-withdrawal', function () {
 //     //     return view('accountofficer.helpdesk.cash_withdrawal');
 //     // });
-    
+
 
 // //Kredit
 // Route::get('/kredit', [KreditController::class,'index']);
@@ -281,7 +300,7 @@ Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
 //     Route::get('/detail-data-setor-tunai', function () {
 //         return view('accountofficer.teller.setor.detail_data_setor_tunai');
 //     });
-//     //History 
+//     //History
 //     Route::get('/history-teller', function () {
 //         return view('accountofficer.teller.history.history_teller');
 //     });
