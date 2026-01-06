@@ -27,14 +27,27 @@ use App\Http\Controllers\Guest\HomepageController;
 
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 
-
-
-Route::get('/info', function () {
-    return view('info');
+Route::get('/kredit', function () {
+    return view('.guest.kreditusaha');
 });
+
+Route::get('/404', function () {
+    return view('errors.404');
+});
+
+Route::get('/403', function () {
+    return view('errors.403');
+});
+
+Route::get('/500', function () {
+    return view('errors.500');
+});
+
 Route::get('/form1', function () {
     return view('form');
 });
+
+
 Route::get('/form2', function () {
     return view('form2');
 });
@@ -52,7 +65,7 @@ Route::resource('/test', TestController::class);
 Route::resource('/mahasiswa',MahasiswaController::class);
 
 //Kredit
-Route::get('/kredit', [KreditController::class,'index']);
+
 Route::get('/form-kredit', [FormKreditController::class, 'create'])->name('kredit.create');
 Route::post('/form-kredit/store', [FormKreditController::class, 'store'])->name('kredit.store');
 Route::post('/form-kredit/validation', [FormKreditController::class, 'validation'])->name('kredit.validation');
