@@ -24,17 +24,25 @@ use App\Http\Controllers\AccountController;
 use Mews\Captcha\Facades\Captcha;
 
 use App\Http\Controllers\Guest\HomepageController;
-use App\Http\Controllers\Guest\BusinessCreditController;
+use App\Http\Controllers\Guest\BusinessCreditsController;
 
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
-Route::get('/kredit-aneka-usaha', [BusinessCreditController::class, 'index'])->name('kredit');
+Route::get('/kredit-aneka-usaha', [BusinessCreditsController::class, 'index'])->name('kredit');
+
+Route::get('/proses-peninjauan', function () {
+    return view('guest.businesscredits.review');
+});
+
+Route::get('/peninjauan-sukses', function () {
+    return view('guest.businesscredits.applysuccess');
+});
 
 Route::get('/404', function () {
     return view('errors.404');
 });
 
-Route::get('/report', function () {
-    return view('guest.report.report');
+Route::get('/pengaduan', function () {
+    return view('guest.complain.complainform');
 });
 
 Route::get('/403', function () {
@@ -45,10 +53,10 @@ Route::get('/500', function () {
     return view('errors.500');
 });
 
+
 Route::get('/form1', function () {
     return view('form');
 });
-
 
 Route::get('/form2', function () {
     return view('form2');
@@ -88,7 +96,7 @@ Route::post('/form-tarik-tunai/validation', [FormTarikController::class, 'valida
 Route::get('/download-pdf/tarik/{queueNumber}', [FormTarikController::class, 'downloadPDF'])->name('tarik.pdf');
 
 //Pengaduan
-Route::get('/pengaduan',[PengaduanController::class, 'index']);
+// Route::get('/pengaduan',[PengaduanController::class, 'index']);
 Route::post('/pengaduan/store', [PengaduanController::class, 'store'])->name('pengaduan.store');
 Route::post('/pengaduan/validation', [PengaduanController::class, 'validation'])->name('pengaduan.validation');
 

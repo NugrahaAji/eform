@@ -6,7 +6,7 @@
       {{-- KOLOM KIRI - INFO PERUSAHAAN --}}
       <div class="md:max-w-md">
         <div class="flex items-center gap-3 mb-4">
-          <img src="{{ asset('assets/images/logoEFormWhite.svg') }}"
+          <img src="{{ asset('assets/images/EFormWhite.svg') }}"
                alt="Bank Lampung"
                class="h-28" />
         </div>

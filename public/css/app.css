@@ -1100,6 +1100,18 @@
   .bg-\[url\(\'\/assets\/images\/Ajukan\.png\'\)\] {
     background-image: url('/assets/images/Ajukan.png');
   }
+  .bg-\[url\(\'\/assets\/images\/Aplly\.png\'\)\] {
+    background-image: url('/assets/images/Aplly.png');
+  }
+  .bg-\[url\(\'\/assets\/images\/Apply\.png\'\)\] {
+    background-image: url('/assets/images/Apply.png');
+  }
+  .bg-\[url\(\'\/assets\/images\/BackgorundApply\.png\'\)\] {
+    background-image: url('/assets/images/BackgorundApply.png');
+  }
+  .bg-\[url\(\'\/assets\/images\/BackgroundApply\.png\'\)\] {
+    background-image: url('/assets/images/BackgroundApply.png');
+  }
   .from-\[\#155DFC\/49\%\] {
     --tw-gradient-from: #155DFC/49%;
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));

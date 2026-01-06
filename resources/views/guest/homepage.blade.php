@@ -56,13 +56,13 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-9 mx-auto">
 
       {{-- Benefit 1 --}}
-      <img src="{{ asset('assets/images/GratisAdmin.png') }}" alt="Gratis Admin">
+      <img src="{{ asset('assets/images/AdminFree.png') }}" alt="Gratis Admin">
 
       {{-- Benefit 2 --}}
-      <img src="{{ asset('assets/images/SukuBunga.png') }}" alt="Suku Bunga">
+      <img src="{{ asset('assets/images/InterestRate.png') }}" alt="Suku Bunga">
 
       {{-- Benefit 3 --}}
-      <img src="{{ asset('assets/images/TenorBulan.png') }}" alt="Tenor Bulan">
+      <img src="{{ asset('assets/images/Tenor.png') }}" alt="Tenor Bulan">
     </div>
   </div>
 </section>
