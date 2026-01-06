@@ -1,20 +1,20 @@
 <footer class="bg-[#155DFC] text-white">
-  <div class="max-w-7xl mx-auto px-4 md:px-6 min-h-[358px] py-12">
-    
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6 min-h-[358px] py-12">
+
     <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-[11px]">
-      
+
       {{-- KOLOM KIRI - INFO PERUSAHAAN --}}
       <div class="md:max-w-md">
         <div class="flex items-center gap-3 mb-4">
-          <img src="{{ asset('assets/images/logoEFormWhite.svg') }}" 
-               alt="Bank Lampung" 
+          <img src="{{ asset('assets/images/logoEFormWhite.svg') }}"
+               alt="Bank Lampung"
                class="h-28" />
         </div>
-        
+
         <p class="text-sm font-normal leading-relaxed text-white">
           Jl. Wolter Monginsidi No.182, Teluk Betung, Kota Bandar Lampung, Lampung 35211, Indonesia
         </p>
-        
+
         <p class="text-sm text-white font-normal mb-5">
           Call Center: <a href="tel:1500575" class="font-normal text-white underline">1500575</a>
         </p>
@@ -22,7 +22,7 @@
 
       {{-- KOLOM KANAN - MENU NAVIGASI --}}
       <div class="grid grid-cols-3 gap-6 md:gap-10 text-base font-normal">
-        
+
         {{-- Perusahaan --}}
         <div>
           <h4 class="text-lg font-semibold text-white mb-2">Perusahaan</h4>
@@ -75,7 +75,7 @@
 
     {{-- SOCIAL MEDIA ICONS --}}
     <div class="mt-10 flex justify-center gap-6">
-      <a href="https://twitter.com/banklampung" 
+      <a href="https://twitter.com/banklampung"
          target="_blank"
          class="hover:text-white transition"
          aria-label="Twitter">
@@ -84,7 +84,7 @@
         </svg>
       </a>
 
-      <a href="https://youtube.com/banklampung" 
+      <a href="https://youtube.com/banklampung"
          target="_blank"
          class="hover:text-white transition"
          aria-label="YouTube">
@@ -93,7 +93,7 @@
         </svg>
       </a>
 
-      <a href="https://instagram.com/banklampung" 
+      <a href="https://instagram.com/banklampung"
          target="_blank"
          class="hover:text-white transition"
          aria-label="Instagram">
@@ -104,7 +104,7 @@
         </svg>
       </a>
 
-      <a href="https://github.com/banklampung" 
+      <a href="https://github.com/banklampung"
          target="_blank"
          class="hover:text-white transition"
          aria-label="GitHub">

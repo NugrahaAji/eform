@@ -3,8 +3,8 @@
 @section('title', 'Pengaduan - e-Form Bank Lampung')
 
 @section('content')
-<section class="min-h-screen py-16 bg-white">
-  <div class="max-w-7xl mx-auto">
+<section class="min-h-[calc(100svh-106px)] py-16 bg-white">
+  <div class="max-w-[1440px] mx-auto">
 
     <!-- HEADER -->
     <div class="text-center mb-[7px]">
@@ -21,7 +21,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start">
 
       <!-- ================= KIRI ================= -->
-      <div class="space-y-6">
+      <div class="lg:sticky lg:top-28 h-fit space-y-6">
 
         <!-- HUBUNGI KAMI -->
         <div class="bg-gradient-to-br from-[#155DFC] to-[#193CB8] rounded-2xl p-8 text-white shadow-md">

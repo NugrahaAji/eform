@@ -24,12 +24,10 @@ use App\Http\Controllers\AccountController;
 use Mews\Captcha\Facades\Captcha;
 
 use App\Http\Controllers\Guest\HomepageController;
+use App\Http\Controllers\Guest\BusinessCreditController;
 
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
-
-Route::get('/kredit', function () {
-    return view('guest.kreditusaha');
-});
+Route::get('/kredit-aneka-usaha', [BusinessCreditController::class, 'index'])->name('kredit');
 
 Route::get('/404', function () {
     return view('errors.404');
@@ -111,7 +109,7 @@ Route::get('/tentang-kami', TentangKamiController::class);
 // Login Account officer
 Route::get('/login-admin', [LoginController::class, 'index'])->name('login');
 Route::post('/login-admin', [LoginController::class, 'login'])->name('login.submit');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); 
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->name('update.password');
 Route::post('/update-photo-image', [LoginController::class, 'updatePhoto'])->name('profile.update.photo');
 
@@ -230,7 +228,7 @@ Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
 //     // Route::get('/cash-withdrawal', function () {
 //     //     return view('accountofficer.helpdesk.cash_withdrawal');
 //     // });
-    
+
 
 // //Kredit
 // Route::get('/kredit', [KreditController::class,'index']);
@@ -299,7 +297,7 @@ Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
 //     Route::get('/detail-data-setor-tunai', function () {
 //         return view('accountofficer.teller.setor.detail_data_setor_tunai');
 //     });
-//     //History 
+//     //History
 //     Route::get('/history-teller', function () {
 //         return view('accountofficer.teller.history.history_teller');
 //     });

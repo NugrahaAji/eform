@@ -1,39 +1,37 @@
 @extends('layouts.app')
 
-@section('title', 'e-Form Bank Lampung - Ajukan Kredit & Pinjaman Usaha Online')
+@section('title', '$title')
 
 @section('content')
 
 {{-- HERO SECTION --}}
-<section class="w-full min-h-screen text-white bg-gradient-to-br from-[#155DFC] to-[#193CB8] relative overflow-hidden">
+<section class="w-full min-h-[calc(100svh-106px)] text-white bg-gradient-to-br from-[#155DFC] to-[#193CB8] relative overflow-hidden flex items-center">
 
-  <div class="relative max-w-7xl mx-auto px-4 md:px-6 py-20 md:py-28">
-    <div class="grid grid-cols-1 md:grid-cols-2 items-center gap-12 md:gap-16">
+  <div class="relative max-w-[1440px] mx-auto px-4 md:px-6 ">
+    <div class="grid grid-cols-1 md:grid-cols-2 items-center gap-1 md:gap-16">
 
       {{-- TEXT CONTENT --}}
       <div class="text-white space-y-4">
-        <h1 class="text-4xl md:text-5xl lg:text-4xl font-semibold leading-tight">
-          Ajukan Kredit & Pinjaman<br>
-          Usaha Secara Online
+        <h1 class="text-4xl md:text-5xl lg:text-5xl font-semibold leading-tight">
+          {{ $heroTitle }}
         </h1>
 
-        <h2 class="text-2xl md:text-3xl font-semibold">
+        <h2 class="text-2xl md:text-[42px] font-semibold">
           <span class="text-[#FF6900]">e-Form</span> Bank Lampung
         </h2>
 
-        <p class="text-lg md:text-xl text-blue-100 leading-relaxed">
-          Solusi keuangan terpercaya untuk bisnis<br class="hidden md:block">
-          dan kebutuhan Anda.
+        <p class="text-lg md:text-[28px] text-blue-100 leading-relaxed">
+          {{ $subHeroTitle }}
         </p>
 
       </div>
 
       {{-- IMAGE WITH BADGES --}}
       <div class="relative flex justify-center md:justify-end">
-        <div class="relative w-full max-w-[732px]">
+        <div class="relative w-full">
           <img
-                src="{{ asset('assets/images/Container.png') }}" 
-                alt="Kredit Aneka Usaha Bank Lampung" 
+                src="{{ asset('assets/images/Container.png') }}"
+                alt="Kredit Aneka Usaha Bank Lampung"
                 class="w-full h-auto object-cover"
             >
         </div>
@@ -45,8 +43,8 @@
 
 
 {{-- KEUNTUNGAN SECTION --}}
-<section class="py-16 md:py-20 min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 md:px-6 text-center">
+<section class="py-16 md:py-20 min-h-[calc(100svh-106px)] flex items-center">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
     <span class="h-9 inline-block px-4 py-2 rounded-full bg-[#DBEAFE] text-[#1C398E] text-sm font-normal tracking-wide">
       Keuntungan
     </span>
@@ -56,7 +54,7 @@
     </h2>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-9 mx-auto">
-      
+
       {{-- Benefit 1 --}}
       <img src="{{ asset('assets/images/GratisAdmin.png') }}" alt="Gratis Admin">
 
@@ -70,8 +68,8 @@
 </section>
 
 {{-- PRODUK & LAYANAN SECTION --}}
-<section class="py-20 md:py-24 min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 md:px-6 text-center">
+<section class="py-20 md:py-24 min-h-[calc(100svh-106px)]">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
 
     {{-- Section Header --}}
     <span class="h-9 inline-block px-4 py-2 rounded-full bg-[#DBEAFE] text-[#1C398E] text-sm font-normal tracking-wide">
@@ -101,9 +99,9 @@
         <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
           Sampaikan keluhan Anda dengan mudah dan cepat melalui layanan pengaduan online kami
         </p>
-        <a href="{{ url('/pengaduan') }}" 
+        <a href="{{ url('/pengaduan') }}"
            class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
-          Lihat Selengkapnya    
+          Lihat Selengkapnya
         </a>
       </div>
 
@@ -118,7 +116,7 @@
         <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
           Solusi pembiayaan usaha dengan bunga kompetitif mulai dari 3.5% per tahun
         </p>
-        <a href="{{ url('/kredit-usaha') }}" 
+        <a href="{{ url('/kredit-usaha') }}"
            class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all">
           Lihat Selengkapnya
         </a>
@@ -136,7 +134,7 @@
         <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
           Layanan penarikan tunai cepat dan aman melalui formulir online kami
         </p>
-        <a href="{{ url('/tarik-tunai') }}" 
+        <a href="{{ url('/tarik-tunai') }}"
            class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
           Lihat Selengkapnya
         </a>
@@ -153,7 +151,7 @@
         <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
           Setoran tunai mudah dan praktis langsung dari aplikasi online kami
         </p>
-        <a href="{{ url('/setor-tunai') }}" 
+        <a href="{{ url('/setor-tunai') }}"
            class="mb-[6px]inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
           Lihat Selengkapnya
         </a>

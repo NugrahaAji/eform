@@ -1,5 +1,5 @@
 <nav class="w-full bg-white/40 shadow-sm sticky top-0 z-50 backdrop-blur-lg">
-  <div class="max-w-7xl mx-auto px-4 md:px-6 h-[106px] flex items-center justify-between">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6 h-[106px] flex items-center justify-between">
 
     {{-- LOGO (KIRI) --}}
     <a href="{{ url('/') }}" class="flex items-center gap-3">
@@ -73,10 +73,10 @@
   {{-- MOBILE MENU --}}
   <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-100">
     <div class="px-4 py-4 space-y-1">
-      
+
       {{-- e-Formulir Mobile --}}
       <div>
-        <button onclick="toggleMobile('m-eform')" 
+        <button onclick="toggleMobile('m-eform')"
                 class="flex justify-between items-center w-full py-3 font-normal text-black hover:text-blue-600">
           Menu e-Formulir
           <span class="material-icons transition-transform" id="m-eform-icon">keyboard_arrow_down</span>
@@ -93,7 +93,7 @@
 
       {{-- Layanan Mobile --}}
       <div>
-        <button onclick="toggleMobile('m-layanan')" 
+        <button onclick="toggleMobile('m-layanan')"
                 class="flex justify-between items-center w-full py-3 font-normal text-black hover:text-blue-600">
           Menu Layanan
           <span class="material-icons transition-transform" id="m-layanan-icon">keyboard_arrow_down</span>
@@ -134,9 +134,9 @@
   function toggleMobile(id) {
     const element = document.getElementById(id);
     const icon = document.getElementById(id + '-icon');
-    
+
     element.classList.toggle('hidden');
-    
+
     if (icon) {
       if (element.classList.contains('hidden')) {
         icon.style.transform = 'rotate(0deg)';
