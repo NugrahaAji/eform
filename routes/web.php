@@ -28,11 +28,15 @@ use App\Http\Controllers\Guest\HomepageController;
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 
 Route::get('/kredit', function () {
-    return view('.guest.kreditusaha');
+    return view('guest.kreditusaha');
 });
 
 Route::get('/404', function () {
     return view('errors.404');
+});
+
+Route::get('/report', function () {
+    return view('guest.report.report');
 });
 
 Route::get('/403', function () {

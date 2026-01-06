@@ -1,4 +1,3 @@
-{{-- resources/views/kredit-usaha.blade.php --}}
 @extends('layouts.app')
 
 @section('title', 'Kredit Aneka Usaha - e-Form Bank Lampung')
