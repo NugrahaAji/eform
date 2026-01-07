@@ -45,7 +45,7 @@
 
       {{-- ILLUSTRATION --}}
       <div class="relative flex justify-center md:justify-end">
-        <img src="{{ asset('assets/images/Kredit.png') }}" alt="Kredit Aneka Usaha">
+        <img src="{{ asset('assets/images/Credit.png') }}" alt="Kredit Aneka Usaha">
       </div>
 
     </div>
@@ -140,7 +140,7 @@
         Syarat Mendaftar Kredit Aneka Usaha
       </h2>
 
-      <img src="{{ asset('assets/images/Persyaratan.png') }}" alt="Persyaratan">
+      <img src="{{ asset('assets/images/Regulation.png') }}" alt="Persyaratan">
     </div>
 
 
@@ -249,7 +249,7 @@
 
 {{-- CTA SECTION --}}
 <section class="min-h-[calc(100svh-106px)] relative py-20 md:py-24 overflow-hidden
-         bg-[url('/assets/images/Ajukan.png')]
+         bg-[url('/assets/images/BackgroundApply.png')]
          bg-cover bg-center
          flex items-center justify-center">
 

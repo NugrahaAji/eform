@@ -2,7 +2,7 @@
   <div class="max-w-[1440px] mx-auto px-4 h-[106px] flex items-center justify-between">
 
     {{-- LOGO (KIRI) --}}
-    <a href="{{ url('/') }}" class="flex items-centerw">
+    <a href="{{ url('/') }}" class="flex items-center">
       <img src="{{ asset('assets/images/logoEForm.svg') }}" alt="Bank Lampung" class="h-[61px]" />
     </a>
 
