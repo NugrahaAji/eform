@@ -16,3 +16,7 @@ const mix = require('laravel-mix');
  .postCss("resources/css/app.css", "public/css", [
    require("@tailwindcss/postcss"),
  ]);
+
+
+// Disable mix-manifest notifications
+mix.disableNotifications();

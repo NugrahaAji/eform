@@ -1,9 +1,9 @@
 <nav class="w-full bg-white/40 shadow-sm sticky top-0 z-50 backdrop-blur-lg">
-  <div class="max-w-[1440px] mx-auto px-4 md:px-6 h-[106px] flex items-center justify-between">
+  <div class="max-w-[1440px] mx-auto px-4 h-[106px] flex items-center justify-between">
 
     {{-- LOGO (KIRI) --}}
-    <a href="{{ url('/') }}" class="flex items-center gap-3">
-      <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-[61px]" />
+    <a href="{{ url('/') }}" class="flex items-center">
+      <img src="{{ asset('assets/images/logoEForm.svg') }}" alt="Bank Lampung" class="h-[61px]" />
     </a>
 
     {{-- MENU DESKTOP (KANAN) --}}

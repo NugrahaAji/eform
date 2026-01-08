@@ -61,6 +61,9 @@ Route::get('/403', function () {
 Route::get('/500', function () {
     return view('errors.500');
 });
+Route::get('/admintest', function () {
+    return view('officer.helpdesk.index');
+});
 
 
 Route::get('/form1', function () {
