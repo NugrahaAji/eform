@@ -23,9 +23,9 @@
             {{ $subHeroTitle }}
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-[16px] pt-3">
+        <div x-data class="flex flex-col sm:flex-row gap-[16px] pt-3">
           <a
-            href="{{ url('/kredit-usaha/form') }}"
+            href="#" @click.prevent="window.dispatchEvent(new Event('open-modal'))"
             class="inline-flex items-center justify-center gap-y-36 bg-gradient-to-br from-[#FF6900] to-[#F54900] hover:bg-[#F54900] text-white font-medium text-xl px-8 py-4 rounded-lg transition-all duration-300 hover:shadow-lg"
           >
             Ajukan Kredit Sekarang
@@ -253,12 +253,12 @@
          bg-cover bg-center
          flex items-center justify-center">
 
-  <div class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
+  <div x-data class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
 
     <h2 class="text-3xl md:text-4xl lg:text-5xl font-medium text-[#101828] mb-8">
       Tertarik Dengan Layanan Kami?
     </h2>
-    <a href="{{ url('/kredit-usaha/form') }}" class="inline-flex items-center gap-3 bg-gradient-to-br from-[#FF6900] to-[#F54900] hover:bg-[#F54900] text-white font-medium text-xl px-8 py-4 rounded-[10px] transition-all duration-300 hover:shadow-xl">
+    <a href="#" @click.prevent="window.dispatchEvent(new Event('open-modal'))" class="inline-flex items-center gap-3 bg-gradient-to-br from-[#FF6900] to-[#F54900] hover:bg-[#F54900] text-white font-medium text-xl px-8 py-4 rounded-[10px] transition-all duration-300 hover:shadow-xl">
       Ajukan Kredit Sekarang
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
         <path d="M4.1665 10H15.8332" stroke="white" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
@@ -267,5 +267,9 @@
     </a>
   </div>
 </section>
+
+@push('modals')
+<x-modal-choose-category />
+@endpush
 
 @endsection

@@ -29,8 +29,17 @@ use App\Http\Controllers\Guest\BusinessCreditsController;
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 Route::get('/kredit-aneka-usaha', [BusinessCreditsController::class, 'index'])->name('kredit');
 
+
+Route::get('/kredit-aneka-usaha/form/{type}', function ($type) {
+    return view('guest.businesscredits.individual' . $type, compact('type'));
+})->name('kredit.form');
+
 Route::get('/proses-peninjauan', function () {
     return view('guest.businesscredits.review');
+});
+
+Route::get('/formulir-perorangan', function () {
+    return view('guest.businesscredits.individual');
 });
 
 Route::get('/peninjauan-sukses', function () {

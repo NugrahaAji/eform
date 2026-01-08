@@ -10,7 +10,7 @@
     {{-- Gambar 404 --}}
     <div class="mt-[50px] mb-[33px]">
       <img src="{{ asset('assets/images/Review.png') }}" alt="Proses Peninjauan" class=" w-auto mx-auto h-[450px]">
-    </div>
+    </div>  
 
     {{-- Text Content --}}
     <div class="space-y-4">

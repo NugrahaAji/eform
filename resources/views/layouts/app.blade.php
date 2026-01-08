@@ -22,11 +22,15 @@
 </head>
 
 <body>
+    
     <x-navbar />
     @yield('content')
+    @stack('modals')
     <x-footer />
 
 
     <script async src="node_modules/@material-tailwind/html/scripts/ripple.js"></script>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </body>
 </html>
