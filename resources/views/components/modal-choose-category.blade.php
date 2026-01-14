@@ -11,7 +11,7 @@
 >
   {{-- Backdrop --}}
   <div 
-    class="fixed inset-0 transition-opacity  backdrop-blur-[6px]"
+    class="fixed inset-0 transition-opacity backdrop-blur-[6px]"
     @click="open = false"
   ></div>
 
@@ -20,12 +20,10 @@
     <div 
       class="relative bg-white rounded-[26px] shadow-md max-w-[1305px] w-full max-h-[883px] h-full p-6 overflow-hidden"
       @click.stop
-      x-transition:enter="transition ease-out duration-300 transform"
-      x-transition:enter-start="opacity-0 scale-95"
-      x-transition:enter-end="opacity-100 scale-100"
-      x-transition:leave="transition ease-in duration-200 transform"
-      x-transition:leave-start="opacity-100 scale-100"
-      x-transition:leave-end="opacity-0 scale-95"
+      x-show="open"
+      x-transition:enter="ease-out duration-300"
+      x-transition:enter-start="opacity-0 transform scale-90"
+      x-transition:enter-end="opacity-100 transform scale-100"
     >
       
       {{-- Close Button --}}

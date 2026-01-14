@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="p-4 mb-4">
     <a href="{{ url('/') }}" class="flex items-centerw">
-      <img src="{{ asset('assets/images/logoEForm.svg') }}" alt="Bank Lampung" class="h-12" />
+      <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-12" />
     </a>
     </div>
     <div class="justify-between flex flex-col">
@@ -23,11 +23,10 @@
                         </svg>
                     </div>
                     <p class="block mr-auto font-poppins text-base font-normal leading-relaxed text-white">
-                        Dashboard
+                        Beranda
                     </p>
                 </button>
             </div>
-
         </div>
 
         <!-- Pengaduan Section -->
@@ -195,10 +194,128 @@
             </div>
         </div>
 
+        <hr class="border-t border-[#eee]">
 
+        <!-- AccountManagement Section -->
+        <div class="relative block w-full">
+            <div role="button" class="flex items-center w-full p-0 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80">
+                <button type="button" onclick="toggleSubmenu('account-management')"
+                    class="flex items-center justify-between w-full p-3 font-poppins text-base font-semibold leading-snug text-left transition-colors select-none text-gray-700 hover:text-black">
+                    <div class="grid mr-4 place-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M10 9C10.7956 9 11.5587 8.68393 12.1213 8.12132C12.6839 7.55871 13 6.79565 13 6C13 5.20435 12.6839 4.44129 12.1213 3.87868C11.5587 3.31607 10.7956 3 10 3C9.20435 3 8.44129 3.31607 7.87868 3.87868C7.31607 4.44129 7 5.20435 7 6C7 6.79565 7.31607 7.55871 7.87868 8.12132C8.44129 8.68393 9.20435 9 10 9ZM3 18C3 17.0807 3.18106 16.1705 3.53284 15.3212C3.88463 14.4719 4.40024 13.7003 5.05025 13.0503C5.70026 12.4002 6.47194 11.8846 7.32122 11.5328C8.1705 11.1811 9.08075 11 10 11C10.9193 11 11.8295 11.1811 12.6788 11.5328C13.5281 11.8846 14.2997 12.4002 14.9497 13.0503C15.5998 13.7003 16.1154 14.4719 16.4672 15.3212C16.8189 16.1705 17 17.0807 17 18H3Z" fill="#90A4AE"/>
+                        </svg>
+                    </div>
+                    <p class="block mr-auto font-poppins text-base font-normal leading-relaxed text-black">
+                        Manajemen Akun
+                    </p>
+                    <span class="ml-4 text-[#90A4AE]">
+                        <svg id="account-management-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 mx-auto transition-transform">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+
+
+            <div id="account-management-submenu" class="overflow-hidden max-h-0 transition-all duration-300">
+                <div class="block w-full py-1 font-poppins text-sm font-light leading-normal text-gray-700">
+                    <nav class="flex min-w-[240px] flex-col gap-1 p-0 font-poppins text-base font-normal text-gray-700">
+                        <div role="button" class="flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
+                            <span class="ml-9">
+                                Pengajuan
+                            </span>
+                        </div>
+                        <div role="button" class="flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
+                            <span class="ml-9">
+                                Histori
+                            </span>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AccountProposal Section -->
+        <div class="relative block w-full">
+            <div role="button" class="flex items-center w-full p-0 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80">
+                <button type="button" onclick="toggleSubmenu('account-proposal')"
+                    class="flex items-center justify-between w-full p-3 font-poppins text-base font-semibold leading-snug text-left transition-colors select-none text-gray-700 hover:text-black">
+                    <div class="grid mr-4 place-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M8 9C8.79565 9 9.55871 8.68393 10.1213 8.12132C10.6839 7.55871 11 6.79565 11 6C11 5.20435 10.6839 4.44129 10.1213 3.87868C9.55871 3.31607 8.79565 3 8 3C7.20435 3 6.44129 3.31607 5.87868 3.87868C5.31607 4.44129 5 5.20435 5 6C5 6.79565 5.31607 7.55871 5.87868 8.12132C6.44129 8.68393 7.20435 9 8 9V9ZM8 11C9.5913 11 11.1174 11.6321 12.2426 12.7574C13.3679 13.8826 14 15.4087 14 17H2C2 15.4087 2.63214 13.8826 3.75736 12.7574C4.88258 11.6321 6.4087 11 8 11V11ZM16 7C16 6.73478 15.8946 6.48043 15.7071 6.29289C15.5196 6.10536 15.2652 6 15 6C14.7348 6 14.4804 6.10536 14.2929 6.29289C14.1054 6.48043 14 6.73478 14 7V8H13C12.7348 8 12.4804 8.10536 12.2929 8.29289C12.1054 8.48043 12 8.73478 12 9C12 9.26522 12.1054 9.51957 12.2929 9.70711C12.4804 9.89464 12.7348 10 13 10H14V11C14 11.2652 14.1054 11.5196 14.2929 11.7071C14.4804 11.8946 14.7348 12 15 12C15.2652 12 15.5196 11.8946 15.7071 11.7071C15.8946 11.5196 16 11.2652 16 11V10H17C17.2652 10 17.5196 9.89464 17.7071 9.70711C17.8946 9.51957 18 9.26522 18 9C18 8.73478 17.8946 8.48043 17.7071 8.29289C17.5196 8.10536 17.2652 8 17 8H16V7Z" fill="#90A4AE"/>
+                        </svg>
+                    </div>
+                    <p class="block mr-auto font-poppins text-base font-normal leading-relaxed text-black">
+                        Proposal Akun
+                    </p>
+                    <span class="ml-4 text-[#90A4AE]">
+                        <svg id="account-proposal-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 mx-auto transition-transform">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+
+
+            <div id="account-proposal-submenu" class="overflow-hidden max-h-0 transition-all duration-300">
+                <div class="block w-full py-1 font-poppins text-sm font-light leading-normal text-gray-700">
+                    <nav class="flex min-w-[240px] flex-col gap-1 p-0 font-poppins text-base font-normal text-gray-700">
+                        <div role="button" class="flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
+                            <span class="ml-9">
+                                Pengajuan
+                            </span>
+                        </div>
+                        <div role="button" class="flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
+                            <span class="ml-9">
+                                Histori
+                            </span>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- OfficeManagement Section -->
+        <div class="relative block w-full">
+            <div role="button" class="flex items-center w-full p-0 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80">
+                <button type="button" onclick="toggleSubmenu('management-office')"
+                    class="flex items-center justify-between w-full p-3 font-poppins text-base font-semibold leading-snug text-left transition-colors select-none text-gray-700 hover:text-black">
+                    <div class="grid mr-4 place-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M4 4C4 3.46957 4.21071 2.96086 4.58579 2.58579C4.96086 2.21071 5.46957 2 6 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V16C16.2652 16 16.5196 16.1054 16.7071 16.2929C16.8946 16.4804 17 16.7348 17 17C17 17.2652 16.8946 17.5196 16.7071 17.7071C16.5196 17.8946 16.2652 18 16 18H13C12.7348 18 12.4804 17.8946 12.2929 17.7071C12.1054 17.5196 12 17.2652 12 17V15C12 14.7348 11.8946 14.4804 11.7071 14.2929C11.5196 14.1054 11.2652 14 11 14H9C8.73478 14 8.48043 14.1054 8.29289 14.2929C8.10536 14.4804 8 14.7348 8 15V17C8 17.2652 7.89464 17.5196 7.70711 17.7071C7.51957 17.8946 7.26522 18 7 18H4C3.73478 18 3.48043 17.8946 3.29289 17.7071C3.10536 17.5196 3 17.2652 3 17C3 16.7348 3.10536 16.4804 3.29289 16.2929C3.48043 16.1054 3.73478 16 4 16V4ZM7 5H9V7H7V5ZM9 9H7V11H9V9ZM11 5H13V7H11V5ZM13 9H11V11H13V9Z" fill="#90A4AE"/>
+                        </svg>
+                    </div>
+                    <p class="block mr-auto font-poppins text-base font-normal leading-relaxed text-black">
+                        Manajemen Cabang
+                    </p>
+                </button>
+            </div>
+        </div>
+
+         <!-- Inbox Section -->
+        <div class="relative block w-full">
+            <div role="button" class="flex items-center w-full p-0 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80">
+                <button type="button" onclick="toggleSubmenu('inbox')"
+                    class="flex items-center justify-between w-full p-3 font-poppins text-base font-semibold leading-snug text-left transition-colors select-none text-gray-700 hover:text-black">
+                    <div class="grid mr-4 place-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M5 3C4.46957 3 3.96086 3.21071 3.58579 3.58579C3.21071 3.96086 3 4.46957 3 5V15C3 15.5304 3.21071 16.0391 3.58579 16.4142C3.96086 16.7893 4.46957 17 5 17H15C15.5304 17 16.0391 16.7893 16.4142 16.4142C16.7893 16.0391 17 15.5304 17 15V5C17 4.46957 16.7893 3.96086 16.4142 3.58579C16.0391 3.21071 15.5304 3 15 3H5ZM5 5H15V12H13L12 14H8L7 12H5V5Z" fill="#90A4AE"/>
+                        </svg>
+                    </div>
+                    <p class="w-full block mr-auto font-poppins text-base font-normal leading-relaxed flex justify-between items-center text-black">
+                        Kotak Masuk
+                        <span class="min-w-[20px] h-[20px] flex items-center justify-center bg-[#E53935] text-white text-[10px] font-normal rounded-full">
+                            3
+                        </span>
+                    </p>
+                </button>
+            </div>
+        </div>
+        
 
     </nav>
-    <hr class="border-t border-[#eee]">
+    <hr class="border-t border-[#EEE]">
     <!-- Log Out -->
      <div class="p-2">
          <div role="button" class="bottom-0 flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
@@ -207,7 +324,7 @@
                      <path d="M17 16L21 12M21 12L17 8M21 12H7M13 16V17C13 17.7956 12.6839 18.5587 12.1213 19.1213C11.5587 19.6839 10.7956 20 10 20H6C5.20435 20 4.44129 19.6839 3.87868 19.1213C3.31607 18.5587 3 17.7956 3 17V7C3 6.20435 3.31607 5.44129 3.87868 4.87868C4.44129 4.31607 5.20435 4 6 4H10C10.7956 4 11.5587 4.31607 12.1213 4.87868C12.6839 5.44129 13 6.20435 13 7V8" stroke="#90A4AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                  </svg>
              </div>
-             Log Out
+             Keluar
          </div>
      </div>
     </div>

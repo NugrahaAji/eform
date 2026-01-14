@@ -62,7 +62,27 @@ Route::get('/500', function () {
     return view('errors.500');
 });
 Route::get('/admintest', function () {
-    return view('officer.helpdesk.index');
+    return view('officer.superAdmin.index');
+});
+
+Route::get('/manajemen-cabang', function () {
+    return view('officer.superadmin.officemanagement');
+});
+
+Route::get('/detail-cabang', function () {
+    return view('officer.superadmin.detail');
+});
+
+Route::get('/pengaduann', function () {
+    return view('officer.superadmin.complain');
+});
+
+Route::get('/detail-pengaduann', function () {
+    return view('officer.superadmin.complaindetail');
+});
+
+Route::get('/riwayat-pengaduann', function () {
+    return view('officer.superadmin.complainhistory');
 });
 
 
@@ -189,27 +209,27 @@ Route::middleware(['auth', 'role:helpdeskbl,adminsuper'])->group(function () {
 
 
 
-Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
-    Route::get('/teller', function () {
-        return view('accountofficer.teller.dashboard_teller');
-    })->name('teller.dashboard');
-    Route::get('/teller', [TellerController::class, 'index'])->name('teller.dashboard');
-    Route::get('/teller/withdraw', [TellerController::class, 'withdraw'])->name('withdraw.dashboard');
+// Route::middleware(['auth', 'role:tellerbl,adminsuper'])->group(function () {
+//     Route::get('/teller', function () {
+//         return view('accountofficer.teller.dashboard_teller');
+//     })->name('teller.dashboard');
+//     Route::get('/teller', [TellerController::class, 'index'])->name('teller.dashboard');
+//     Route::get('/teller/withdraw', [TellerController::class, 'withdraw'])->name('withdraw.dashboard');
 
-    Route::get('/teller/withdraw/search', [WithdrawController::class, 'index'])->name('withdraw.search');
+//     Route::get('/teller/withdraw/search', [WithdrawController::class, 'index'])->name('withdraw.search');
 
-    Route::get('/teller/withdraw/{id}', [TellerController::class, 'show'])->name('withdraw.detail');
-    Route::post('/teller/withdraw/{id}/update-status', [TellerController::class, 'updateStatus'])->name('withdraw.update_status');
-    Route::get('/teller/deposit', [TellerController::class, 'deposit'])->name('deposit.dashboard');
-    Route::get('/teller/deposit/{id}', [TellerController::class, 'showDeposit'])->name('deposit.detail');
-    Route::post('/teller/deposit/{id}/update-status', [TellerController::class, 'updateStatusDeposit'])->name('deposit.update_status');
-    Route::get('/teller/history', [TellerController::class, 'history'])->name('history');
-    Route::get('/teller/history/withdraw', [TellerController::class, 'historyWithdraw'])->name('history.withdraw');
-    Route::get('/teller/history/deposit', [TellerController::class, 'historyDeposit'])->name('history.deposit');
-    Route::get('/teller/history/withdraw/{id}/{from_history?}', [TellerController::class, 'show'])->name('history.withdraw.detail');
-    Route::get('/teller/history/deposit/{id}/{from_history?}', [TellerController::class, 'showDeposit'])->name('history.deposit.detail');
+//     Route::get('/teller/withdraw/{id}', [TellerController::class, 'show'])->name('withdraw.detail');
+//     Route::post('/teller/withdraw/{id}/update-status', [TellerController::class, 'updateStatus'])->name('withdraw.update_status');
+//     Route::get('/teller/deposit', [TellerController::class, 'deposit'])->name('deposit.dashboard');
+//     Route::get('/teller/deposit/{id}', [TellerController::class, 'showDeposit'])->name('deposit.detail');
+//     Route::post('/teller/deposit/{id}/update-status', [TellerController::class, 'updateStatusDeposit'])->name('deposit.update_status');
+//     Route::get('/teller/history', [TellerController::class, 'history'])->name('history');
+//     Route::get('/teller/history/withdraw', [TellerController::class, 'historyWithdraw'])->name('history.withdraw');
+//     Route::get('/teller/history/deposit', [TellerController::class, 'historyDeposit'])->name('history.deposit');
+//     Route::get('/teller/history/withdraw/{id}/{from_history?}', [TellerController::class, 'show'])->name('history.withdraw.detail');
+//     Route::get('/teller/history/deposit/{id}/{from_history?}', [TellerController::class, 'showDeposit'])->name('history.deposit.detail');
 
-});
+// });
 
 
 

@@ -26,8 +26,12 @@
     <main class="ml-[21rem] min-h-screen px-8 py-2">
         <div class="min-h-[200vh]">
             @yield('content')
+            @stack('modals')
         </div>
     </main>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
 
 </body>
 </html>

@@ -3,7 +3,7 @@
 
     {{-- LOGO (KIRI) --}}
     <a href="{{ url('/') }}" class="flex items-center">
-      <img src="{{ asset('assets/images/logoEForm.svg') }}" alt="Bank Lampung" class="h-[61px]" />
+      <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-[61px]" />
     </a>
 
     {{-- MENU DESKTOP (KANAN) --}}
