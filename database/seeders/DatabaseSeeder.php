@@ -9,15 +9,11 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
+            OfficeSeeder::class,
             UserSeeder::class,
-            ProvinceSeeder::class,
-            CitySeeder::class,
-            DistrictSeeder::class,
-            OperationalOfficeSeeder::class,
-            ApplicantSeeder::class,
-            DepositSeeder::class,
-            WithdrawSeeder::class,
+            CreditApplicationSeeder::class,
             ComplaintSeeder::class,
+            ProvinceSeeder::class,
         ]);
     }
 }

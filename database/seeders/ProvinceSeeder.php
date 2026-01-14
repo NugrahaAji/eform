@@ -19,7 +19,7 @@ class ProvinceSeeder extends Seeder
         $provincesData = $this->readCsv('provinsi.csv');
         $citiesData = $this->readCsv('kabupaten_kota.csv');
         $districtsData = $this->readCsv('kecamatan.csv');
-        $villagesData = $this->readCsv('kelurahan.csv');
+        // $villagesData = $this->readCsv('kelurahan.csv');
 
         // Clear existing data
         Province::truncate();
@@ -45,29 +45,10 @@ class ProvinceSeeder extends Seeder
                         $districtId = trim($districtRow['id']);
                         $districtName = trim($districtRow['name']);
 
-                        // Check if district belongs to this city (first 4 digits)
-                        if (substr($districtId, 0, 4) === substr($cityId, 0, 4)) {
-                            // Get villages for this district
-                            $villages = [];
-                            foreach ($villagesData as $villageRow) {
-                                $villageId = trim($villageRow['id']);
-                                $villageName = trim($villageRow['name']);
-
-                                // Check if village belongs to this district (first 7 digits)
-                                if (substr($villageId, 0, 7) === $districtId) {
-                                    $villages[] = [
-                                        'id' => $villageId,
-                                        'name' => $villageName
-                                    ];
-                                }
-                            }
-
-                            $districts[] = [
-                                'id' => $districtId,
-                                'name' => $districtName,
-                                'villages' => $villages
-                            ];
-                        }
+                        $districts[] = [
+                            'id' => $districtId,
+                            'name' => $districtName
+                        ];
                     }
 
                     $cities[] = [
@@ -95,7 +76,6 @@ class ProvinceSeeder extends Seeder
         $totalProvinces = Province::count();
         $totalCities = 0;
         $totalDistricts = 0;
-        $totalVillages = 0;
 
         $provinces = Province::all();
         foreach ($provinces as $province) {
@@ -105,11 +85,6 @@ class ProvinceSeeder extends Seeder
             foreach ($cities as $city) {
                 $districts = $city['districts'] ?? [];
                 $totalDistricts += count($districts);
-
-                foreach ($districts as $district) {
-                    $villages = $district['villages'] ?? [];
-                    $totalVillages += count($villages);
-                }
             }
         }
 
@@ -118,7 +93,6 @@ class ProvinceSeeder extends Seeder
         $this->command->info("   - Provinces: {$totalProvinces}");
         $this->command->info("   - Cities: {$totalCities}");
         $this->command->info("   - Districts: {$totalDistricts}");
-        $this->command->info("   - Villages: {$totalVillages}");
     }
 
     /**
@@ -149,44 +123,3 @@ class ProvinceSeeder extends Seeder
         return $data;
     }
 }
-
-/*
-STRUKTUR FOLDER:
-database/
-  seeders/
-    data/
-      provinsi.csv
-      kabupaten_kota.csv
-      kecamatan.csv
-      kelurahan.csv
-    ProvinceSeeder.php
-
-CARA MENJALANKAN:
-1. Letakkan CSV files di folder database/seeders/data/
-2. Run: php artisan db:seed --class=ProvinceSeeder
-
-STRUKTUR DATA MONGODB:
-{
-  "_id": ObjectId("..."),
-  "province_id": "11",
-  "name": "Aceh",
-  "cities": [
-    {
-      "id": "1101",
-      "name": "Kabupaten Aceh Selatan",
-      "districts": [
-        {
-          "id": "1101010",
-          "name": "Bakongan",
-          "villages": [
-            {
-              "id": "1101010001",
-              "name": "Keude Bakongan"
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-*/

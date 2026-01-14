@@ -1,187 +1,48 @@
 <?php
+
 namespace App\Services;
 
-use App\Repositories\ProvinceRepository;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 
 class ProvinceService
 {
-    protected $provinceRepository;
+    protected $baseUrl = 'https://www.emsifa.com/api-wilayah-indonesia/api';
 
-    public function __construct(ProvinceRepository $provinceRepository)
+    public function searchProvince($keyword)
     {
-        $this->provinceRepository = $provinceRepository;
-    }
+        $data = $this->getProvince();
 
-    public function getAllProvinces(): Collection
-    {
-        return $this->provinceRepository->getAll();
-    }
-
-    public function getProvinceById(string $id): ?array
-    {
-        $province = $this->provinceRepository->findById($id);
-
-        if (!$province) {
-            return null;
+        if ($keyword) {
+            return array_filter($data, function($item) use ($keyword) {
+                return stripos($item['name'], $keyword) !== false;
+            });
         }
 
-        return [
-            '_id' => (string) $province->_id,
-            'province_id' => $province->province_id,
-            'name' => $province->name,
-            'cities_count' => count($province->cities ?? []),
-            'cities' => $province->cities ?? []
-        ];
+        return $data;
     }
 
-    public function searchProvinces(string $name): Collection
+    public function getProvince()
     {
-        return $this->provinceRepository->searchByName($name);
+        return Cache::remember('province', 86400, function () {
+            $response = Http::get("{$this->baseUrl}/provinces.json");
+            return $response->successful() ? $response->json() : [];
+        });
     }
 
-    public function getStatistics(): array
+    public function getCityByProvince($ProvinceId)
     {
-        return $this->provinceRepository->getStatistics();
+        return Cache::remember("city_{$ProvinceId}", 86400, function () use ($ProvinceId) {
+            $response = Http::get("{$this->baseUrl}/regencies/{$ProvinceId}.json");
+            return $response->successful() ? $response->json() : [];
+        });
     }
 
-    public function getCitiesInProvince(string $provinceId): ?array
+    public function getDistrictByCity($CityId)
     {
-        $province = $this->provinceRepository->findById($provinceId);
-
-        if (!$province) {
-            return null;
-        }
-
-        $citiesWithCount = $this->provinceRepository->getCitiesWithDistrictCount($provinceId);
-
-        return [
-            'province' => [
-                '_id' => (string) $province->_id,
-                'province_id' => $province->province_id,
-                'name' => $province->name
-            ],
-            'cities' => $citiesWithCount
-        ];
-    }
-
-    public function getCityDetail(string $provinceId, string $cityId): ?array
-    {
-        $province = $this->provinceRepository->findById($provinceId);
-
-        if (!$province) {
-            return null;
-        }
-
-        $city = $province->findCity($cityId);
-
-        if (!$city) {
-            return null;
-        }
-
-        return [
-            'province' => [
-                '_id' => (string) $province->_id,
-                'province_id' => $province->province_id,
-                'name' => $province->name
-            ],
-            'city' => [
-                'id' => $city['id'],
-                'name' => $city['name'],
-                'districts_count' => count($city['districts'] ?? []),
-                'districts' => $city['districts'] ?? []
-            ]
-        ];
-    }
-
-    public function getDistrictsInCity(string $provinceId, string $cityId): ?array
-    {
-        $cityDetail = $this->getCityDetail($provinceId, $cityId);
-
-        if (!$cityDetail) {
-            return null;
-        }
-
-        return [
-            'province' => $cityDetail['province'],
-            'city' => [
-                'id' => $cityDetail['city']['id'],
-                'name' => $cityDetail['city']['name']
-            ],
-            'districts' => $cityDetail['city']['districts']
-        ];
-    }
-
-    public function getAllDistrictsFromProvince(string $provinceId): ?array
-    {
-        $province = $this->provinceRepository->findById($provinceId);
-
-        if (!$province) {
-            return null;
-        }
-
-        $districts = $this->provinceRepository->getAllDistrictsFromProvince($provinceId);
-
-        return [
-            'province' => [
-                '_id' => (string) $province->_id,
-                'province_id' => $province->province_id,
-                'name' => $province->name
-            ],
-            'total' => $districts->count(),
-            'districts' => $districts
-        ];
-    }
-
-    public function getDistrictDetail(string $provinceId, string $cityId, string $districtId): ?array
-    {
-        $province = $this->provinceRepository->findById($provinceId);
-
-        if (!$province) {
-            return null;
-        }
-
-        $city = $province->findCity($cityId);
-
-        if (!$city) {
-            return null;
-        }
-
-        $districts = $city['districts'] ?? [];
-        $district = null;
-
-        foreach ($districts as $dist) {
-            if ($dist['id'] === $districtId) {
-                $district = $dist;
-                break;
-            }
-        }
-
-        if (!$district) {
-            return null;
-        }
-
-        return [
-            'province' => [
-                '_id' => (string) $province->_id,
-                'province_id' => $province->province_id,
-                'name' => $province->name
-            ],
-            'city' => [
-                'id' => $city['id'],
-                'name' => $city['name']
-            ],
-            'district' => [
-                'id' => $district['id'],
-                'name' => $district['name'],
-                'villages_count' => count($district['villages'] ?? []),
-                'villages' => $district['villages'] ?? []
-            ]
-        ];
-    }
-
-    public function findLocationByCityId(string $cityId): ?array
-    {
-        return $this->provinceRepository->findCityById($cityId);
+        return Cache::remember("district_{$CityId}", 86400, function () use ($CityId) {
+            $response = Http::get("{$this->baseUrl}/districts/{$CityId}.json");
+            return $response->successful() ? $response->json() : [];
+        });
     }
 }
