@@ -25,33 +25,31 @@ use Mews\Captcha\Facades\Captcha;
 
 use App\Http\Controllers\Guest\HomepageController;
 use App\Http\Controllers\Guest\BusinessCreditsController;
+use App\Http\Controllers\Guest\ComplaintFormController;
 
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 Route::get('/kredit-aneka-usaha', [BusinessCreditsController::class, 'index'])->name('kredit');
+Route::get('/portal-pengaduan', [ComplaintFormController::class, 'index'])->name('pengaduan');
 
 
 Route::get('/kredit-aneka-usaha/form/{type}', function ($type) {
-    return view('guest.businesscredits.individual' . $type, compact('type'));
+    return view('guest.businessCredits.individual' . $type, compact('type'));
 })->name('kredit.form');
 
 Route::get('/proses-peninjauan', function () {
-    return view('guest.businesscredits.review');
+    return view('guest.businessCredits.review');
 });
 
 Route::get('/formulir-perorangan', function () {
-    return view('guest.businesscredits.individual');
+    return view('guest.businessCredits.individual');
 });
 
 Route::get('/peninjauan-sukses', function () {
-    return view('guest.businesscredits.applysuccess');
+    return view('guest.businessCredits.applysuccess');
 });
 
 Route::get('/404', function () {
     return view('errors.404');
-});
-
-Route::get('/pengaduan', function () {
-    return view('guest.complain.complainform');
 });
 
 Route::get('/403', function () {

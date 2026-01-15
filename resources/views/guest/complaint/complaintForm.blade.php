@@ -1,24 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaduan - e-Form Bank Lampung')
-
 @section('content')
 <section class="min-h-[calc(100svh-106px)] py-16 bg-white">
   <div class="max-w-[1440px] mx-auto">
 
     <!-- HEADER -->
     <div class="text-center mb-[7px]">
-      <h2 class="text-5xl font-medium text-[#101828] leading-tight">
-        Portal Pengaduan Online<br>
-        Nasabah Bank Lampung
+      <h2 class="text-4xl md:text-5xl font-medium text-[#101828] leading-tight md:w-1/2 mx-auto">
+        {{ $title }}
       </h2>
-      <p class="text-2xl font-normal text-[#627084] mb-8">
-        Biarkan aku bantu kita kembali ke tempat yang familiar
+      <p class="text-xl md:text-2xl font-normal text-[#627084] mb-8 md:w-3/4 mx-auto">
+        {{ $subTitle }}
       </p>
     </div>
 
     <!-- GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start px-4">
 
       <!-- ================= KIRI ================= -->
       <div class="lg:sticky lg:top-28 h-fit space-y-6">
@@ -89,7 +86,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M32.4001 5.39963C32.3999 5.09292 32.3214 4.79135 32.172 4.52351C32.0225 4.25568 31.8071 4.03048 31.5462 3.86928C31.2853 3.70807 30.9875 3.61621 30.6811 3.60241C30.3747 3.58861 30.0699 3.65333 29.7955 3.79043L15.7735 10.7996H9.0001C7.56793 10.7996 6.19442 11.3686 5.18172 12.3812C4.16902 13.3939 3.6001 14.7675 3.6001 16.1996C3.6001 17.6318 4.16902 19.0053 5.18172 20.018C6.19442 21.0307 7.56793 21.5996 9.0001 21.5996H9.5041L12.6919 31.1684C12.8113 31.527 13.0406 31.8389 13.3472 32.0599C13.6538 32.2808 14.0222 32.3997 14.4001 32.3996H16.2001C16.6775 32.3996 17.1353 32.21 17.4729 31.8724C17.8105 31.5349 18.0001 31.077 18.0001 30.5996V22.712L29.7955 28.6088C30.0699 28.7459 30.3747 28.8106 30.6811 28.7968C30.9875 28.783 31.2853 28.6912 31.5462 28.53C31.8071 28.3688 32.0225 28.1436 32.172 27.8757C32.3214 27.6079 32.3999 27.3063 32.4001 26.9996V5.39963Z" fill="#FF383C"/>
             </svg>
-          Form Pengaduan
+          {{ $cardTitle }}
         </h3>
 
         <form class="space-y-6">
@@ -125,7 +122,7 @@
 
             <div>
               <label class="block text-base font-normal">
-                No. Rekening (Optional)
+                No. Rekening (Opsional)
               </label>
               <input type="text" placeholder="Nomor rekening Anda"
                 class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -155,15 +152,15 @@
             <label class="block text-base font-normal mb-2">
               Detail Pengaduan <span class="text-[#E53935]">*</span>
             </label>
-            <textarea rows="5"
+            <textarea
               placeholder="Jelaskan secara detail permasalahan atau keluhan Anda. Semakin detail informasi yang Anda berikan, semakin cepat kami dapat membantu menyelesaikan masalah Anda."
-              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-            <p class="text-sm font-normal text-[#6A7282] mt-2">Minimal 50 karakter</p>
+              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-36.5"></textarea>
+            <p class="text-sm font-normal text-[#6A7282]">Minimal 50 karakter</p>
           </div>
 
           <!-- WARNING / INFO BOX -->
           <div class="flex gap-3 rounded-[10px] border border-[#BEDBFF] bg-[#EFF6FF] px-[17px] py-[15px]">
-  
+
           <!-- ICON -->
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
               <g clip-path="url(#clip0_394_1725)">
@@ -177,14 +174,14 @@
                 </clipPath>
               </defs>
             </svg>
-            
+
             <!-- TEXT -->
             <p class="text-sm font-normal text-[#364153] leading-relaxed">
               Informasi yang Anda berikan akan kami rahasiakan dan hanya digunakan untuk menindaklanjuti pengaduan Anda.
             </p>
-          
+
           </div>
-            
+
 
           <!-- ACTION BUTTON -->
           <div class="flex justify-end gap-4 pt-4">

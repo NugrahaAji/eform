@@ -22,10 +22,11 @@
 </head>
 
 <body>
-    
+
     <x-navbar />
     @yield('content')
     @stack('modals')
+    @stack('scripts')
     <x-footer />
 
 
