@@ -129,7 +129,7 @@
 </section>
 
 {{-- PERSYARATAN SECTION --}}
-<section class="min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white">
+<section class="min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white ">
   <div class="max-w-[1440px] mx-auto px-4 md:px-6">
 
     <div class="text-center -z-1">

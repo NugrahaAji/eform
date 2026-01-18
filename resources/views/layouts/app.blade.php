@@ -20,7 +20,6 @@
     body { font-family: 'Poppins', sans-serif; min-height: calc(100vh - 106px); }
     </style>
 </head>
-
 <body>
 
     <x-navbar />
