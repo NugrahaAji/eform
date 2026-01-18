@@ -6,7 +6,6 @@ use App\Http\Controllers\Kredit2Controller;
 use App\Http\Controllers\KreditController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\SetorController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\FormKreditController;
@@ -227,6 +226,7 @@ Route::middleware(['auth', 'role:helpdeskbl,adminsuper'])->group(function () {
 //     Route::get('/teller/history/withdraw/{id}/{from_history?}', [TellerController::class, 'show'])->name('history.withdraw.detail');
 //     Route::get('/teller/history/deposit/{id}/{from_history?}', [TellerController::class, 'showDeposit'])->name('history.deposit.detail');
 
+<<<<<<< HEAD
 // });
 
 
@@ -434,3 +434,6 @@ Route::middleware(['auth', 'role:helpdeskbl,adminsuper'])->group(function () {
 // Route::get('/404', function () {
 //     return view('404');
 // });
+=======
+});
+>>>>>>> backend
