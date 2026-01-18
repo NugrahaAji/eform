@@ -85,6 +85,43 @@ Route::get('/riwayat-pengaduann', function () {
     return view('officer.superadmin.complainhistory');
 });
 
+Route::get('/kelola-akun', function () {
+    return view('officer.superadmin.manageaccount');
+});
+
+Route::get('/detail-akun', function () {
+    return view('officer.superadmin.detailaccount');
+});
+
+Route::get('/tambah-akun', function () {
+    return view('officer.superadmin.addaccount');
+});
+
+Route::get('/edit-akun', function () {
+    return view('officer.superadmin.editaccount');
+});
+
+Route::get('/beranda', function () {
+    return view('officer.helpdesk.index');
+});
+
+Route::get('/kelola-pengaduan', function () {
+    return view('officer.helpdesk.managecomplain');
+});
+
+Route::get('/detail-pengaduan', function () {
+    return view('officer.helpdesk.detailcomplain');
+});
+
+Route::get('/riwayat-pengaduan', function () {
+    return view('officer.helpdesk.historycomplain');
+});
+
+Route::get('/proses-peninjauan-pengaduan', function () {
+    return view('guest.complain.processcomplain');
+});
+
+
 
 Route::get('/form1', function () {
     return view('form');

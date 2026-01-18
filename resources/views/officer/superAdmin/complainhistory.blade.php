@@ -23,6 +23,18 @@
     Selamat datang di halaman Riwayat Pengaduan SuperAdmin Bank Lampung
 </p>
 
+<div class="bg-white border border-[#EEE] rounded-xl p-5">
+
+    {{-- HEADER CARD --}}
+    <div class="mb-6">
+        <h2 class="text-xl font-medium text-black">
+            Riwayat Pengaduan
+        </h2>
+        <p class="text-sm font-normal text-[#607D8B]">
+            Lihat Seluruh Aktivitas
+        </p>
+    </div>
+
 <div class="mb-4">
     <div class="relative w-[316px] bg-white">
         <svg xmlns="http://www.w3.org/2000/svg"
@@ -31,7 +43,7 @@
             <path fill-rule="evenodd" clip-rule="evenodd" d="M6.39961 3.2C4.6323 3.2 3.19961 4.63269 3.19961 6.4C3.19961 8.16728 4.6323 9.6 6.39961 9.6C8.16689 9.6 9.59961 8.16728 9.59961 6.4C9.59961 4.63269 8.16689 3.2 6.39961 3.2ZM1.59961 6.4C1.59961 3.74903 3.74864 1.6 6.39961 1.6C9.05057 1.6 11.1996 3.74903 11.1996 6.4C11.1996 7.43666 10.871 8.39656 10.3122 9.1812L14.1653 13.0343C14.4777 13.3467 14.4777 13.8533 14.1653 14.1657C13.8529 14.4781 13.3463 14.4781 13.0339 14.1657L9.18081 10.3126C8.39617 10.8714 7.43627 11.2 6.39961 11.2C3.74864 11.2 1.59961 9.05096 1.59961 6.4Z" fill="#757575"/>
         </svg>
         <input type="text"
-            class="w-full pl-10 pr-4 py-2 border border-gray-600 rounded-lg text-sm font-normal focus:ring-1 focus:ring-[#155DFC] focus:outline-none"
+            class="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg text-sm font-normal focus:ring-1 focus:ring-[#155DFC] focus:outline-none"
             placeholder="Cari nama, email atau subjek...">
     </div>
 </div>
@@ -99,5 +111,6 @@
 @endfor
 </div> {{-- end grid --}}
 </div> {{-- end card --}}
+</div>
 </div>
 @endsection
