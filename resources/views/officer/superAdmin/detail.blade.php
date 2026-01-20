@@ -48,12 +48,6 @@
             </button>
         </div>
 
-        {{-- Info --}}
-        <div class="space-y-[6px] text-sm font-normal text-[#263238] mb-[18px]">
-            <p><span class="font-medium">Alamat :</span> Jl. Wolter Monginsidi No.182</p>
-            <p><span class="font-medium">Kota :</span> Bandar Lampung</p>
-        </div>
-
         {{-- Bekukan --}}
         <button
             class="flex items-center gap-2 px-2 py-1 text-base font-medium text-[#E53935] bg-red-50 rounded-sm hover:bg-red-100 transition">
