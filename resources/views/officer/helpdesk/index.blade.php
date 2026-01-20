@@ -1,250 +1,159 @@
 @extends('layouts.admin')
-@section('title', 'Dashboard Teller | e-Form Bank Lampung')
+@section('title', 'Beranda Teller | e-Form Bank Lampung')
 @section('content')
 
-<nav aria-label="breadcrumb" class="w-max pt-4">
-  <ol class="flex w-full flex-wrap items-center rounded-md py-2">
-    <li class="flex cursor-pointer items-center text-xs text-slate-500 transition-colors duration-300 hover:text-slate-800">
-      <a href="#">Beranda</a>
-      <span class="pointer-events-none mx-2 text-slate-500">
-        /
-      </span>
-    </li>
-  </ol>
-</nav>
+<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+
+<x-breadcrumb/>
 
 <div>
     <h1 class="text-xl font-medium text-black">Beranda</h1>
-    <h1 class="text-base font-normal text-slate-500">Selamat datang di Beranda Helpdesk, ringkasan pengajuan dan statistik</h1>
+    <h1 class="text-base font-normal text-[#607D8B]">Selamat datang di Beranda Helpdesk, ringkasan pengajuan dan statistik</h1>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
     <div class="bg-white border border-[#eee] shadow-sm rounded-lg p-4 flex justify-between items-end">
         <div>
             <h1 class="text-xs font-medium text-slate-500">Pengaduan</h1>
-            <h1 class="text-2xl font-semibold text-black">240</h1>
-        </div>
-        <div class="bg-[#F1F8E9] text-[#4CAF50] py-1 px-3 rounded-lg w-fit h-fit  text-sm">
-            <span class="font-semibold">+20%</span> dari bulan lalu
+            <h1 class="text-2xl font-semibold text-black">{{ $complaintTotals }}</h1>
         </div>
     </div>
     <div class="bg-white border border-[#eee] shadow-sm rounded-lg p-4 flex justify-between items-end">
         <div>
-            <h1 class="text-xs font-medium text-slate-500">Pengaduan terselesaikan</h1>
-            <h1 class="text-2xl font-semibold text-black">40</h1>
+            <h1 class="text-xs font-medium text-slate-500">Pengaduan Selesai</h1>
+            <h1 class="text-2xl font-semibold text-black">{{ $complaintCompleteds }}</h1>
         </div>
         <div class="bg-[#F1F8E9] text-[#4CAF50] py-1 px-3 rounded-lg w-fit h-fit text-sm">
-            <span class="font-semibold">+16%</span> dari total
+            <span class="font-semibold">+ {{ $complaintTodayCompleteds }}</span> dari kemarin
         </div>
     </div>
     <div class="bg-white border border-[#eee] shadow-sm rounded-lg p-4 flex justify-between items-end">
         <div>
-            <h1 class="text-xs font-medium text-slate-500">Pengaduan belum terselesaikan</h1>
-            <h1 class="text-2xl font-semibold text-black">200</h1>
+            <h1 class="text-xs font-medium text-slate-500">Pengaduan Masuk</h1>
+            <h1 class="text-2xl font-semibold text-black">{{ $complaintSubmittedes }}</h1>
         </div>
-        <div class="bg-[#F1F8E9] text-[#4CAF50] py-1 px-3 rounded-lg w-fit h-fit text-sm">
-            <span class="font-semibold">+84%</span> dari total
+        <div class="bg-amber-100/70 text-amber-500 py-1 px-3 rounded-lg w-fit h-fit text-sm">
+            <span class="font-semibold">+ {{ $complaintTodaySubmittedes }}</span> dari kemarin
         </div>
     </div>
 </div>
 
 <section class="relative flex flex-col w-full h-full text-slate-500 bg-white shadow-sm rounded-xl bg-clip-border mt-6">
   <div class="relative mx-4 mt-4 overflow-hidden text-slate-500 bg-white rounded-none bg-clip-border">
-    <div class="flex items-center justify-between gap-8">
+    <div class="flex items-center justify-between gap-8 mb-6">
       <div>
         <h5
           class="block text-xl antialiased font-medium leading-snug tracking-normal text-black">
-          Tabel Pengaduan
+          Aktivitas Terbaru
         </h5>
-        <p class="block mt-1 text-sm antialiased font-normal leading-relaxed text-slate-500">
-          Daftar seluruh pengaduan
+        <p class="block text-sm antialiased font-normal leading-relaxed text-slate-500">
+          Lihat Seluruh Aktivitas
         </p>
       </div>
     </div>
-<div class="w-fit rounded mt-14 ">
-  <div class="relative">
-    <select
-        class="w-full bg-transparent placeholder:text-black  border border-[#eee] rounded pl-3 py-1 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-400 focus:shadow-md  cursor-pointer">
-        <option value="10">10</option>
-        <option value="25">25</option>
-        <option value="50">50</option>
-        <option value="100">100</option>
-    </select>
-  </div>
-</div>
+
+    <div class="flex justify-between mb-[18px] ml-0.5">
+            <div class="relative w-[316px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6.39961 3.19998C4.6323 3.19998 3.19961 4.63266 3.19961 6.39998C3.19961 8.16726 4.6323 9.59998 6.39961 9.59998C8.16689 9.59998 9.59961 8.16726 9.59961 6.39998C9.59961 4.63266 8.16689 3.19998 6.39961 3.19998ZM1.59961 6.39998C1.59961 3.74901 3.74864 1.59998 6.39961 1.59998C9.05057 1.59998 11.1996 3.74901 11.1996 6.39998C11.1996 7.43664 10.871 8.39654 10.3122 9.18118L14.1653 13.0343C14.4777 13.3467 14.4777 13.8533 14.1653 14.1657C13.8529 14.4781 13.3463 14.4781 13.0339 14.1657L9.18081 10.3125C8.39617 10.8713 7.43627 11.2 6.39961 11.2C3.74864 11.2 1.59961 9.05094 1.59961 6.39998Z" fill="#757575"/>
+                </svg>
+                <input type="text" class="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-md text-sm font-normal focus:ring-1 focus:ring-[#155DFC] focus:outline-none" placeholder="Search">
+            </div>
 
   </div>
-  <div class="p-6 px-0">
-    <table class="w-full mt-4 text-left table-auto min-w-max">
-      <thead>
-        <tr>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              No
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              Nama Customer
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              Tanggal
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              Subjek Pengaduan
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              Status
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-          <th
-            class="p-4 transition-colors cursor-pointer border-y border-[#eee]">
-            <p
-              class="flex items-center justify-between gap-2 text-sm antialiased font-normal leading-none text-slate-500">
-              Aksi
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                stroke="currentColor" aria-hidden="true" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
-              </svg>
-            </p>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="p-4 border-b border-[#eee]">
-              <p class="block text-Base antialiased font-normal leading-normal text-black">
-                1
-              </p>
-          </td>
-          <td class="p-4 border-b border-[#eee]">
-            <div class="flex items-center gap-3">
-              <div class="flex flex-col">
-                <p class="block text-sm antialiased font-normal leading-normal text-black">
-                  John Michael
-                </p>
-                <p
-                  class="block text-Base antialiased font-normal leading-normal text-slate-500">
-                  john@creative-tim.com
-                </p>
-              </div>
-            </div>
-          </td>
-          <td class="p-4 border-b border-[#eee]">
-            <p class="block text-sm antialiased font-normal leading-normal text-black">
-              23/04/18
-            </p>
-          </td>
-          <td class="p-4 border-b border-[#eee]">
-              <p class="block text-sm antialiased font-normal leading-normal text-black">
-                ATM tidak mengeluarkan uang
-              </p>
-          </td>
-          <td class="p-4 border-b border-[#eee]">
-            <div class="w-max">
-              <div
-                class="relative items-center px-2 py-1 text-xs font-normal text-black rounded-md select-none whitespace-nowrap flex gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18C12.1217 18 14.1566 17.1571 15.6569 15.6569C17.1571 14.1566 18 12.1217 18 10C18 7.87827 17.1571 5.84344 15.6569 4.34315C14.1566 2.84285 12.1217 2 10 2C7.87827 2 5.84344 2.84285 4.34315 4.34315C2.84285 5.84344 2 7.87827 2 10C2 12.1217 2.84285 14.1566 4.34315 15.6569C5.84344 17.1571 7.87827 18 10 18ZM13.707 8.707C13.8892 8.5184 13.99 8.2658 13.9877 8.0036C13.9854 7.7414 13.8802 7.49059 13.6948 7.30518C13.5094 7.11977 13.2586 7.0146 12.9964 7.01233C12.7342 7.01005 12.4816 7.11084 12.293 7.293L9 10.586L7.707 9.293C7.5184 9.11084 7.2658 9.01005 7.0036 9.01233C6.7414 9.0146 6.49059 9.11977 6.30518 9.30518C6.11977 9.49059 6.0146 9.7414 6.01233 10.0036C6.01005 10.2658 6.11084 10.5184 6.293 10.707L8.293 12.707C8.48053 12.8945 8.73484 12.9998 9 12.9998C9.26516 12.9998 9.51947 12.8945 9.707 12.707L13.707 8.707Z" fill="#4CAF50"/>
-                </svg>
-                <span class="">Selesai</span>
-              </div>
-            </div>
-          </td>
-          <td class="p-4 border-b border-[#eee]">
-            <button
-              class="relative h-10 max-h-[40px] w-10 max-w-[40px] select-none rounded-lg text-center align-middle text-xs font-medium uppercase text-gray-900 transition-all hover:bg-gray-900/10 active:bg-gray-900/20 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
-              type="button">
-              <span class="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M11.7678 11.7678C12.2366 11.2989 12.5 10.663 12.5 10C12.5 9.33696 12.2366 8.70107 11.7678 8.23223C11.2989 7.76339 10.663 7.5 10 7.5C9.33696 7.5 8.70107 7.76339 8.23223 8.23223C7.76339 8.70107 7.5 9.33696 7.5 10C7.5 10.663 7.76339 11.2989 8.23223 11.7678C8.70107 12.2366 9.33696 12.5 10 12.5C10.663 12.5 11.2989 12.2366 11.7678 11.7678Z" stroke="#1E88E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M2.04834 10.0003C3.11001 6.61949 6.26917 4.16699 10 4.16699C13.7317 4.16699 16.89 6.61949 17.9517 10.0003C16.89 13.3812 13.7317 15.8337 10 15.8337C6.26917 15.8337 3.11001 13.3812 2.04834 10.0003Z" stroke="#1E88E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </button>
-            <button
-              class="relative h-10 max-h-[40px] w-10 max-w-[40px] select-none rounded-lg text-center align-middle text-xs font-medium uppercase text-gray-900 transition-all hover:bg-gray-900/10 active:bg-gray-900/20 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
-              type="button">
-              <span class="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M17.414 2.58557C17.0389 2.21063 16.5303 2 16 2C15.4697 2 14.9611 2.21063 14.586 2.58557L7 10.1716V12.9996H9.828L17.414 5.41357C17.7889 5.03852 17.9996 4.5299 17.9996 3.99957C17.9996 3.46924 17.7889 2.96063 17.414 2.58557Z" fill="#4CAF50"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M2 6C2 5.46957 2.21071 4.96086 2.58579 4.58579C2.96086 4.21071 3.46957 4 4 4H8C8.26522 4 8.51957 4.10536 8.70711 4.29289C8.89464 4.48043 9 4.73478 9 5C9 5.26522 8.89464 5.51957 8.70711 5.70711C8.51957 5.89464 8.26522 6 8 6H4V16H14V12C14 11.7348 14.1054 11.4804 14.2929 11.2929C14.4804 11.1054 14.7348 11 15 11C15.2652 11 15.5196 11.1054 15.7071 11.2929C15.8946 11.4804 16 11.7348 16 12V16C16 16.5304 15.7893 17.0391 15.4142 17.4142C15.0391 17.7893 14.5304 18 14 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V6Z" fill="#4CAF50"/>
-                </svg>
-              </span>
-            </button>
-          </td>
-        </tr>
+  <div class="overflow-x-auto">
+            <table class="w-full text-xs font-normal">
+                <thead>
+                    <tr class="text-[#607D8B] border-b border-t border-gray-300">
+                        <th class="text-left py-3 px-2">
+                            <div class="flex items-center gap-2">
+                                <span>No</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th class="text-center py-3 px-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-center w-full">
+                                    <span>Waktu</span>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th class="text-center py-3 px-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-center w-full">
+                                    <span>Jenis Aktifitas</span>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th class="text-center py-3 px-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-center w-full">
+                                    <span>Peran/Nasabah</span>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th class="text-center py-3 px-2 ">Status</th>
+                    </tr>
+                </thead>
 
-      </tbody>
-    </table>
-  </div>
-  <div class="flex items-center justify-between p-4 border-t border-[#eee]">
-    <p class="block text-sm antialiased font-normal leading-normal text-black">
-      menampilkan 1 dari 1 data
-    </p>
-    <div class="flex space-x-1">
-    <button class="rounded-full border border-slate-300 py-2 px-3 text-center text-sm transition-all text-slate-500 hover:text-white hover:bg-slate-800 hover:border-slate-800 focus:text-white focus:bg-slate-800 focus:border-slate-800 active:border-slate-800 active:text-white active:bg-slate-800 disabled:pointer-events-none disabled:opacity-50 ml-2 flex items-center justify-center min-w-9">
-    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="10" viewBox="0 0 6 10" fill="none">
-        <path d="M4.94971 0.353516L0.707066 4.59616L4.94971 8.8388" stroke="#607D8B"/>
-    </svg>
-    </button>
-    <button class="min-w-9 rounded-full bg-gradient-to-br from-[#155DFC] to-[#193CB8]  py-2 px-3.5 border text-center text-sm text-white transition-al focus:bg-slate-700 focus:shadow-none active:bg-slate-700 hover:bg-slate-700 active:shadow-none disabled:pointer-events-none disabled:opacity-50 ml-2">
-        1
-    </button>
-    <button class="min-w-9 rounded-full border border-slate-300 py-2 px-3.5 text-center text-sm transition-all text-slate-500 hover:text-white hover:bg-slate-800 hover:border-slate-800 focus:text-white focus:bg-slate-800 focus:border-slate-800 active:border-slate-800 active:text-white active:bg-slate-800 disabled:pointer-events-none disabled:opacity-50 ml-2">
-        2
-    </button>
-    <button class="min-w-9 rounded-full border border-slate-300 py-2 px-3.5 text-center text-sm transition-all text-slate-500 hover:text-white hover:bg-slate-800 hover:border-slate-800 focus:text-white focus:bg-slate-800 focus:border-slate-800 active:border-slate-800 active:text-white active:bg-slate-800 disabled:pointer-events-none disabled:opacity-50 ml-2">
-        3
-    </button>
-    <button class="rounded-full border border-slate-300 py-2 px-3 text-center text-sm transition-all text-slate-500 hover:text-white hover:bg-slate-800 hover:border-slate-800 focus:text-white focus:bg-slate-800 focus:border-slate-800 active:border-slate-800 active:text-white active:bg-slate-800 disabled:pointer-events-none disabled:opacity-50 ml-2 flex items-center justify-center min-w-9">
-    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="10" viewBox="0 0 6 10" fill="none"  class="text-slate-500 hover:white active:texttwhite">
-        <path d="M0.353516 8.83887L4.59616 4.59623L0.353517 0.353586"/>
-    </svg>
-    </button>
-    </div>
-  </div>
+                <tbody class="divide-y">
+                    @for ($i = 1; $i <= 7; $i++)
+                    <tr class="border-b-gray-300 text-black text-lg font-normal">
+                        <td class="text-left py-4 px-2">{{ $i }}.</td>
+                        <td class="text-center py-4 px-2">BL-01</td>
+                        <td class="text-center py-4 px-2">Kantor Pusat Bank Lampung</td>
+                        <td class="text-center py-4 px-2">Pengajuan Kredit Baru</td>
+                        <td class="text-center py-4 px-2">
+                            <div class="flex items-center justify-center">
+                                <div class="flex items-center justify-start w-1/2 gap-3">
+                                @if ($i % 3 == 0)
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18C12.1217 18 14.1566 17.1571 15.6569 15.6569C17.1571 14.1566 18 12.1217 18 10C18 7.87827 17.1571 5.84344 15.6569 4.34315C14.1566 2.84285 12.1217 2 10 2C7.87827 2 5.84344 2.84285 4.34315 4.34315C2.84285 5.84344 2 7.87827 2 10C2 12.1217 2.84285 14.1566 4.34315 15.6569C5.84344 17.1571 7.87827 18 10 18ZM8.707 7.293C8.5184 7.11084 8.2658 7.01005 8.0036 7.01233C7.7414 7.0146 7.49059 7.11977 7.30518 7.30518C7.11977 7.49059 7.0146 7.7414 7.01233 8.0036C7.01005 8.2658 7.11084 8.5184 7.293 8.707L8.586 10L7.293 11.293C7.19749 11.3852 7.12131 11.4956 7.0689 11.6176C7.01649 11.7396 6.9889 11.8708 6.98775 12.0036C6.9866 12.1364 7.0119 12.2681 7.06218 12.391C7.11246 12.5139 7.18671 12.6255 7.2806 12.7194C7.3745 12.8133 7.48615 12.8875 7.60905 12.9378C7.73194 12.9881 7.86362 13.0134 7.9964 13.0123C8.12918 13.0111 8.2604 12.9835 8.3824 12.9311C8.50441 12.8787 8.61475 12.8025 8.707 12.707L10 11.414L11.293 12.707C11.4816 12.8892 11.7342 12.99 11.9964 12.9877C12.2586 12.9854 12.5094 12.8802 12.6948 12.6948C12.8802 12.5094 12.9854 12.2586 12.9877 11.9964C12.99 11.7342 12.8892 11.4816 12.707 11.293L11.414 10L12.707 8.707C12.8892 8.5184 12.99 8.2658 12.9877 8.0036C12.9854 7.7414 12.8802 7.49059 12.6948 7.30518C12.5094 7.11977 12.2586 7.0146 11.9964 7.01233C11.7342 7.01005 11.4816 7.11084 11.293 7.293L10 8.586L8.707 7.293Z" fill="#F44336"/>
+                                </svg>
+                                <span>Dibekukan</span>
+                                @else
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18C12.1217 18 14.1566 17.1571 15.6569 15.6569C17.1571 14.1566 18 12.1217 18 10C18 7.87827 17.1571 5.84344 15.6569 4.34315C14.1566 2.84285 12.1217 2 10 2C7.87827 2 5.84344 2.84285 4.34315 4.34315C2.84285 5.84344 2 7.87827 2 10C2 12.1217 2.84285 14.1566 4.34315 15.6569C5.84344 17.1571 7.87827 18 10 18ZM13.707 8.707C13.8892 8.5184 13.99 8.2658 13.9877 8.0036C13.9854 7.7414 13.8802 7.49059 13.6948 7.30518C13.5094 7.11977 13.2586 7.0146 12.9964 7.01233C12.7342 7.01005 12.4816 7.11084 12.293 7.293L9 10.586L7.707 9.293C7.5184 9.11084 7.2658 9.01005 7.0036 9.01233C6.7414 9.0146 6.49059 9.11977 6.30518 9.30518C6.11977 9.49059 6.0146 9.7414 6.01233 10.0036C6.01005 10.2658 6.11084 10.5184 6.293 10.707L8.293 12.707C8.48053 12.8945 8.73484 12.9998 9 12.9998C9.26516 12.9998 9.51947 12.8945 9.707 12.707L13.707 8.707Z" fill="#4CAF50"/>
+                                </svg>
+                                <span>{{ $i % 2 == 0 ? 'Selesai' : 'Aktif' }}</span>
+                                @endif
+                            </div>
+                            </div>
+                        </td>
+                    </tr>
+                    @endfor
+                </tbody>
+            </table>
+        </div>
+
+      <div class="flex items-center justify-between mt-11 mb-8 text-sm font-normal text-[#607D8B]">
+            <p>Menampilkan 1 sampai 10 dari 12 data</p>
+
+          <div class="flex items-center gap-4">
+            <button class="p-2 flex items-center justify-center border border-[#ECEFF1] rounded-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12.7068 5.29279C12.8943 5.48031 12.9996 5.73462 12.9996 5.99979C12.9996 6.26495 12.8943 6.51926 12.7068 6.70679L9.41379 9.99979L12.7068 13.2928C12.8889 13.4814 12.9897 13.734 12.9875 13.9962C12.9852 14.2584 12.88 14.5092 12.6946 14.6946C12.5092 14.88 12.2584 14.9852 11.9962 14.9875C11.734 14.9897 11.4814 14.8889 11.2928 14.7068L7.29279 10.7068C7.10532 10.5193 7 10.265 7 9.99979C7 9.73462 7.10532 9.48031 7.29279 9.29279L11.2928 5.29279C11.4803 5.10532 11.7346 5 11.9998 5C12.265 5 12.5193 5.10532 12.7068 5.29279Z" fill="#607D8B"/>
+              </svg>
+            </button>
+            <span>Page 1 of 2</span>
+            <button class="p-2 flex items-center justify-center border border-[#ECEFF1] rounded-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M7.29279 14.7069C7.10532 14.5194 7 14.2651 7 13.9999C7 13.7348 7.10532 13.4804 7.29279 13.2929L10.5858 9.99992L7.29279 6.70692C7.11063 6.51832 7.00983 6.26571 7.01211 6.00352C7.01439 5.74132 7.11956 5.49051 7.30497 5.3051C7.49038 5.11969 7.74119 5.01452 8.00339 5.01224C8.26558 5.00997 8.51818 5.11076 8.70679 5.29292L12.7068 9.29292C12.8943 9.48045 12.9996 9.73475 12.9996 9.99992C12.9996 10.2651 12.8943 10.5194 12.7068 10.7069L8.70679 14.7069C8.51926 14.8944 8.26495 14.9997 7.99979 14.9997C7.73462 14.9997 7.48031 14.8944 7.29279 14.7069Z" fill="#263238"/>
+              </svg>
+            </button>
+          </div>
+      </div>
 </section>
+</div>
 @endsection

@@ -14,6 +14,36 @@
       </p>
     </div>
 
+    <!-- SUCCESS MESSAGE -->
+    @if(session('success'))
+    <div class="max-w-[1440px] mx-auto px-4 mb-6">
+      <div class="flex gap-3 rounded-[10px] border border-[#BBF7D0] bg-[#DCFCE7] px-[17px] py-[15px]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10.0001 18.3337C14.6025 18.3337 18.3334 14.6027 18.3334 10.0003C18.3334 5.39795 14.6025 1.66699 10.0001 1.66699C5.39771 1.66699 1.66675 5.39795 1.66675 10.0003C1.66675 14.6027 5.39771 18.3337 10.0001 18.3337Z" stroke="#16A34A" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7.5 10L9.16667 11.6667L12.5 8.33333" stroke="#16A34A" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="text-sm font-normal text-[#166534] leading-relaxed">
+          {{ session('success') }}
+        </p>
+      </div>
+    </div>
+    @endif
+
+    <!-- ERROR MESSAGE -->
+    @if(session('error'))
+    <div class="max-w-[1440px] mx-auto px-4 mb-6">
+      <div class="flex gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEE2E2] px-[17px] py-[15px]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10.0001 18.3337C14.6025 18.3337 18.3334 14.6027 18.3334 10.0003C18.3334 5.39795 14.6025 1.66699 10.0001 1.66699C5.39771 1.66699 1.66675 5.39795 1.66675 10.0003C1.66675 14.6027 5.39771 18.3337 10.0001 18.3337Z" stroke="#DC2626" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.5 7.5L7.5 12.5M7.5 7.5L12.5 12.5" stroke="#DC2626" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="text-sm font-normal text-[#991B1B] leading-relaxed">
+          {{ session('error') }}
+        </p>
+      </div>
+    </div>
+    @endif
+
     <!-- GRID -->
     <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start px-4">
 
@@ -89,62 +119,66 @@
           {{ $cardTitle }}
         </h3>
 
-        <form class="space-y-6">
+        <form action="{{ route('pengaduan.store') }}" method="POST" class="space-y-6">
+          @csrf
 
           <!-- ROW 1 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-base font-normal">
+              <label class="block text-base font-normal mb-2">
                 Nama Lengkap <span class="text-[#E53935]">*</span>
               </label>
-              <input type="text" placeholder="Masukkan nama lengkap"
-                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <input type="text" name="name" value="{{ old('name') }}" placeholder="Masukkan nama lengkap"
+                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 @error('name') border-red-500 @enderror">
+              @error('name')
+                <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+              @enderror
             </div>
 
             <div>
-              <label class="block text-base font-normal">
+              <label class="block text-base font-normal mb-2">
                 Email <span class="text-[#E53935]">*</span>
               </label>
-              <input type="email" placeholder="email@example.com"
-                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <input type="email" name="email" value="{{ old('email') }}" placeholder="email@example.com"
+                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 @error('email') border-red-500 @enderror">
+              @error('email')
+                <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+              @enderror
             </div>
           </div>
 
           <!-- ROW 2 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-base font-normal">
+              <label class="block text-base font-normal mb-2">
                 No. Telepon <span class="text-[#E53935]">*</span>
               </label>
-              <input type="text" placeholder="08xxxxxxxxxx"
-                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <input type="number" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx"
+                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 @error('phone') border-red-500 appearance-none @enderror">
+              @error('phone')
+                <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+              @enderror
             </div>
 
             <div>
-              <label class="block text-base font-normal">
+              <label class="block text-base font-normal mb-2">
                 No. Rekening (Opsional)
               </label>
-              <input type="text" placeholder="Nomor rekening Anda"
-                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <input type="number" name="rekening" value="{{ old('rekening') }}" placeholder="Nomor rekening Anda"
+                class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none">
             </div>
-          </div>
-
-          <!-- KATEGORI -->
-          <div>
-            <label class="block text-base font-normal">
-              Kategori Pengaduan <span class="text-[#E53935]">*</span>
-            </label>
-            <input type="text" placeholder="Contoh: ATM"
-              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
 
           <!-- SUBJECT -->
           <div>
-            <label class="block text-base font-normal">
+            <label class="block text-base font-normal mb-2">
               Subjek Pengaduan <span class="text-[#E53935]">*</span>
             </label>
-            <input type="text" placeholder="Contoh: ATM Tidak Mengeluarkan Uang"
-              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" name="subject" value="{{ old('subject') }}" placeholder="Contoh: ATM Tidak Mengeluarkan Uang"
+              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 @error('subject') border-red-500 @enderror">
+            @error('subject')
+              <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+            @enderror
           </div>
 
           <!-- DETAIL -->
@@ -152,16 +186,17 @@
             <label class="block text-base font-normal mb-2">
               Detail Pengaduan <span class="text-[#E53935]">*</span>
             </label>
-            <textarea
+            <textarea name="detail"
               placeholder="Jelaskan secara detail permasalahan atau keluhan Anda. Semakin detail informasi yang Anda berikan, semakin cepat kami dapat membantu menyelesaikan masalah Anda."
-              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-36.5"></textarea>
+              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-36.5 @error('detail') border-red-500 @enderror">{{ old('detail') }}</textarea>
             <p class="text-sm font-normal text-[#6A7282]">Minimal 50 karakter</p>
+            @error('detail')
+              <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+            @enderror
           </div>
 
           <!-- WARNING / INFO BOX -->
           <div class="flex gap-3 rounded-[10px] border border-[#BEDBFF] bg-[#EFF6FF] px-[17px] py-[15px]">
-
-          <!-- ICON -->
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
               <g clip-path="url(#clip0_394_1725)">
                 <path d="M10.0001 18.3337C14.6025 18.3337 18.3334 14.6027 18.3334 10.0003C18.3334 5.39795 14.6025 1.66699 10.0001 1.66699C5.39771 1.66699 1.66675 5.39795 1.66675 10.0003C1.66675 14.6027 5.39771 18.3337 10.0001 18.3337Z" stroke="#155DFC" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
@@ -174,14 +209,10 @@
                 </clipPath>
               </defs>
             </svg>
-
-            <!-- TEXT -->
             <p class="text-sm font-normal text-[#364153] leading-relaxed">
               Informasi yang Anda berikan akan kami rahasiakan dan hanya digunakan untuk menindaklanjuti pengaduan Anda.
             </p>
-
           </div>
-
 
           <!-- ACTION BUTTON -->
           <div class="flex justify-end gap-4 pt-4">
@@ -193,10 +224,9 @@
             <button type="submit"
               class="pl-4 pr-3 py-4 rounded-[10px] text-base bg-gradient-to-br from-[#FF6900] to-[#F54900] text-white font-normal hover:bg-[#F54900] transition flex items-center gap-2">
               Kirim
-
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M7.5 15L12.5 10L7.5 5" stroke="white" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+              </svg>
             </button>
           </div>
 

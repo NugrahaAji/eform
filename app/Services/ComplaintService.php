@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Repositories\ComplaintRepository;
 use App\Repositories\UserRepository;
-use Exception;
 use Illuminate\Support\Facades\Mail;
 
 class ComplaintService
@@ -21,17 +20,22 @@ class ComplaintService
     public function createComplaint(array $data)
     {
         $complaintData = [
-            'status' => 'pending',
+            'status' => 'SUBMITTED',
+            'resi_number' => 'PO'.strtoupper(uniqid()),
             'maker' => [
                 [
                     'name' => $data['name'],
                     'email' => $data['email'],
                     'phone' => $data['phone'],
-                    'rekening' => $data['rekening'],
+                    'rekening' => $data['rekening'] ?? null,
+                    'category' => $data['category'],
                     'subject' => $data['subject'],
                     'detail' => $data['detail']
                 ]
-            ]
+            ],
+            'responder' => null,
+            'response_text' => null,
+            'response_date' => null,
         ];
 
         return $this->complaintRepo->create($complaintData);
@@ -40,6 +44,21 @@ class ComplaintService
     public function getAllComplaints()
     {
         return $this->complaintRepo->all();
+    }
+
+    public function getTodaysPendingComplaints()
+    {
+        $today = now()->startOfDay();
+        return $this->complaintRepo->getPending()->filter(function ($complaint) use ($today) {
+            return $complaint->created_at->greaterThanOrEqualTo($today);
+        });
+    }
+    public function getTodaysRespondedComplaints()
+    {
+        $today = now()->startOfDay();
+        return $this->complaintRepo->getResponded()->filter(function ($complaint) use ($today) {
+            return $complaint->created_at->greaterThanOrEqualTo($today);
+        });
     }
 
     public function getPendingComplaints()
@@ -54,23 +73,24 @@ class ComplaintService
 
     public function getComplaintDetail($id)
     {
-        $complaint = $this->complaintRepo->findById($id);
-        if (!$complaint) {
-            return('Complaint not found');
-        }
-        return $complaint;
+        return $this->complaintRepo->findById($id);
+    }
+
+    public function getComplaintByResi($resiNumber)
+    {
+        return $this->complaintRepo->findByResi($resiNumber);
     }
 
     public function respondToComplaint($id, $helpdeskId, $responseText)
     {
         $helpdesk = $this->userRepo->findById($helpdeskId);
         if (!$helpdesk || $helpdesk->role !== 'helpdesk') {
-            return('Helpdesk not found or invalid role');
+            throw new \Exception('Helpdesk not found or invalid role');
         }
 
         $complaint = $this->complaintRepo->findById($id);
         if (!$complaint) {
-            return('Complaint not found');
+            throw new \Exception('Complaint not found');
         }
 
         $responderData = [
@@ -83,7 +103,6 @@ class ComplaintService
 
         $result = $this->complaintRepo->respond($id, $responderData, $responseText);
 
-        // Send email response using Mailtrap
         if ($result && isset($complaint->maker[0]['email'])) {
             $this->sendEmailResponse(
                 $complaint->maker[0]['email'],
@@ -99,11 +118,21 @@ class ComplaintService
 
     public function closeComplaint($id)
     {
+        $complaint = $this->complaintRepo->findById($id);
+        if (!$complaint) {
+            throw new \Exception('Complaint not found');
+        }
+
         return $this->complaintRepo->close($id);
     }
 
     public function deleteComplaint($id)
     {
+        $complaint = $this->complaintRepo->findById($id);
+        if (!$complaint) {
+            throw new \Exception('Complaint not found');
+        }
+
         return $this->complaintRepo->delete($id);
     }
 
@@ -114,7 +143,8 @@ class ComplaintService
 
     private function sendEmailResponse($email, $name, $subject, $responseText, $helpdeskName)
     {
-        Mail::raw("Kepada Yth. {$name},
+        try {
+            Mail::raw("Kepada Yth. {$name},
 
 Terima kasih telah menghubungi Bank Lampung.
 
@@ -128,8 +158,11 @@ Jika ada pertanyaan lebih lanjut, silakan hubungi kami kembali.
 Hormat kami,
 {$helpdeskName}
 Helpdesk Bank Lampung", function ($message) use ($email, $subject) {
-            $message->to($email)
-                    ->subject("Re: {$subject}");
-        });
+                $message->to($email)
+                        ->subject("Re: {$subject}");
+            });
+        } catch (\Exception $e) {
+            \Log::error('Failed to send email: ' . $e->getMessage());
+        }
     }
 }

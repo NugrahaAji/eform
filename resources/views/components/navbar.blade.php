@@ -38,7 +38,7 @@
                    opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
 
           <li>
-            <a href="{{ route('pengaduan') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
+            <a href="{{ route('pengaduan.form') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
               Pengaduan
             </a>
           </li>
@@ -88,7 +88,7 @@
           <span class="material-icons transition-transform" id="layanan-icon">keyboard_arrow_down</span>
         </button>
         <div id="layanan" class="hidden pl-4 space-y-1">
-          <a href="{{ route('pengaduan') }}" class="block py-2 text-sm text-black hover:text-blue-600">
+          <a href="{{ route('pengaduan.form') }}" class="block py-2 text-sm text-black hover:text-blue-600">
             Pengaduan
           </a>
           <a href="{{ url('/tarik-tunai') }}" class="block py-2 text-sm text-black hover:text-blue-600">

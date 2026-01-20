@@ -5,7 +5,7 @@
 @section('content')
 
 <section class="min-h-[calc(100vh-106px)] flex items-center justify-center bg-white mx-auto">
-  <div class="max-w-7xl text-center">
+  <div class="max-w-7xl text-center ">
 
     {{-- Gambar 404 --}}
     <div class="mt-[50px] mb-[33px] px-4">

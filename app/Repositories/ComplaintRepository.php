@@ -23,6 +23,11 @@ class ComplaintRepository
         return $this->model->find($id);
     }
 
+    public function findByResi($resiNumber)
+    {
+        return $this->model->where('resi_number', $resiNumber)->first();
+    }
+
     public function getPending()
     {
         return $this->model

@@ -14,6 +14,7 @@ class Complaint extends Model
 
     protected $fillable = [
         'status',
+        'resi_number',
         'maker',
         'responder',
         'response_text',
