@@ -2,9 +2,9 @@
 @section('title', 'Pengaduan | e-Form Bank Lampung')
 
 @section('content')
-<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-2 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
-<nav aria-label="breadcrumb" class="mb-6">
+<nav aria-label="breadcrumb" class="mb-4 sm:mb-6">
     <ol class="flex w-full flex-wrap items-center rounded-md">
         <li class="flex items-center text-xs font-normal text-[#607D8B]">
             <a href="#">Beranda</a>
@@ -13,10 +13,10 @@
     </ol>
 </nav>
 
-<h1 class="text-xl font-medium text-[#000]">
+<h1 class="text-lg sm:text-xl font-medium text-[#000]">
     Pengaduan
 </h1>
-<p class="text-base font-normal text-[#607D8B] mb-3">
+<p class="text-sm sm:text-base font-normal text-[#607D8B] mb-3">
     Selamat datang di Beranda Helpdesk Ringkasan Pengaduan Bank Lampung
 </p>
 
@@ -55,7 +55,7 @@
 
     {{-- HEADER CARD --}}
     <div class="mb-6">
-        <h2 class="text-xl font-medium text-black">
+        <h2 class="text-lg sm:text-xl font-medium text-black">
             Pengaduan Terbaru
         </h2>
         <p class="text-sm font-normal text-[#607D8B]">
@@ -64,7 +64,7 @@
     </div>
 
 <div class="mb-4">
-    <div class="relative w-[316px] bg-white">
+    <div class="relative w-full sm:w-[316px] bg-white">
         <svg xmlns="http://www.w3.org/2000/svg"
             class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
             viewBox="0 0 16 16" fill="none">
@@ -81,7 +81,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
 @for ($i = 1; $i <= 8; $i++)
-<div class="bg-white border border-[#E0E0E0] rounded-lg p-5 flex justify-between">
+<div class="bg-white border border-[#E0E0E0] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:justify-between gap-4 break-all">
     <div class="space-y-2 ">
         <h3 class="text-base font-bold text-[#212121]">
             {{ $i % 2 == 0 ? 'Mahmud' : 'Budiman' }}
@@ -109,7 +109,7 @@
         </p>
     </div>
 
-    <div class="flex flex-col items-end justify-between">
+    <div class="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-3 sm:gap-4">
         {{-- STATUS --}}
         @if ($i % 2 == 0)
         <span class="flex items-center gap-2 text-base font-normal text-[#000]">
@@ -139,7 +139,7 @@
 @endfor
 </div> {{-- end grid --}}
 
-<div class="flex justify-end gap-4 p-3">
+<div class="flex justify-center sm:justify-end gap-4 p-3">
                 <button type="submit"
                     class="p-3 bg-gradient-to-br from-[#155DFC] to-[#193CB8] text-white rounded-lg text-base font-normal hover:bg-blue-700 transition">
                     Lihat Seluruh Pengaduan

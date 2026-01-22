@@ -2,7 +2,7 @@
 @section('title', 'Detail Pengaduan | e-Form Bank Lampung')
 @section('content')
 
-<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins overflow-x-hidden">
 
     {{-- Breadcrumb --}}
     <nav aria-label="breadcrumb" class="mb-6">
@@ -25,9 +25,9 @@
     </div>
 
     {{-- Card Detail --}}
-    <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl px-9 py-7">
+    <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl px-4 md:px-9 py-7">
 
-        <div class="flex items-start justify-between mb-[34px]">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-[34px]">
             <h1 class="text-xl font-semibold text-[#212121]">Detail Pengaduan</h1>
 
             <button class="bg-red-50 text-[#E53935] px-2 py-2 rounded-sm text-xs font-medium flex items-center gap-[2px]">
@@ -39,7 +39,7 @@
         </div>
 
         {{-- Data Grid --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-[427px] text-base">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-[427px] text-base">
 
             <div class="space-y-2">
                 <div>
@@ -48,7 +48,7 @@
                 </div>
                 <div>
                     <p class="font-normal text-[#757575]">Email</p>
-                    <p class="font-medium text-black">budimanganteng@gmail.com</p>
+                    <p class="font-medium text-black break-all">budimanganteng@gmail.com</p>
                 </div>
                 <div>
                     <p class="font-normal text-[#757575]">Subjek Pengaduan</p>
@@ -63,11 +63,11 @@
             <div class="space-y-2">
                 <div>
                     <p class="font-normal text-[#757575]">Nomor Rekening</p>
-                    <p class="font-medium text-black">1923-129231-1232</p>
+                    <p class="font-medium text-black break-all">1923-129231-1232</p>
                 </div>
                 <div>
                     <p class="font-normal text-[#757575]">Nomor Telepon</p>
-                    <p class="font-medium text-black">081912378412</p>
+                    <p class="font-medium text-black break-all">081912378412</p>
                 </div>
             </div>
 
@@ -75,7 +75,7 @@
 
         <div class="border-t border-gray-200 mt-4 text-base">
             <p class="mt-7 font-normal text-[#455A64] mb-2">Detail Pengaduan</p>
-            <p class="text-black font-medium">
+            <p class="text-black font-medium break-all">
                 Kartu ATM saya tertelan di mesin ATM Cabang Tanjung Karang. Bagaimana cara mengambilnya?
             </p>
         </div>
@@ -83,7 +83,7 @@
     </div>
 
     {{-- Response Box --}}
-    <div class="mt-5 bg-[#FEF3C6] rounded-2xl px-9 py-7">
+    <div class="mt-5 bg-[#FEF3C6] rounded-2xl px-4 md:px-9 py-7">
         <h1 class="text-xl font-semibold text-[#212121] mb-4">Respon Dari : -</h1>
         <p class="text-lg font-normal text-[#627084]">Belum ada jawaban dari helpdesk</p>
     </div>

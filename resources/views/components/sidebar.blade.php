@@ -1,19 +1,50 @@
 <!-- resources/views/components/sidebar.blade.php -->
-<div class="fixed top-0 my-2 ml-2 h-[calc(100vh-1rem)] w-full max-w-[20rem] flex-shrink-0 bg-white shadow-md p-4 overflow-y-auto rounded-2xl">
+<div>
+    <!-- Mobile Toggle Button -->
+    <div class="lg:hidden flex items-center justify-start gap-2 p-4 bg-white shadow-md">
+        <button id="mobile-sidebar-toggle" class="text-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
 
-    <!-- Header -->
-    <div class="p-4 mb-4">
-    <a href="{{ url('/') }}" class="flex items-centerw">
-      <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-12" />
-    </a>
+        <a href="{{ url('/beranda') }}" class="flex items-center">
+            <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-12" />
+        </a>
     </div>
-    <div class="justify-between flex flex-col">
 
-    <!-- Navigation -->
-    <nav class="flex min-w-[240px] flex-col gap-1 p-2 font-poppins text-base font-normal text-gray-700">
+    <!-- Overlay untuk klik di luar sidebar -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden lg:hidden"></div>
 
-        <!-- Dashboard Section -->
-        <div class="relative block w-full">
+    <!-- Sidebar -->
+    <div id="sidebar"
+         class="fixed top-0 left-0 z-50 h-full w-72 bg-white shadow-md p-4 overflow-y-auto rounded-2xl
+                transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+
+        <!-- Logo Desktop -->
+        <div class="hidden lg:flex items-center pl-4 mt-4 mb-6">
+            <a href="{{ url('/beranda') }}">
+                <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-12">
+            </a>
+        </div>
+                
+
+        <!-- Header -->
+        <div class="p-4 mb-4 lg:hidden">
+            <a href="{{ url('/beranda') }}" class="flex items-center">
+                <img src="{{ asset('assets/images/EForm.svg') }}" alt="Bank Lampung" class="h-12" />
+            </a>
+        </div>
+
+        <div class="justify-between flex flex-col h-full">
+
+            <!-- Navigation -->
+            <nav class="flex min-w-[240px] flex-col gap-1 p-2 font-poppins text-base font-normal text-gray-700">
+                
+                <!-- Dashboard Section -->
+                <div class="relative block w-full">
             <div role="button" class="flex items-center w-full p-0 leading-tight transition-all rounded-lg outline-none bg-gradient-to-br from-[#155DFC] to-[#193CB8] text-start">
                 <button type="button" onclick="toggleSubmenu('dashboard')"
                     class="flex items-center justify-between w-full p-3 font-poppins text-base font-semibold leading-snug text-left transition-colors select-none text-white hover:text-white">
@@ -312,37 +343,54 @@
                 </button>
             </div>
         </div>
-        
 
-    </nav>
-    <hr class="border-t border-[#EEE]">
-    <!-- Log Out -->
-     <div class="p-2">
-         <div role="button" class="bottom-0 flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
-             <div class="grid mr-4 place-items-center">
-                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                     <path d="M17 16L21 12M21 12L17 8M21 12H7M13 16V17C13 17.7956 12.6839 18.5587 12.1213 19.1213C11.5587 19.6839 10.7956 20 10 20H6C5.20435 20 4.44129 19.6839 3.87868 19.1213C3.31607 18.5587 3 17.7956 3 17V7C3 6.20435 3.31607 5.44129 3.87868 4.87868C4.44129 4.31607 5.20435 4 6 4H10C10.7956 4 11.5587 4.31607 12.1213 4.87868C12.6839 5.44129 13 6.20435 13 7V8" stroke="#90A4AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                 </svg>
-             </div>
-             Keluar
-         </div>
-     </div>
+            </nav>
+
+            <hr class="border-t border-[#EEE]">
+            <!-- Log Out -->
+            <div class="p-2">
+                <div role="button" class="bottom-0 flex items-center w-full p-3 leading-tight transition-all rounded-lg outline-none text-start hover:bg-gray-100 hover:bg-opacity-80 hover:text-black">
+                    <div class="grid mr-4 place-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M17 16L21 12M21 12L17 8M21 12H7M13 16V17C13 17.7956 12.6839 18.5587 12.1213 19.1213C11.5587 19.6839 10.7956 20 10 20H6C5.20435 20 4.44129 19.6839 3.87868 19.1213C3.31607 18.5587 3 17.7956 3 17V7C3 6.20435 3.31607 5.44129 3.87868 4.87868C4.44129 4.31607 5.20435 4 6 4H10C10.7956 4 11.5587 4.31607 12.1213 4.87868C12.6839 5.44129 13 6.20435 13 7V8" stroke="#90A4AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    Keluar
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
-function toggleSubmenu(section) {
-    const submenu = document.getElementById(section + '-submenu');
-    const icon = document.getElementById(section + '-icon');
+    function toggleSubmenu(section) {
+        const submenu = document.getElementById(section + '-submenu');
+        const icon = document.getElementById(section + '-icon');
 
-    if (submenu.classList.contains('max-h-0')) {
-        submenu.classList.remove('max-h-0');
-        submenu.classList.add('max-h-96');
-        icon.style.transform = 'rotate(180deg)';
-    } else {
-        submenu.classList.add('max-h-0');
-        submenu.classList.remove('max-h-96');
-        icon.style.transform = 'rotate(0deg)';
+        if (submenu.classList.contains('max-h-0')) {
+            submenu.classList.remove('max-h-0');
+            submenu.classList.add('max-h-96');
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            submenu.classList.add('max-h-0');
+            submenu.classList.remove('max-h-96');
+            icon.style.transform = 'rotate(0deg)';
+        }
     }
-}
+
+    // Mobile sidebar toggle
+    const mobileToggle = document.getElementById('mobile-sidebar-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    mobileToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        overlay.classList.toggle('hidden');
+    });
+
+    // Klik di overlay -> tutup sidebar
+    overlay.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+    });
 </script>

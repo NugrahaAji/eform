@@ -21,7 +21,7 @@
       </div>
 
       {{-- KOLOM KANAN - MENU NAVIGASI --}}
-      <div class="grid grid-cols-3 gap-6 md:gap-10 text-base font-normal">
+      <div class="grid grid-cols-3 gap-6 md:gap-10 text-base font-normal break-all">
 
         {{-- Perusahaan --}}
         <div>

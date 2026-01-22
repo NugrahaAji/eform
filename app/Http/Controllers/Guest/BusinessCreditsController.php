@@ -10,7 +10,7 @@ class BusinessCreditsController extends Controller
     public function index()
     {
         $title = 'Kredit Aneka Usaha';
-        $heroTitle = 'Kredit Aneka Usaha';
+        $heroTitle = 'Kredit Pegawai';
         $subHeroTitle = 'Kredit yang diberikan kepada pengusaha perorangan maupun kelompok untuk membiayai kebutuhan usaha produktif baik investasi maupun kebutuhan modal kerja.';
 
         return view('guest.businesscredits.index', compact('title', 'heroTitle', 'subHeroTitle'));

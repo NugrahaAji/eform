@@ -2,7 +2,7 @@
 @section('title', 'Kelola Pengaduan | e-Form Bank Lampung')
 @section('content')
 
-<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-4 lg:px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
     {{-- Breadcrumb --}}
     <nav aria-label="breadcrumb" class="mb-6">
@@ -29,14 +29,14 @@
     <div class="bg-white border border-[#EEE] shadow-sm rounded-xl">
 
         {{-- Header Card --}}
-        <div class="px-8 py-4">
+        <div class="px-6 lg:px-8 py-4 break-all">
             <h1 class="text-xl font-medium text-black">Tabel Pengaduan</h1>
             <p class="text-sm font-normal text-[#607D8B] mb-6">
                 Mengelola seluruh pengaduan
             </p>
 
             {{-- Search --}}
-            <div class="relative w-[300px]">
+            <div class="relative w-full sm:w-[300px]">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
                     viewBox="0 0 16 16" fill="none">
@@ -127,11 +127,11 @@
                 <tbody class="divide-y">
                     @php
                         $data = [
-                            ['Budi Santoso','Kepala Cabang','Bank Lampung Pusat','budi@banklampung.co.id','198501001'],
-                            ['Siti Nurhaliza','Kepala Cabang','Bank Lampung Cabang Natar','siti@banklampung.co.id','198501002'],
-                            ['Ahmad Fauzi','Kepala Cabang','Bank Lampung Cabang Kotabumi','fauzi@banklampung.co.id','198501003'],
-                            ['Dewi Lestari','Kepala Cabang','Bank Lampung Cabang Pringsewu','dewi@banklampung.co.id','198501004'],
-                            ['Rudi Hartono','Supervisor','Bank Lampung Pusat','rudi@banklampung.co.id','198501005'],
+                            ['Budi Santoso','ATM Tertelan','budi@banklampung.co.id','0812-3456-7890'],
+                            ['Siti Nurhaliza','Pelayanan Cabang','siti@banklampung.co.id','0812-3456-7890'],
+                            ['Ahmad Fauzi','Gangguan Sistem','fauzi@banklampung.co.id','0812-3456-7890'],
+                            ['Dewi Lestari','Layanan Tidak Aktif','dewi@banklampung.co.id','0812-3456-7890'],
+                            ['Rudi Hartono','Kesalahan Data Nasabah','rudi@banklampung.co.id','0812-3456-7890'],
                         ];
                     @endphp
 
@@ -142,9 +142,23 @@
                         <td class="text-center py-4 px-4">{{ $row[1] }}</td>
                         <td class="text-center py-4 px-4">{{ $row[2] }}</td>
                         <td class="text-center py-4 px-4">{{ $row[3] }}</td>
-                        <td class="text-center py-4 px-4">{{ $row[4] }}</td>
                         <td class="text-center py-4 px-4">
-                            <div x-data class="flex items-center justify-center gap-8">
+                            <div class="flex items-center justify-center gap-3">
+                                @if ($i % 3 == 0)
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18C12.1217 18 14.1566 17.1571 15.6569 15.6569C17.1571 14.1566 18 12.1217 18 10C18 7.87827 17.1571 5.84344 15.6569 4.34315C14.1566 2.84285 12.1217 2 10 2C7.87827 2 5.84344 2.84285 4.34315 4.34315C2.84285 5.84344 2 7.87827 2 10C2 12.1217 2.84285 14.1566 4.34315 15.6569C5.84344 17.1571 7.87827 18 10 18ZM8.707 7.293C8.5184 7.11084 8.2658 7.01005 8.0036 7.01233C7.7414 7.0146 7.49059 7.11977 7.30518 7.30518C7.11977 7.49059 7.0146 7.7414 7.01233 8.0036C7.01005 8.2658 7.11084 8.5184 7.293 8.707L8.586 10L7.293 11.293C7.19749 11.3852 7.12131 11.4956 7.0689 11.6176C7.01649 11.7396 6.9889 11.8708 6.98775 12.0036C6.9866 12.1364 7.0119 12.2681 7.06218 12.391C7.11246 12.5139 7.18671 12.6255 7.2806 12.7194C7.3745 12.8133 7.48615 12.8875 7.60905 12.9378C7.73194 12.9881 7.86362 13.0134 7.9964 13.0123C8.12918 13.0111 8.2604 12.9835 8.3824 12.9311C8.50441 12.8787 8.61475 12.8025 8.707 12.707L10 11.414L11.293 12.707C11.4816 12.8892 11.7342 12.99 11.9964 12.9877C12.2586 12.9854 12.5094 12.8802 12.6948 12.6948C12.8802 12.5094 12.9854 12.2586 12.9877 11.9964C12.99 11.7342 12.8892 11.4816 12.707 11.293L11.414 10L12.707 8.707C12.8892 8.5184 12.99 8.2658 12.9877 8.0036C12.9854 7.7414 12.8802 7.49059 12.6948 7.30518C12.5094 7.11977 12.2586 7.0146 11.9964 7.01233C11.7342 7.01005 11.4816 7.11084 11.293 7.293L10 8.586L8.707 7.293Z" fill="#F44336"/>
+                                </svg>
+                                <span>Belum Selesai </span>
+                                @else
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10 18C12.1217 18 14.1566 17.1571 15.6569 15.6569C17.1571 14.1566 18 12.1217 18 10C18 7.87827 17.1571 5.84344 15.6569 4.34315C14.1566 2.84285 12.1217 2 10 2C7.87827 2 5.84344 2.84285 4.34315 4.34315C2.84285 5.84344 2 7.87827 2 10C2 12.1217 2.84285 14.1566 4.34315 15.6569C5.84344 17.1571 7.87827 18 10 18ZM13.707 8.707C13.8892 8.5184 13.99 8.2658 13.9877 8.0036C13.9854 7.7414 13.8802 7.49059 13.6948 7.30518C13.5094 7.11977 13.2586 7.0146 12.9964 7.01233C12.7342 7.01005 12.4816 7.11084 12.293 7.293L9 10.586L7.707 9.293C7.5184 9.11084 7.2658 9.01005 7.0036 9.01233C6.7414 9.0146 6.49059 9.11977 6.30518 9.30518C6.11977 9.49059 6.0146 9.7414 6.01233 10.0036C6.01005 10.2658 6.11084 10.5184 6.293 10.707L8.293 12.707C8.48053 12.8945 8.73484 12.9998 9 12.9998C9.26516 12.9998 9.51947 12.8945 9.707 12.707L13.707 8.707Z" fill="#4CAF50"/>
+                                </svg>
+                                <span>Selesai</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td class="text-center py-4 px-4">
+                            <div x-data class="flex items-center justify-center gap-6 lg:gap-8">
 
                                 {{-- Delete --}}
                                 <button @click.prevent="window.dispatchEvent(new Event('open-modal-delete'))" class="cursor-pointer text-red-600 hover:text-red-600">
@@ -154,7 +168,7 @@
                                 </button>
 
                                 {{-- Edit --}}
-                                <a href="{{url ('/detail-akun')}}" class="text-green-500 hover:text-green-600">
+                                <a href="{{url ('/detail-pengaduan')}}" class="text-green-500 hover:text-green-600">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                                         <path d="M17.414 2.58606C17.0389 2.21112 16.5303 2.00049 16 2.00049C15.4697 2.00049 14.9611 2.21112 14.586 2.58606L7 10.1721V13.0001H9.828L17.414 5.41406C17.7889 5.03901 17.9996 4.53039 17.9996 4.00006C17.9996 3.46973 17.7889 2.96112 17.414 2.58606Z" fill="#4CAF50"/>
                                         <path fill-rule="evenodd" clip-rule="evenodd" d="M2 6C2 5.46957 2.21071 4.96086 2.58579 4.58579C2.96086 4.21071 3.46957 4 4 4H8C8.26522 4 8.51957 4.10536 8.70711 4.29289C8.89464 4.48043 9 4.73478 9 5C9 5.26522 8.89464 5.51957 8.70711 5.70711C8.51957 5.89464 8.26522 6 8 6H4V16H14V12C14 11.7348 14.1054 11.4804 14.2929 11.2929C14.4804 11.1054 14.7348 11 15 11C15.2652 11 15.5196 11.1054 15.7071 11.2929C15.8946 11.4804 16 11.7348 16 12V16C16 16.5304 15.7893 17.0391 15.4142 17.4142C15.0391 17.7893 14.5304 18 14 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V6Z" fill="#4CAF50"/>
@@ -170,7 +184,7 @@
         </div>
 
         {{-- Pagination --}}
-        <div class="flex items-center justify-between px-8 py-5 text-sm font-normal text-[#607D8B]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-6 lg:px-8 py-5 text-sm font-normal text-[#607D8B]">
             <p>Menampilkan 1 sampai 5 dari 10 data</p>
 
             <div class="flex items-center gap-3">

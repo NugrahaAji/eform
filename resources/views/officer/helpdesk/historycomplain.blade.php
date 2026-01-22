@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Kelola Pengaduan | e-Form Bank Lampung')
+@section('title', 'Riwayat Pengaduan | e-Form Bank Lampung')
 @section('content')
 
 <div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
@@ -36,7 +36,7 @@
             </p>
 
             {{-- Search --}}
-            <div class="relative w-[300px]">
+            <div class="relative w-full md:w-[300px]">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
                     viewBox="0 0 16 16" fill="none">
