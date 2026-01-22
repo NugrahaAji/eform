@@ -4,16 +4,13 @@ namespace App\View\Components;
 
 use Illuminate\View\Component;
 
-class breadcrumb extends Component
+class Breadcrumb extends Component
 {
-    /**
-     * Create a new component instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public $links;
+
+    public function __construct($links = [])
     {
-        //
+        $this->links = $links;
     }
 
     /**

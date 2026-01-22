@@ -1,7 +1,13 @@
-<div 
-  x-data="{ open: false }" 
+@props(['header', 'description', 'route'])
+
+<div
+  x-data="{
+    open: false,
+    deleteRoute: '{{ $route }}'
+  }"
   x-effect="document.body.classList.toggle('overflow-hidden', open)"
   @open-modal-delete.window="open = true"
+  @set-delete-route.window="deleteRoute = $event.detail.route"
   @close-modal-delete.window="open = false"
   @keydown.escape.window="open = false"
   x-show="open"
@@ -11,7 +17,7 @@
 >
 
   {{-- Backdrop --}}
-  <div 
+  <div
     class="fixed inset-0 backdrop-blur-[6px] bg-black/10 transition-opacity"
     @click="open = false"
     x-show="open"
@@ -22,7 +28,7 @@
 
   {{-- Modal Content --}}
   <div class="flex min-h-[calc(100vh-80px)] items-center justify-center p-4" x-show="open">
-    <div 
+    <div
       class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
       @click.stop
       x-show="open"
@@ -30,9 +36,9 @@
       x-transition:enter-start="opacity-0 transform scale-90"
       x-transition:enter-end="opacity-100 transform scale-100"
     >
-      
+
       {{-- Close Button --}}
-      <button 
+      <button
         @click="open = false"
         class="absolute right-5 top-5 text-gray-400 hover:text-gray-600 transition"
       >
@@ -43,26 +49,19 @@
 
       {{-- Header --}}
       <h2 class="text-lg font-medium text-black mb-2">
-        Konfirmasi Penghapusan
+        {{ $header }}
       </h2>
 
       {{-- Description --}}
       <p class="text-sm font-normal text-[#616161] mb-2">
-        Untuk konfirmasi Penghapusan akun pegawai, ketik 
-        <span class="text-red-500 font-medium">"198501001"</span> 
-        di kotak di bawah ini.
+        {{ $description }}
       </p>
 
-      {{-- Input --}}
-      <input 
-        type="text"
-        placeholder="Masukan kode konfirmasi"
-        class="w-full p-3 border border-[#E0E0E0] rounded-lg text-sm focus:ring-1 focus:ring-[#155DFC] focus:outline-none mb-6"
-      >
-
       {{-- Buttons --}}
-      <div class="flex justify-end gap-2">
-        <button 
+      <form class="flex justify-end gap-2" :action="deleteRoute" method="POST">
+        @csrf
+        @method('DELETE')
+        <button
           type="button"
           @click="open = false"
           class="p-3 text-base font-normal text-[#000] hover:bg-gray-100 rounded-lg transition"
@@ -70,13 +69,13 @@
           Batal
         </button>
 
-        <button 
-          type="button"
+        <button
+          type="submit"
           class="p-3 bg-[#E53935] text-white rounded-lg text-base font-normal hover:bg-red-500 transition"
         >
-          Simpan
+          Hapus
         </button>
-      </div>
+      </form>
 
     </div>
   </div>

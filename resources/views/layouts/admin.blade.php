@@ -24,7 +24,7 @@
 
     <!-- Main Content Area - dengan margin-left untuk memberi ruang sidebar -->
     <main class="ml-[21rem] min-h-screen px-8 py-2">
-        <div class="min-h-[200vh]">
+        <div>
             @yield('content')
             @stack('modals')
         </div>

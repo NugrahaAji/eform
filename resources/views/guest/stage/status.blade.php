@@ -9,7 +9,7 @@
 
       {{-- Gambar Review --}}
       <div class="mt-[50px] mb-[33px]">
-          <img src="{{ asset('assets/images/Review.png') }}" alt="Proses Peninjauan" class="w-auto px-4 mx-auto max-h-[360px] overflow-y-clip">
+          <img src="{{ $image }}" alt="Proses Peninjauan" class="w-auto px-4 mx-auto max-h-[360px] overflow-y-clip">
         </div>
 
         {{-- Text Content --}}
@@ -21,7 +21,7 @@
       <p class="text-lg md:text-xl lg:text-2xl text-[#627084] font-normal md:w-3/4 mx-auto">
           {{$subtitle}}
         </p>
-        
+
                     {{-- Resi Number Section --}}
                     <div class="max-w-md mx-auto mt-2">
                       {{-- Copy Resi Card --}}

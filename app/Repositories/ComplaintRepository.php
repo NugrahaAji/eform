@@ -13,6 +13,7 @@ class ComplaintRepository
         $this->model = $model;
     }
 
+    // ===== GET function
     public function all()
     {
         return $this->model->orderBy('created_at', 'desc')->get();
@@ -32,7 +33,7 @@ class ComplaintRepository
     {
         return $this->model
             ->where('status', Complaint::STATUS_PENDING)
-            ->orderBy('created_at', 'desc')
+            ->orderBy('created_at', 'asc')
             ->get();
     }
 
@@ -40,16 +41,27 @@ class ComplaintRepository
     {
         return $this->model
             ->where('status', Complaint::STATUS_RESPONDED)
-            ->orderBy('created_at', 'desc')
+            ->orderBy('created_at', 'asc')
             ->get();
     }
 
-    public function create(array $data)
+    public function getStats()
+    {
+        return [
+            'total' => $this->model->count(),
+            'pending' => $this->model->where('status', Complaint::STATUS_PENDING)->count(),
+            'responded' => $this->model->where('status', Complaint::STATUS_RESPONDED)->count(),
+            'closed' => $this->model->where('status', Complaint::STATUS_CLOSED)->count(),
+        ];
+    }
+
+    // ===== PUT/PATCH function
+    public function create($data)
     {
         return $this->model->create($data);
     }
 
-    public function update($id, array $data)
+    public function update($id, $data)
     {
         $complaint = $this->findById($id);
         if ($complaint) {
@@ -59,10 +71,9 @@ class ComplaintRepository
         return null;
     }
 
-    public function respond($id, array $responderData, $responseText)
+    public function respond($id, $responseText)
     {
         return $this->update($id, [
-            'responder' => $responderData,
             'response_text' => $responseText,
             'response_date' => now(),
             'status' => Complaint::STATUS_RESPONDED
@@ -85,13 +96,4 @@ class ComplaintRepository
         return false;
     }
 
-    public function getStats()
-    {
-        return [
-            'total' => $this->model->count(),
-            'pending' => $this->model->where('status', Complaint::STATUS_PENDING)->count(),
-            'responded' => $this->model->where('status', Complaint::STATUS_RESPONDED)->count(),
-            'closed' => $this->model->where('status', Complaint::STATUS_CLOSED)->count(),
-        ];
-    }
 }

@@ -17,33 +17,74 @@ class ComplaintService
         $this->userRepo = $userRepo;
     }
 
+    // ===== POST function
     public function createComplaint(array $data)
     {
-        $complaintData = [
-            'status' => 'SUBMITTED',
-            'resi_number' => 'PO'.strtoupper(uniqid()),
-            'maker' => [
-                [
-                    'name' => $data['name'],
-                    'email' => $data['email'],
-                    'phone' => $data['phone'],
-                    'rekening' => $data['rekening'] ?? null,
-                    'category' => $data['category'],
-                    'subject' => $data['subject'],
-                    'detail' => $data['detail']
-                ]
-            ],
-            'responder' => null,
-            'response_text' => null,
-            'response_date' => null,
-        ];
+        try {
+            $complaintData = [
+                'status' => 'SUBMITTED',
+                'resi_number' => 'PO' . strtoupper(uniqid()),
+                'maker' => [
+                    [
+                        'name' => $data['name'],
+                        'email' => $data['email'],
+                        'phone' => $data['phone'],
+                        'rekening' => $data['rekening'] ?? null,
+                    ]
+                ],
+                'subject' => $data['subject'],
+                'detail' => $data['detail'],
+                'responder' => null,
+                'response_text' => null,
+                'response_date' => null,
+            ];
 
-        return $this->complaintRepo->create($complaintData);
+            $complaint = $this->complaintRepo->create($complaintData);
+
+            if (!$complaint) {
+                dd('Repository gagal membuat complaint');
+            }
+
+            dd('Complaint created successfully', [
+                'id' => $complaint->_id,
+                'resi' => $complaint->resi_number
+            ]);
+
+            return $complaint;
+
+        } catch (\Exception $e) {
+            dd('Error in createComplaint service: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
+    public function respondToComplaint($id, $responseText)
+    {
+        $complaint = $this->complaintRepo->findById($id);
+        if (!$complaint) {
+            return false;
+        }
+
+        // PERBAIKAN: Langsung pass $responseText ke repository
+        $result = $this->complaintRepo->respond($id, $responseText);
+
+        return $result;
+    }
+
+    // ===== GET functions
     public function getAllComplaints()
     {
-        return $this->complaintRepo->all();
+        return $this->complaintRepo->all()->map(function ($complaint) {
+            return [
+                'id' => $complaint->_id,
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'subject' => $complaint->subject ?? '-',
+                'status' => $complaint->status,
+                'created_at' => $complaint->created_at->format('d-m-Y H:i'),
+            ];
+        });
     }
 
     public function getTodaysPendingComplaints()
@@ -53,6 +94,7 @@ class ComplaintService
             return $complaint->created_at->greaterThanOrEqualTo($today);
         });
     }
+
     public function getTodaysRespondedComplaints()
     {
         $today = now()->startOfDay();
@@ -63,77 +105,69 @@ class ComplaintService
 
     public function getPendingComplaints()
     {
-        return $this->complaintRepo->getPending();
+        return $this->complaintRepo->getPending()->map(function ($complaint) {
+            return [
+                'id' => $complaint->_id,
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
+                'subject' => $complaint->subject ?? '-',
+                'status' => $complaint->status,
+                'created_at' => $complaint->created_at
+            ];
+        });
     }
 
     public function getRespondedComplaints()
     {
-        return $this->complaintRepo->getResponded();
+        return $this->complaintRepo->getResponded()->map(function ($complaint) {
+            return [
+                'id' => $complaint->_id,
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'subject' => $complaint->subject ?? '-',
+                'status' => $complaint->status,
+                'created_at' => $complaint->created_at->format('d-m-Y H:i'),
+            ];
+        });
     }
 
-    public function getComplaintDetail($id)
+    public function getComplaintById($id)
     {
-        return $this->complaintRepo->findById($id);
+        $complaint = $this->complaintRepo->findById($id);
+
+        if (!$complaint) {
+            return null;
+        }
+
+        $complaint->maker = (object) [
+            'name' => $complaint->maker[0]['name'] ?? '-',
+            'email' => $complaint->maker[0]['email'] ?? '-',
+            'phone' => $complaint->maker[0]['phone'] ?? '-',
+            'rekening' => $complaint->maker[0]['rekening'] ?? '-',
+        ];
+
+        return $complaint;
     }
 
     public function getComplaintByResi($resiNumber)
     {
-        return $this->complaintRepo->findByResi($resiNumber);
-    }
+        $complaint = $this->complaintRepo->findByResi($resiNumber);
 
-    public function respondToComplaint($id, $helpdeskId, $responseText)
-    {
-        $helpdesk = $this->userRepo->findById($helpdeskId);
-        if (!$helpdesk || $helpdesk->role !== 'helpdesk') {
-            throw new \Exception('Helpdesk not found or invalid role');
-        }
-
-        $complaint = $this->complaintRepo->findById($id);
         if (!$complaint) {
-            throw new \Exception('Complaint not found');
+            return null;
         }
 
-        $responderData = [
-            [
-                'name' => $helpdesk->name,
-                'npp' => $helpdesk->npp,
-                'date' => now()->toDateTimeString()
-            ]
+        $complaint->maker_info = (object) [
+            'name' => $complaint->maker[0]['name'] ?? '-',
+            'email' => $complaint->maker[0]['email'] ?? '-',
+            'phone' => $complaint->maker[0]['phone'] ?? '-',
+            'rekening' => $complaint->maker[0]['rekening'] ?? '-',
         ];
 
-        $result = $this->complaintRepo->respond($id, $responderData, $responseText);
-
-        if ($result && isset($complaint->maker[0]['email'])) {
-            $this->sendEmailResponse(
-                $complaint->maker[0]['email'],
-                $complaint->maker[0]['name'],
-                $complaint->maker[0]['subject'],
-                $responseText,
-                $helpdesk->name
-            );
-        }
-
-        return $result;
-    }
-
-    public function closeComplaint($id)
-    {
-        $complaint = $this->complaintRepo->findById($id);
-        if (!$complaint) {
-            throw new \Exception('Complaint not found');
-        }
-
-        return $this->complaintRepo->close($id);
-    }
-
-    public function deleteComplaint($id)
-    {
-        $complaint = $this->complaintRepo->findById($id);
-        if (!$complaint) {
-            throw new \Exception('Complaint not found');
-        }
-
-        return $this->complaintRepo->delete($id);
+        return $complaint;
     }
 
     public function getComplaintStats()
@@ -141,28 +175,24 @@ class ComplaintService
         return $this->complaintRepo->getStats();
     }
 
-    private function sendEmailResponse($email, $name, $subject, $responseText, $helpdeskName)
+    public function getComplaintStatusByResi($resiNumber)
     {
-        try {
-            Mail::raw("Kepada Yth. {$name},
-
-Terima kasih telah menghubungi Bank Lampung.
-
-Perihal: {$subject}
-
-Respon kami:
-{$responseText}
-
-Jika ada pertanyaan lebih lanjut, silakan hubungi kami kembali.
-
-Hormat kami,
-{$helpdeskName}
-Helpdesk Bank Lampung", function ($message) use ($email, $subject) {
-                $message->to($email)
-                        ->subject("Re: {$subject}");
-            });
-        } catch (\Exception $e) {
-            \Log::error('Failed to send email: ' . $e->getMessage());
+        $complaint = $this->getComplaintByResi($resiNumber);
+        if (!$complaint) {
+            return null;
         }
+        return $complaint->status;
     }
+
+    // ===== DELETE function
+    public function deleteComplaint($id)
+    {
+        $complaint = $this->complaintRepo->findById($id);
+        if (!$complaint) {
+            return false;
+        }
+
+        return $this->complaintRepo->delete($id);
+    }
+
 }

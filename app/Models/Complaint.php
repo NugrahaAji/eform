@@ -15,16 +15,19 @@ class Complaint extends Model
     protected $fillable = [
         'status',
         'resi_number',
+        'esi_number',
         'maker',
+        'subject',
+        'detail',
         'responder',
         'response_text',
         'response_date',
     ];
 
-    protected $dates = ['deleted_at'];
+    protected $dates = ['deleted_at', 'response_date', 'created_at', 'updated_at'];
 
-    // Status constants
     const STATUS_PENDING = 'SUBMITTED';
     const STATUS_RESPONDED = 'RESPONDED';
     const STATUS_CLOSED = 'CLOSED';
+
 }
