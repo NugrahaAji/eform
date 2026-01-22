@@ -8,12 +8,12 @@
   <div class="max-w-7xl text-center">
 
     {{-- Gambar 404 --}}
-    <div class="mt-[50px] mb-[33px]">
+    <div class="mt-[50px] mb-[33px] px-4">
       <img src="{{ asset('assets/images/Error500.png') }}" alt="500 Internal Server Error" class=" w-auto mx-auto h-[450px]">
     </div>
 
     {{-- Text Content --}}
-    <div class="space-y-4">
+    <div class="space-y-4 px-4">
       <h1 class="text-3xl md:text-4xl lg:text-5xl font-medium text-[#101828]">
         Oh ow, terjadi kesalahan server
       </h1>

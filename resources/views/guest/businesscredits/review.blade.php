@@ -10,7 +10,7 @@
     {{-- Gambar 404 --}}
     <div class="mt-[50px] mb-[33px]">
       <img src="{{ asset('assets/images/Review.png') }}" alt="Proses Peninjauan" class=" w-auto mx-auto h-[450px]">
-    </div>  
+    </div>
 
     {{-- Text Content --}}
     <div class="space-y-4">
@@ -25,7 +25,7 @@
 
     {{-- Button Kembali --}}
     <div class="mt-8 mb-32">
-      <a href="{{ url('/') }}" class="inline-flex items-center gap-2 bg-gradient-to-br from-[#155DFC] to-[#193CB8] hover:bg-[#155DFC] text-white font-normal text-base px-3 py-3 rounded-[10px] transition-all duration-300 hover:shadow-lg">
+      <a href="{{ route('homepage') }}" class="inline-flex items-center gap-2 bg-gradient-to-br from-[#155DFC] to-[#193CB8] hover:bg-[#155DFC] text-white font-normal text-base px-3 py-3 rounded-[10px] transition-all duration-300 hover:shadow-lg">
         Kembali
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M7.5 15L12.5 10L7.5 5" stroke="white" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
