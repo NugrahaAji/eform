@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Repositories\ComplaintRepository;
 use App\Repositories\UserRepository;
+use App\Mail\ResponseMail;
+use App\Mail\NotificationMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class ComplaintService
 {
@@ -42,33 +45,100 @@ class ComplaintService
             $complaint = $this->complaintRepo->create($complaintData);
 
             if (!$complaint) {
-                dd('Repository gagal membuat complaint');
+                throw new \Exception('Repository gagal membuat complaint');
             }
 
-            dd('Complaint created successfully', [
-                'id' => $complaint->_id,
-                'resi' => $complaint->resi_number
-            ]);
+            // Kirim email notifikasi ke nasabah
+            $recipientEmail = $complaint->maker[0]['email'] ?? null;
+            $recipientName = $complaint->maker[0]['name'] ?? 'Nasabah';
+
+            if ($recipientEmail) {
+                try {
+                    Mail::to($recipientEmail)->send(new NotificationMail($complaint));
+
+                    Log::info('Notification email sent successfully', [
+                        'complaint_id' => $complaint->_id,
+                        'recipient_email' => $recipientEmail,
+                        'resi_number' => $complaint->resi_number
+                    ]);
+                } catch (\Exception $e) {
+                    // Log error tapi tetap lanjut karena complaint sudah tersimpan
+                    Log::error('Failed to send notification email', [
+                        'complaint_id' => $complaint->_id,
+                        'recipient_email' => $recipientEmail,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            } else {
+                Log::warning('No email found for complaint notification', [
+                    'complaint_id' => $complaint->_id
+                ]);
+            }
 
             return $complaint;
 
         } catch (\Exception $e) {
-            dd('Error in createComplaint service: ' . $e->getMessage());
+            Log::error('Error in createComplaint service: ' . $e->getMessage());
             throw $e;
         }
     }
 
     public function respondToComplaint($id, $responseText)
     {
-        $complaint = $this->complaintRepo->findById($id);
-        if (!$complaint) {
-            return false;
+        try {
+            // Cari complaint
+            $complaint = $this->complaintRepo->findById($id);
+            if (!$complaint) {
+                return false;
+            }
+
+            // Update complaint dengan response
+            $result = $this->complaintRepo->respond($id, $responseText);
+
+            if (!$result) {
+                return false;
+            }
+
+            // Ambil complaint yang sudah di-update untuk mendapat data terbaru
+            $updatedComplaint = $this->complaintRepo->findById($id);
+
+            // Ambil email dari maker
+            $recipientEmail = $updatedComplaint->maker[0]['email'] ?? null;
+            $recipientName = $updatedComplaint->maker[0]['name'] ?? 'Nasabah';
+
+            // Kirim email jika email tersedia
+            if ($recipientEmail) {
+                try {
+                    Mail::to($recipientEmail)->send(new ResponseMail($updatedComplaint, $responseText));
+
+                    Log::info('Response email sent successfully', [
+                        'complaint_id' => $id,
+                        'recipient_email' => $recipientEmail,
+                        'resi_number' => $updatedComplaint->resi_number
+                    ]);
+                } catch (\Exception $e) {
+                    // Log error tapi tetap return true karena update sudah berhasil
+                    Log::error('Failed to send response email', [
+                        'complaint_id' => $id,
+                        'recipient_email' => $recipientEmail,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            } else {
+                Log::warning('No email found for complaint', [
+                    'complaint_id' => $id
+                ]);
+            }
+
+            return $result;
+
+        } catch (\Exception $e) {
+            Log::error('Error in respondToComplaint', [
+                'complaint_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
         }
-
-        // PERBAIKAN: Langsung pass $responseText ke repository
-        $result = $this->complaintRepo->respond($id, $responseText);
-
-        return $result;
     }
 
     // ===== GET functions
