@@ -6,7 +6,7 @@
 
 <x-breadcrumb :links="[
     ['label' => 'Pengaduan', 'url' => 'route(helpdesk.dashboard)'],
-    ['label' => 'Pengajuan', 'url' => 'route(helpdesk.complaint)'],
+    ['label' => 'Kelola Pengaduan', 'url' => 'route(helpdesk.complaint)'],
     ['label' => 'Edit', 'url' => 'route(helpdesk.detail, $complaint->id)'],
     ]"
     />
@@ -19,7 +19,7 @@
     </div>
 
     {{-- Card Detail --}}
-    <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl px-9 py-7">
+    <div class="bg-white border border-[#EEE] shadow-sm rounded-2xl px-9 py-7">
 
         <div class="flex items-start justify-between mb-[34px]">
             <h1 class="text-xl font-semibold text-[#212121]">{{ $title }}</h1>
@@ -89,7 +89,7 @@
     </div>
 
     {{-- Kirim Respon --}}
-<div class="mt-6 bg-white border border-[#E0E0E0] shadow-sm rounded-2xl px-9 py-7">
+<div class="mt-6 bg-white border border-[#EEE] shadow-sm rounded-2xl px-9 py-7">
 
     <h1 class="text-xl font-semibold text-[#212121] mb-6">
         Kirim Respon
@@ -105,9 +105,8 @@
             </label>
 
             <textarea for ="response_text" name="response_text"
-                rows="5"
                 placeholder="Tuliskan respon untuk pengaduan ini"
-                class="w-full px-4 py-3 border border-[#B0BEC5] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC] transition"
+                class="w-full px-4 py-3 border border-[#B0BEC5] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC] transition min-h-36.5"
             ></textarea>
         </div>
 

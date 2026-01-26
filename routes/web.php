@@ -26,8 +26,8 @@ Route::get('/check-status', [StageController::class, 'checkStatus'])->name('stag
 Route::post('/check-status', [StageController::class, 'check'])->name('stage.checkStatus');
 
 // Stage Routes (DIPERBAIKI - route yang lebih spesifik harus di atas)
-Route::get('/check-status/status/{resi}', [StageController::class, 'completed'])->name('stage.completed');
-Route::get('/check-status/status/{resi}', [StageController::class, 'review'])->name('stage.review');
+Route::get('/check-status/completed/{resi}', [StageController::class, 'completed'])->name('stage.completed');
+Route::get('/check-status/review/{resi}', [StageController::class, 'review'])->name('stage.review');
 
 // Legacy routes untuk backward compatibility
 Route::get('/proses-peninjauan', function () {

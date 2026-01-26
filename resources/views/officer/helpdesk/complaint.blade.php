@@ -45,64 +45,13 @@
             <table class="w-full">
                 <thead>
                     <tr class="text-xs font-semibold text-[#607D8B] border-b border-[#ECEFF1]">
-                        <th class="text-left py-3 px-2">
+                        @foreach($tableHeader as $header)
+                        <th class="text-left py-3 px-4">
                             <div class="flex items-center gap-2">
-                                <span>No</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
+                                <span>{{ $header }}</span>
                             </div>
                         </th>
-                        <th class="text-center py-3 px-2">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center justify-center w-full">
-                                    <span>Nama</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th class="text-center py-3 px-2">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center justify-center w-full">
-                                    <span>Subjek Pengaduan</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th class="text-center py-3 px-2">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center justify-center w-full">
-                                    <span>Email</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th class="text-center py-3 px-2">
-                            <div class="flex items-center gap-2 justify-between">
-                                <div class="flex items-center justify-center w-full">
-                                    <span>No. Telepon</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th class="text-center py-3 px-2">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center justify-center w-full">
-                                    <span>Status</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                    <path d="M10.0008 15.1417L7.35911 12.5L6.18411 13.675L10.0008 17.5L13.8258 13.675L12.6424 12.5L10.0008 15.1417ZM10.0008 4.85833L12.6424 7.5L13.8174 6.325L10.0008 2.5L6.17578 6.325L7.35911 7.5L10.0008 4.85833Z" fill="#78909C"/>
-                                </svg>
-                            </div>
-                        </th>
+                        @endforeach
                         <th class="text-center py-3 px-2">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center justify-center w-full">
@@ -172,25 +121,6 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
-
-        {{-- Pagination --}}
-        <div class="flex items-center justify-between px-8 py-5 text-sm font-normal text-[#607D8B]">
-            <p>Menampilkan 1 sampai 5 dari 10 data</p>
-
-            <div class="flex items-center gap-3">
-                <button class="cursor-pointer p-2 border border-[#ECEFF1] rounded-lg">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12.7068 5.29279C12.8943 5.48031 12.9996 5.73462 12.9996 5.99979C12.9996 6.26495 12.8943 6.51926 12.7068 6.70679L9.41379 9.99979L12.7068 13.2928C12.8889 13.4814 12.9897 13.734 12.9875 13.9962C12.9852 14.2584 12.88 14.5092 12.6946 14.6946C12.5092 14.88 12.2584 14.9852 11.9962 14.9875C11.734 14.9897 11.4814 14.8889 11.2928 14.7068L7.29279 10.7068C7.10532 10.5193 7 10.265 7 9.99979C7 9.73462 7.10532 9.48031 7.29279 9.29279L11.2928 5.29279C11.4803 5.10532 11.7346 5 11.9998 5C12.265 5 12.5193 5.10532 12.7068 5.29279Z" fill="#607D8B"/>
-                    </svg>
-                </button>
-                <span>Page 1 of 2</span>
-                <button class="cursor-pointer p-2 border border-[#ECEFF1] rounded-lg">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M7.29279 14.7069C7.10532 14.5194 7 14.2651 7 13.9999C7 13.7348 7.10532 13.4804 7.29279 13.2929L10.5858 9.99992L7.29279 6.70692C7.11063 6.51832 7.00983 6.26571 7.01211 6.00352C7.01439 5.74132 7.11956 5.49051 7.30497 5.3051C7.49038 5.11969 7.74119 5.01452 8.00339 5.01224C8.26558 5.00997 8.51818 5.11076 8.70679 5.29292L12.7068 9.29292C12.8943 9.48045 12.9996 9.73475 12.9996 9.99992C12.9996 10.2651 12.8943 10.5194 12.7068 10.7069L8.70679 14.7069C8.51926 14.8944 8.26495 14.9997 7.99979 14.9997C7.73462 14.9997 7.48031 14.8944 7.29279 14.7069Z" fill="#263238"/>
-                    </svg>
-                </button>
-            </div>
         </div>
 
     </div>

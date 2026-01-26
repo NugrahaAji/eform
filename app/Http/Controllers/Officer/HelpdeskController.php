@@ -5,18 +5,15 @@ namespace App\Http\Controllers\Officer;
 use App\Mail\ResponseMail;
 use Illuminate\Http\Request;
 use App\Services\ComplaintService;
-use App\Repositories\ComplaintRepository;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 
 class HelpdeskController extends Controller
 {
     protected $complaintService;
-    protected $complaintRepo;
 
-    public function __construct(ComplaintService $complaintService, ComplaintRepository $complaintRepo)
+    public function __construct(ComplaintService $complaintService)
     {
-        $this->complaintRepo = $complaintRepo;
         $this->complaintService = $complaintService;
     }
 
@@ -45,8 +42,15 @@ class HelpdeskController extends Controller
             $subHeading = 'Daftar pengaduan yang perlu ditangani';
             $title = 'Tabel Pengaduan';
 
+            $tableHeader = [
+                'No',
+                'Nama Nasabah',
+                'Subjek Pengaduan',
+                'Email',
+                'No. Telepon',
+                'Status',
+            ];
             $complaints = $this->complaintService->getPendingComplaints();
-
             Log::info('Complaint list loaded', [
                 'count' => $complaints->count()
             ]);
@@ -55,7 +59,8 @@ class HelpdeskController extends Controller
                 'complaints',
                 'heading',
                 'subHeading',
-                'title'
+                'title',
+                'tableHeader'
             ));
     }
     public function history()
@@ -66,6 +71,14 @@ class HelpdeskController extends Controller
 
             $complaints = $this->complaintService->getRespondedComplaints();
 
+            $tableHeader = [
+                'No',
+                'Nama Nasabah',
+                'Subjek Pengaduan',
+                'Email',
+                'No. Telepon',
+                'Status',
+            ];
             Log::info('Complaint list loaded', [
                 'count' => $complaints->count()
             ]);
@@ -74,7 +87,8 @@ class HelpdeskController extends Controller
                 'complaints',
                 'heading',
                 'subHeading',
-                'title'
+                'title',
+                'tableHeader'
             ));
     }
 
@@ -112,28 +126,13 @@ class HelpdeskController extends Controller
             $title = 'Detail Pengaduan';
 
             // Ambil data fresh dari database
-            $complaint = $this->complaintRepo->findById($id);
+            $complaint = $this->complaintService->getComplaintById($id);
 
             if (!$complaint) {
                 Log::warning('Complaint not found: ' . $id);
                 return redirect()->route('helpdesk.complaint')
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
-
-            // Transform maker data untuk view
-            $complaint->maker = (object) [
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-            ];
-
-            Log::info('Complaint detail loaded', [
-                'id' => $id,
-                'status' => $complaint->status,
-                'response_text_type' => gettype($complaint->response_text),
-                'has_response' => !empty($complaint->response_text)
-            ]);
 
             return view('officer.helpdesk.detailComplaint', compact(
                 'complaint',

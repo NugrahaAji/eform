@@ -183,7 +183,7 @@
             Pengaduan Anda Berhasil Terkirim
           </h1>
           <p class="response-text">
-            Pengaduan anda akan kami proses dalam 2x24 jam kerja.
+            Pengaduan anda akan kami proses selama 2x24 jam kerja.
           </p>
         </div>
       </div>
@@ -199,13 +199,13 @@
         <p class="resi-label">Nomor Resi Pengaduan</p>
 
         <div class="resi-container">
-          <div
+          <input
             type="text"
             id="resiNumber"
             value="{{ $complaint->resi_number }}"
             readonly
-            class="resi-input">
-</div>
+            class="resi-input"
+          >
         </div>
 
         <div class="info-box">

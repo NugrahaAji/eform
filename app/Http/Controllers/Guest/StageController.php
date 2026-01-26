@@ -48,7 +48,7 @@ class StageController extends Controller
                 'submission' => $submission,
                 'title' => 'Pengaduanmu Sedang Ditinjau',
                 'image' => asset('assets/images/Review.png'),
-                'subtitle' => 'Proses membutuhkan 1x24 jam kerja, kami akan mengirimkan hasil peninjauan melalui email.',
+                'subtitle' => 'Proses membutuhkan 2x24 jam kerja, kami akan mengirimkan hasil peninjauan melalui email.',
             ];
 
             Log::info('Rendering review view');
