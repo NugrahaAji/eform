@@ -2,11 +2,13 @@
 use App\Mail\ResponseMail;
 use App\Http\Controllers\Guest\StageController;
 use App\Http\Controllers\Guest\HomepageController;
-use App\Http\Controllers\Officer\HelpdeskController;
-
-use App\Http\Controllers\Mail\ComplaintMailController;
 use App\Http\Controllers\Guest\ComplaintFormController;
 use App\Http\Controllers\Guest\BusinessCreditsController;
+
+use App\Http\Controllers\Officer\HelpdeskController;
+use App\Http\Controllers\Officer\FundingOfficerController;
+
+use App\Http\Controllers\Mail\ComplaintMailController;
 
 // ========== HOMEPAGE ==========
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
@@ -49,6 +51,13 @@ Route::get('/admin/helpdesk/histori', [HelpdeskController::class, 'history'])->n
 Route::get('/admin/helpdesk/detail/{id}', [HelpdeskController::class, 'detail'])->name('helpdesk.detail');
 Route::post('/admin/helpdesk/detail/{id}', [HelpdeskController::class, 'respond'])->name('helpdesk.respond');
 Route::delete('/admin/helpdesk/delete/{id}', [HelpdeskController::class, 'delete'])->name('helpdesk.delete');
+
+Route::get('/admin/funding-officer/', [FundingOfficerController::class, 'index'])->name('fo.dashboard');
+Route::get('/admin/funding-officer/pengaduan', [FundingOfficerController::class, 'complaint'])->name('fo.complaint');
+Route::get('/admin/funding-officer/histori', [FundingOfficerController::class, 'history'])->name('fo.history');
+Route::get('/admin/funding-officer/detail/{id}', [FundingOfficerController::class, 'detail'])->name('fo.detail');
+Route::post('/admin/funding-officer/detail/{id}', [FundingOfficerController::class, 'respond'])->name('fo.respond');
+Route::delete('/admin/funding-officer/delete/{id}', [FundingOfficerController::class, 'delete'])->name('fo.delete');
 
 // ========== ADMIN/OFFICER ROUTES (For Testing) ==========
 Route::get('/admintest', function () {

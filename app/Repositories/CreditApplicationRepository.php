@@ -57,7 +57,7 @@ class CreditApplicationRepository
         return null;
     }
 
-    public function checkByCs($id, array $checkerData)
+    public function checkByFo($id, array $checkerData)
     {
         return $this->update($id, [
             'checker' => $checkerData,

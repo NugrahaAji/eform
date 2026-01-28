@@ -24,6 +24,7 @@ class CreditApplicationService
         $this->officeRepo = $officeRepo;
     }
 
+
     public function createApplication(array $data)
     {
         $office = $this->officeRepo->findByCode($data['office_code']);
@@ -42,9 +43,9 @@ class CreditApplicationService
         return $application;
     }
 
-    public function checkByCs($id, $csId)
+    public function checking($id, $foId)
     {
-        $cs = $this->userRepo->findById($csId);
+        $cs = $this->userRepo->findById($foId);
         if (!$cs || $cs->role !== 'cs') {
             return('CS not found or invalid role');
         }
