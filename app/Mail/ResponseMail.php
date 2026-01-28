@@ -11,14 +11,18 @@ class ResponseMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $complaint;
+    public $responseText;
+
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct($complaint, $responseText)
     {
-        //
+        $this->complaint = $complaint;
+        $this->responseText = $responseText;
     }
 
     /**
@@ -29,6 +33,11 @@ class ResponseMail extends Mailable
     public function build()
     {
         return $this->from('Layanan@banklampung.com', 'Bank Lampung')
-                    ->view('view.mail.complaintResponse');
+                    ->subject('Tanggapan Pengaduan - ' . $this->complaint->resi_number)
+                    ->view('mail.complaintResponse')
+                    ->with([
+                        'complaint' => $this->complaint,
+                        'responseText' => $this->responseText,
+                    ]);
     }
 }

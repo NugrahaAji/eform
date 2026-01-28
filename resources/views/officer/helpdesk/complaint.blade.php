@@ -1,8 +1,8 @@
 @extends('layouts.admin')
-@section('title', 'Riwayat Pengaduan | e-Form Bank Lampung')
+@section('title', 'Kelola Pengaduan | e-Form Bank Lampung')
 @section('content')
 
-<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-3 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
     {{-- Breadcrumb --}}
     <x-breadcrumb :links="[
@@ -12,8 +12,8 @@
 
     {{-- Title --}}
     <div class="mb-3">
-        <h1 class="text-xl font-medium text-black">{{ $heading }}</h1>
-        <p class="text-base font-normal text-[#607D8B]">
+        <h1 class="text-lg sm:text-xl font-medium text-black">{{ $heading }}</h1>
+        <p class="text-sm sm:text-base font-normal text-[#607D8B]">
             {{ $subHeading}}
         </p>
     </div>
@@ -22,14 +22,10 @@
     <div class="bg-white border border-[#EEE] shadow-sm rounded-xl">
 
         {{-- Header Card --}}
-        <div class="px-8 py-4">
-            <h1 class="text-xl font-medium text-black">{{ $title }}</h1>
+        <div class="px-4 sm:px-6 lg:px-8 py-4">
+            <h1 class="text-base sm:text-xl font-medium text-black">{{ $title }}</h1>
             {{-- Search --}}
-<<<<<<< HEAD:resources/views/officer/helpdesk/historycomplain.blade.php
-            <div class="relative w-full md:w-[300px]">
-=======
-            <div class="relative w-[300px] mt-5">
->>>>>>> 6b993f4e2ad0cf2934877113e070e52e4c81ebd6:resources/views/officer/helpdesk/complaint.blade.php
+            <div class="relative w-full sm:w-[300px] mt-5">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
                     viewBox="0 0 16 16" fill="none">
@@ -46,7 +42,7 @@
 
         {{-- Table --}}
         <div class="overflow-x-auto">
-            <table class="w-full">
+            <table class="w-full min-w-[900px]">
                 <thead>
                     <tr class="text-xs font-semibold text-[#607D8B] border-b border-[#ECEFF1]">
                         <th class="text-left py-3 px-2">
@@ -119,7 +115,7 @@
 
                 <tbody class="divide-y">
                     @forelse($complaints as $index => $complaint)
-                    <tr class="border-b-gray-300 text-black text-md font-normal hover:bg-blue-50">
+                    <tr class="border-b-gray-300 text-black text-sm sm:text-md font-normal hover:bg-blue-50">
                         <td class="text-left py-4 px-4">{{ $index + 1 }}.</td>
                         <td class="text-start py-4 px-4">{{ $complaint['name'] }}</td>
                         <td class="text-start py-4 px-4">{{ $complaint['subject'] }}</td>
@@ -179,7 +175,7 @@
         </div>
 
         {{-- Pagination --}}
-        <div class="flex items-center justify-between px-8 py-5 text-sm font-normal text-[#607D8B]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-8 py-5 text-sm font-normal text-[#607D8B]">
             <p>Menampilkan 1 sampai 5 dari 10 data</p>
 
             <div class="flex items-center gap-3">

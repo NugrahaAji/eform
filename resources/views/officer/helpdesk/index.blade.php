@@ -2,20 +2,20 @@
 @section('title', 'Pengaduan | e-Form Bank Lampung')
 
 @section('content')
-<div class="px-2 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-3 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
 <x-breadcrumb :links="[
     ['label' => 'Beranda', 'url' => route('helpdesk.dashboard')],
 ]" />
 
-<h1 class="text-xl font-medium text-black">
+<h1 class="text-lg sm:text-xl font-medium text-black">
     Pengaduan
 </h1>
 <p class="text-sm sm:text-base font-normal text-[#607D8B] mb-3">
     Selamat datang di Beranda Helpdesk Ringkasan Pengaduan Bank Lampung
 </p>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 mb-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 mb-5">
     <div class="bg-white border border-[#eee] shadow-sm rounded-lg p-4 flex justify-between items-end">
         <div>
             <h1 class="text-xs font-medium text-slate-500">Pengaduan</h1>
@@ -27,7 +27,7 @@
             <h1 class="text-xs font-medium text-slate-500">Pengaduan Selesai</h1>
             <h1 class="text-2xl font-semibold text-black">{{ $complaintCompleteds }}</h1>
         </div>
-        <div class="bg-[#F1F8E9] text-[#4CAF50] py-1 px-3 rounded-lg w-fit h-fit text-sm">
+        <div class="bg-[#F1F8E9] text-[#4CAF50] py-1 px-3 rounded-lg text-xs sm:text-sm">
             <span class="font-semibold">+ {{ $complaintTodayCompleteds }}</span> dari kemarin
         </div>
     </div>
@@ -36,14 +36,14 @@
             <h1 class="text-xs font-medium text-slate-500">Pengaduan Masuk</h1>
             <h1 class="text-2xl font-semibold text-black">{{ $complaintSubmittedes }}</h1>
         </div>
-        <div class="bg-amber-100/70 text-amber-500 py-1 px-3 rounded-lg w-fit h-fit text-sm">
+        <div class="bg-amber-100/70 text-amber-500 py-1 px-3 rounded-lg text-xs sm:text-sm">
             <span class="font-semibold">+ {{ $complaintTodaySubmittedes }}</span> dari kemarin
         </div>
     </div>
 </div>
 
 
-<div class="bg-white border border-[#EEE] rounded-xl p-5">
+<div class="bg-white border border-[#EEE] rounded-xl p-4 sm:p-5">
 
     {{-- HEADER CARD --}}
     <div class="mb-6">
@@ -70,18 +70,18 @@
 
 
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 
 @foreach ($complaints as $complaint)
 <!-- kenapa ini error? -->
-<a href="{{ route('helpdesk.detail', $complaint['id']) }}" class="bg-white border border-[#E0E0E0] rounded-lg p-5 flex space-x-4 justify-between hover:shadow-sm">
+<a href="{{ route('helpdesk.detail', $complaint['id']) }}" class="bg-white border border-[#E0E0E0] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row justify-between gap-4 hover:shadow-sm">
 
     {{-- ICON USER --}}
     <div class="space-y-2 ">
-        <h3 class="text-base font-bold text-[#212121]">
+        <h3 class="text-base font-bold text-[#212121] break-words">
             {{ $complaint['name'] }}
         </h3>
-        <p class="text-base font-normal text-[#757575] mb-4">
+        <p class="text-base font-normal text-[#757575] break-words mb-4">
             {{ $complaint['email'] }}
         </p>
 

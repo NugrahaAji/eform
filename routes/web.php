@@ -7,6 +7,7 @@ use App\Http\Controllers\Officer\HelpdeskController;
 use App\Http\Controllers\Mail\ComplaintMailController;
 use App\Http\Controllers\Guest\ComplaintFormController;
 use App\Http\Controllers\Guest\BusinessCreditsController;
+use App\Http\Controllers\Guest\CreditFormController;
 
 // ========== HOMEPAGE ==========
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
@@ -26,20 +27,28 @@ Route::get('/check-status', [StageController::class, 'checkStatus'])->name('stag
 Route::post('/check-status', [StageController::class, 'check'])->name('stage.checkStatus');
 
 // Stage Routes (DIPERBAIKI - route yang lebih spesifik harus di atas)
-Route::get('/check-status/status/{resi}', [StageController::class, 'completed'])->name('stage.completed');
-Route::get('/check-status/status/{resi}', [StageController::class, 'review'])->name('stage.review');
+Route::get('/check-status/review/{resi}', [StageController::class, 'review'])->name('stage.review');
+Route::get('/check-status/completed/{resi}', [StageController::class, 'completed'])->name('stage.completed');
 
 // Legacy routes untuk backward compatibility
 Route::get('/proses-peninjauan', function () {
     return view('guest.businessCredits.review');
 });
 
-Route::get('/formulir-perorangan', function () {
-    return view('guest.businessCredits.individual');
-});
+
+Route::get('/formulir-kredit', [CreditFormController::class, 'showForm'])->name('kredit.form');
+Route::post('/formulir-kredit', [CreditFormController::class, 'store'])->name('kredit.store');
 
 Route::get('/peninjauan-sukses', function () {
     return view('guest.businessCredits.applysuccess');
+});
+
+Route::get('/admin/fundingoffice/detail', function () {
+    return view('officer.fundingOffice.detail');
+});
+
+Route::get('/admin/fundingoffice', function () {
+    return view('officer.fundingOffice.index');
 });
 
 // ===== Help desk (Auth sementara dinonaktifkan untuk debugging)

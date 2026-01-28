@@ -22,7 +22,7 @@
             </a>
           </li>
           <li>
-            <a href="{{ url('/cek-status') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
+            <a href="{{ url('/check-status') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
               Cek Status
             </a>
           </li>
@@ -43,7 +43,7 @@
             </a>
           </li>
           <li>
-            <a href="{{ url('/cek-status') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
+            <a href="{{ url('/check-status') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
               Cek Status
             </a>
           </li>
@@ -76,7 +76,7 @@
           <a href="{{ route('kredit') }}" class="block py-2 text-sm text-black hover:text-blue-600">
             Kredit Aneka Usaha
           </a>
-          <a href="{{ url('/tarik-tunai') }}" class="block py-2 text-sm text-black hover:text-blue-600">
+          <a href="{{ url('/check-status') }}" class="block py-2 text-sm text-black hover:text-blue-600">
             Cek Status
           </a>
         </div>
@@ -91,7 +91,7 @@
           <a href="{{ route('pengaduan.form') }}" class="block py-2 text-sm text-black hover:text-blue-600">
             Pengaduan
           </a>
-          <a href="{{ url('/tarik-tunai') }}" class="block py-2 text-sm text-black hover:text-blue-600">
+          <a href="{{ url('/check-status') }}" class="block py-2 text-sm text-black hover:text-blue-600">
             Cek Status
           </a>
         </div>

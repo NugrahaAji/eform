@@ -127,7 +127,7 @@ class HelpdeskController extends Controller
                 'phone' => $complaint->maker[0]['phone'] ?? '-',
                 'rekening' => $complaint->maker[0]['rekening'] ?? '-',
             ];
-
+            // $complaint->respond_date
             Log::info('Complaint detail loaded', [
                 'id' => $id,
                 'status' => $complaint->status,
