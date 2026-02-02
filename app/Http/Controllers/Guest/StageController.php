@@ -44,6 +44,8 @@ class StageController extends Controller
             }
 
             $viewData = [
+                'type' => 'complaint',
+                'status' => 'review',
                 'resi' => $resi,
                 'submission' => $submission,
                 'title' => 'Pengaduanmu Sedang Ditinjau',
@@ -94,6 +96,8 @@ class StageController extends Controller
             }
 
             $viewData = [
+                'type' => 'complaint',
+                'status' => 'completed',
                 'resi' => $resi,
                 'submission' => $submission,
                 'title' => 'Pengaduan Telah Ditanggapi',

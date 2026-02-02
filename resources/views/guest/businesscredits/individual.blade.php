@@ -337,11 +337,11 @@
 
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='Laki-laki'; value='Laki-laki'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Laki-laki'; value='Laki-laki'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Laki-Laki
               </div>
 
-              <div @click="selected='Perempuan'; value='Perempuan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Perempuan'; value='Perempuan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Perempuan
               </div>
             </div>
@@ -362,15 +362,15 @@
 
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='Lajang'; value='Lajang'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Lajang'; value='Lajang'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Lajang
               </div>
 
-              <div @click="selected='Menikah'; value='Menikah'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Menikah'; value='Menikah'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Menikah
               </div>
 
-              <div @click="selected='Duda/Janda'; value='Duda/Janda'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Duda/Janda'; value='Duda/Janda'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Duda/Janda
               </div>
             </div>
@@ -418,23 +418,23 @@
 
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='Islam'; value='Islam'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Islam'; value='Islam'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Islam
               </div>
 
-              <div @click="selected='Kristen'; value='Kristen'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Kristen'; value='Kristen'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Kristen
               </div>
 
-              <div @click="selected='Katholik'; value='Katholik'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Katholik'; value='Katholik'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Katholik
               </div>
 
-              <div @click="selected='Hindu'; value='Hindu'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Hindu'; value='Hindu'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Hindu
               </div>
 
-              <div @click="selected='Budha'; value='Budha'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Budha'; value='Budha'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Budha
               </div>
             </div>
@@ -735,7 +735,7 @@
             </div>
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='Islam'; value='Islam'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='Islam'; value='Islam'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 Islam
               </div>
             </div>
@@ -1066,10 +1066,10 @@
                 </div>
                 <!-- Options -->
                 <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden" required>
-                  <div @click="selected='Kakak'; value='Kakak'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+                  <div @click="selected='Kakak'; value='Kakak'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                     Kakak
                   </div>
-                  <div @click="selected='Adik'; value='Adik'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+                  <div @click="selected='Adik'; value='Adik'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                     Adik
                   </div>
                 </div>
@@ -1253,7 +1253,7 @@
             </div>
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='1 bulan'; value='1 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">
+              <div @click="selected='1 bulan'; value='1 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                 1 bulan
               </div>
             </div>
