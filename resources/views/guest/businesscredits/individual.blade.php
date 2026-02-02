@@ -735,8 +735,20 @@
             </div>
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='Islam'; value='Islam'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
-                Islam
+              <div @click="selected='< 1 Tahun'; value='< 1 Tahun'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                < 1 Tahun
+              </div>
+              <div @click="selected='1 - 2 Tahun'; value='1 - 2 Tahun'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                1 - 2 Tahun
+              </div>
+              <div @click="selected='3 - 5 Tahun'; value='3 - 5 Tahun'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                3 - 5 Tahun
+              </div>
+              <div @click="selected='6 - 10 Tahun'; value='6 - 10 Tahun'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                6 - 10 Tahun
+              </div>
+              <div @click="selected='> 10 Tahun'; value='> 10 Tahun'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                > 10 Tahun
               </div>
             </div>
           </div>
@@ -1053,7 +1065,7 @@
               </div>
 
               <!-- Hubungan Nasabah -->
-              <div x-data="{ open:false, selected:'Pilih Hubungan', value:'' }" class="mt-16">
+              <div x-data="{ open:false, selected:'Pilih Hubungan', value:'' }" class="relative mt-16">
                 <label class="mb-2 block text-xs font-normal text-gray-900">
                   Hubungan dengan Nasabah <span class="text-red-600">*</span>
                 </label>
@@ -1071,6 +1083,18 @@
                   </div>
                   <div @click="selected='Adik'; value='Adik'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
                     Adik
+                  </div>
+                  <div @click="selected='Anak'; value='Anak'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                    Anak
+                  </div>
+                  <div @click="selected='Suami / Istri'; value='Suami / Istri'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                    Suami / Istri
+                  </div>
+                  <div @click="selected='Saudara'; value='Saudara'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                    Saudara
+                  </div>
+                  <div @click="selected='Kerabat Lainnya'; value='Kerabat Lainnya'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                    Kerabat Lainnya
                   </div>
                 </div>
               </div>
@@ -1253,8 +1277,20 @@
             </div>
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='1 bulan'; value='1 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
-                1 bulan
+              <div @click="selected='6 bulan'; value='6 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                6 bulan
+              </div>
+              <div @click="selected='12 bulan'; value='12 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                12 bulan
+              </div>
+              <div @click="selected='18 bulan'; value='18 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                18 bulan
+              </div>
+              <div @click="selected='24 bulan'; value='24 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                24 bulan
+              </div>
+              <div @click="selected='36 bulan'; value='36 bulan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                36 bulan
               </div>
             </div>
           </div>
@@ -1279,12 +1315,44 @@
               Penghasilan Tambahan (Opsional) <span class="text-red-600">*</span>
             </label>
             <input x-model="penghasilan_tambahan"
-              type="text" required
+              type="text"
               @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')"
               placeholder="Masukkan Nominal Penghasilan Tambahan"
               class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm
                     focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
+          </div>
+
+          <!-- Cabang Pengajuan Kredit -->
+          <div x-data="{ open:false, selected:'Pilih Cabang', value:'' }" class="relative">
+            <label class="mb-2 block text-xs font-normal text-gray-900">
+              Cabang Pengajuan Kredit <span class="text-red-600">*</span>
+            </label>
+            <input type="text" name="cabang_pengajuan" x-model="cabang_pengajuan" required class="hidden">
+            <div @click="open = !open" @click.outside="open = false" class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600">
+              <span x-text="selected" :class="selected === 'Pilih Cabang' ? 'text-gray-400' : 'text-black'"></span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/>
+              </svg>
+            </div>
+            <!-- Options -->
+            <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
+              <div @click="selected='Kantor Pusat Bank Lampung'; value='Kantor Pusat Bank Lampung'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                Kantor Pusat Bank Lampung
+              </div>
+              <div @click="selected='Cabang Lampung Utara'; value='Cabang Lampung Utara'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                Cabang Lampung Utara
+              </div>
+              <div @click="selected='Cabang Metro'; value='Cabang Metro'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                Cabang Metro
+              </div>
+              <div @click="selected='Cabang Pringsewu'; value='Cabang Pringsewu'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                Cabang Pringsewu
+              </div>
+              <div @click="selected='Cabang WayKanan'; value='Cabang WayKanan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 cursor-pointer">
+                Cabang WayKanan
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1415,7 +1483,8 @@
       </fieldset>
 
         <!-- FORM CARD STEP 5 : PREVIEW -->
-         <div x-show="step === 5" class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+        <fieldset :disabled="step !== 5">
+        <div x-show="step === 5" class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
 
                 <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
                     Data Pribadi
@@ -1675,70 +1744,65 @@
                 </div>
 
             </div>
-<div x-show="step === 5"
-     class="rounded-2xl border border-[#EEE] bg-white p-8 shadow-md">
 
-  <h2 class="text-2xl font-semibold mb-6">Preview Data Pengajuan</h2>
+            {{-- CARD DATA PINJAMAN --}}
+            <div x-show="step === 5" class="mt-4 bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
 
-  <div class="space-y-6 text-sm">
+                <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
+                    Data Pinjaman
+                </h2>
 
-    <div>
-      <h3 class="font-semibold mb-2">Data Pribadi</h3>
-      <p><b>NIK:</b> <span x-text="nik"></span></p>
-      <p><b>Nama:</b> <span x-text="nama"></span></p>
-      <p><b>Jenis Kelamin:</b> <span x-text="jenis_kelamin"></span></p>
-      <p><b>Alamat:</b> <span x-text="alamat"></span></p>
-    </div>
+                {{-- GRID DATA --}}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
 
-    <div>
-      <h3 class="font-semibold mb-2">Data Usaha</h3>
-      <p><b>Nama Usaha:</b> <span x-text="nama_usaha"></span></p>
-      <p><b>Alamat Usaha:</b> <span x-text="alamat_usaha"></span></p>
-      <p><b>Bidang Usaha:</b> <span x-text="bidang_usaha"></span></p>
-    </div>
+                    {{-- KIRI --}}
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-[#757575]">Jumlah Pinjaman</p>
+                            <p class="font-medium text-black" x-text="jumlah_pinjaman"></p>
+                        </div>
 
-    <div>
-      <h3 class="font-semibold mb-2">Data Jaminan</h3>
-      <p><b>Jenis Jaminan:</b> <span x-text="jenis_jaminan"></span></p>
-      <p><b>Nilai Jaminan:</b> <span x-text="nilai_jaminan"></span></p>
-      <p><b>Alamat Jaminan:</b> <span x-text="alamat_jaminan"></span></p>
-    </div>
+                        <div>
+                            <p class="text-[#757575]">Penghasilan Bulanan</p>
+                            <p class="font-medium text-black" x-text="penghasilan_bulanan"></p>
+                        </div>
 
-    <div>
-      <h3 class="font-semibold mb-2">Data Pinjaman</h3>
-      <p><b>Jumlah Pinjaman:</b> <span x-text="jumlah_pinjaman"></span></p>
-      <p><b>Tenor:</b> <span x-text="tenor_pinjaman"></span></p>
-      <p><b>Penghasilan Bulanan:</b> <span x-text="penghasilan_bulanan"></span></p>
-      <p><b>Penghasilan Tambahan:</b> <span x-text="penghasilan_tambahan"></span></p>
-      <p><b>Tujuan:</b> <span x-text="tujuan_pinjaman"></span></p>
-    </div>
+                        <div>
+                            <p class="text-[#757575]">Cabang Pengajuan Kredit</p>
+                            <p class="font-medium text-black" x-text="cabang_pengajuan"></p>
+                        </div>
+                    </div>
 
-    <div>
-      <h3 class="font-semibold mb-2">Dokumen</h3>
-      <p><b>Nama File:</b> <span x-text="fileName"></span></p>
+                    {{-- KANAN --}}
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-[#757575]">Tenor Pinjaman</p>
+                            <p class="font-medium text-black" x-text="tenor_pinjaman"></p>
+                        </div>
 
-      <template x-if="fileUrl">
-        <img :src="fileUrl" class="w-48 rounded-lg border mt-2">
-      </template>
-    </div>
+                        <div>
+                            <p class="text-[#757575]">Penghasilan Tambahan</p>
+                            <p class="font-medium text-black" x-text="penghasilan_tambahan"></p>
+                        </div>
+                    </div>
 
-  </div>
+                </div>
 
-  <!-- Tombol -->
-  <div class="mt-8 flex gap-4">
-    <button @click="step = 4"
-      class="px-6 py-2 rounded-lg border">
-      Kembali
-    </button>
 
-    <button type="submit"
-      class="px-6 py-2 rounded-lg bg-blue-600 text-white">
-      Submit Pengajuan
-    </button>
-  </div>
+                <!-- Tombol -->
+                <div class="mt-8 flex gap-4">
+                  <button @click="step = 4"
+                    class="px-6 py-2 rounded-lg border">
+                    Kembali
+                  </button>
 
-</div>
-
+                  <button type="submit"
+                    class="px-6 py-2 rounded-lg bg-blue-600 text-white">
+                    Submit Pengajuan
+                  </button>
+                </div>
+            </div>
+          <fieldset>
       </div>
     </form>
   </div>

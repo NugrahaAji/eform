@@ -169,31 +169,31 @@
 
             <!-- Options -->
             <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='ATM'; value='ATM'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+              <div @click="selected='Layanan ATM'; value='ATM'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Layanan ATM
               </div>
 
-              <div @click="selected='digital'; value='digital'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+              <div @click="selected='Layanan Digital'; value='digital'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Layanan Digital
               </div>
 
-              <div @click="selected='transaksi'; value='transaksi'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+              <div @click="selected='Transaksi Keuangan'; value='transaksi'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Transaksi Keuangan
               </div>
 
-              <div @click="selected='teller'; value='teller'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+              <div @click="selected='Layanan Teller'; value='teller'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Layanan Teller
               </div>
 
-              <div @click="selected='rekening'; value='rekening'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+              <div @click="selected='Rekening dan Kartu'; value='rekening'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Rekening dan Kartu
               </div>
 
-               <div @click="selected='keamanan'; value='keamanan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+               <div @click="selected='Keamanan dan Penipuan'; value='keamanan'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Keamanan dan Penipuan
               </div>
 
-               <div @click="selected='lainnya'; value='lainnya'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+               <div @click="selected='Lainnya'; value='lainnya'; open=false" class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
                 Lainnya
               </div>
             </div>

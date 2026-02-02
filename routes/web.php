@@ -84,6 +84,10 @@ Route::get('/riwayat-pengaduann', function () {
     return view('officer.superadmin.complainhistory');
 });
 
+Route::get('/admin/login', function () {
+    return view('auth.login');
+});
+
 Route::get('/email', [ComplaintMailController::class, 'show'])->name('show.email');
 // Route::get('/email', function () {
 //     Mail::to('recipient@example.com')->send(new ResponseMail());
