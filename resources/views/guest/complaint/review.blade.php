@@ -34,6 +34,7 @@
           id="resiNumber"
           value="{{ $resi }}"
           readonly
+          
           class="flex-1 bg-transparent text-black text-xl font-medium focus:outline-none cursor-text select-all"
         >
         <button

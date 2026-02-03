@@ -37,7 +37,7 @@
     </div>
 
 <div class="mb-4">
-    <div class="relative w-[316px] bg-white">
+    <div class="relative w-full md:w-[316px] bg-white">
         <svg xmlns="http://www.w3.org/2000/svg"
             class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
             viewBox="0 0 16 16" fill="none">
@@ -54,12 +54,12 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
 @for ($i = 1; $i <= 8; $i++)
-<div class="bg-white border border-[#E0E0E0] rounded-lg p-5 flex justify-between">
-    <div class="space-y-2 ">
+<div class="bg-white border border-[#E0E0E0] rounded-lg p-5 flex justify-between gap-4">
+    <div class="space-y-2">
         <h3 class="text-base font-bold text-[#212121]">
             {{ $i % 2 == 0 ? 'Mahmud' : 'Budiman' }}
         </h3>
-        <p class="text-base font-normal text-[#757575] mb-4">
+        <p class="text-base font-normal text-[#757575] mb-4 break-all">
             {{ $i % 2 == 0 ? 'mahmud981@gmail.com' : 'budimanganteng@gmail.com' }}
         </p>
 
@@ -82,7 +82,7 @@
         </p>
     </div>
 
-    <div class="flex flex-col items-end justify-between">
+    <div class="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-3 sm:gap-4">
         {{-- STATUS --}}
         @if ($i % 2 == 0)
         <span class="flex items-center gap-2 text-base font-normal text-[#000]">

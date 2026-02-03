@@ -4,206 +4,207 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\CreditApplication;
-use App\Models\Office;
+use Carbon\Carbon;
+use Faker\Factory as Faker;
 
 class CreditApplicationSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
+        $faker = Faker::create('id_ID');
+
         // Clear existing data
         CreditApplication::truncate();
 
-        $office = Office::first();
+        // Generate 50 aplikasi kredit dengan berbagai status
+        $this->command->info('Creating credit applications...');
 
-        if (!$office) {
-            $this->command->error('No offices found. Please run OfficeSeeder first.');
-            return;
+        // 20 aplikasi dengan status SUBMITTED
+        for ($i = 0; $i < 20; $i++) {
+            $this->generateApplication($faker, CreditApplication::STATUS_SUBMITTED);
         }
 
-        // Sample Credit Application 1 - SUBMIT
-        CreditApplication::create([
-            'type' => CreditApplication::TYPE_PERORANGAN,
-            'status' => CreditApplication::STATUS_SUBMIT,
-            'response_detail' => null,
-            'office_code' => $office->office_code,
-            'office_name' => $office->name,
-            'maker' => [
-                [
-                    'name' => 'Budi Santoso',
-                    'NIK' => '1234567890123456',
-                    'NPWP' => '123456789012345',
-                    'bornDate' => '1990-05-15',
-                    'bornPlace' => 'Bandar Lampung',
-                    'gender' => 'Laki-laki',
-                    'phone' => '081234567890',
-                    'email' => 'budi.santoso@email.com',
-                    'address' => [
-                        [
-                            'province' => 'Lampung',
-                            'city' => 'Bandar Lampung',
-                            'district' => 'Telukbetung',
-                            'posCode' => '35000',
-                            'detail' => 'Jl. Raya No. 123'
-                        ]
-                    ],
-                    'company' => [
-                        [
-                            'name' => 'PT. Maju Jaya',
-                            'address' => [
-                                [
-                                    'province' => 'Lampung',
-                                    'city' => 'Bandar Lampung',
-                                    'district' => 'Tanjung Karang',
-                                    'posCode' => '35000',
-                                    'detail' => 'Jl. Industri No. 45'
-                                ]
-                            ],
-                            'status' => 'Karyawan Tetap',
-                            'companyField' => 'Perdagangan',
-                            'monthlyIncome' => 8000000
-                        ]
-                    ],
-                    'term' => 24,
-                    'collateral' => 'Sertifikat Rumah',
-                    'applicationDetail' => 'Pengajuan kredit untuk renovasi rumah'
-                ]
+        // 20 aplikasi dengan status SUCCESS
+        for ($i = 0; $i < 20; $i++) {
+            $this->generateApplication($faker, CreditApplication::STATUS_SUCCESS, true);
+        }
+
+        // 10 aplikasi dengan status REJECTED
+        for ($i = 0; $i < 10; $i++) {
+            $this->generateApplication($faker, CreditApplication::STATUS_REJECTED, true);
+        }
+
+        $this->command->info('Credit Application Seeder completed!');
+        $this->command->info('Total applications created: 50');
+        $this->command->info('- SUBMITTED: 20');
+        $this->command->info('- SUCCESS: 20');
+        $this->command->info('- REJECTED: 10');
+    }
+
+    private function generateApplication($faker, $status = 'SUBMITTED', $hasChecker = false)
+    {
+        // Generate random dates
+        $createdAt = Carbon::now()->subDays(rand(1, 90));
+
+        // Generate NIK unique
+        $nik = $faker->unique()->numerify('################');
+
+        // Random office codes
+        $officeCodes = ['BL001', 'BL002', 'BL003', 'BL004', 'BL005', 'BL006', 'BL007', 'BL008'];
+        $officeCode = $faker->randomElement($officeCodes);
+
+        // Generate resi number
+        $resiNumber = $this->generateResiNumber($createdAt);
+
+        // Data pemohon
+        $personalData = [
+            'name' => $faker->name,
+            'NIK' => $nik,
+            'NPWP' => $faker->optional(0.7)->numerify('###############'),
+            'bornDate' => $faker->date('Y-m-d', '-25 years'),
+            'bornPlace' => $faker->city,
+            'gender' => $faker->randomElement(['Laki-laki', 'Perempuan']),
+            'phone' => $faker->numerify('08##########'),
+            'email' => $faker->unique()->safeEmail,
+            'adress' => [
+                'province' => 'Lampung',
+                'city' => $faker->randomElement(['Bandar Lampung', 'Metro', 'Lampung Selatan', 'Lampung Tengah']),
+                'district' => $faker->randomElement(['Kedaton', 'Tanjung Karang', 'Teluk Betung', 'Rajabasa']),
+                'posCode' => $faker->numerify('#####'),
+                'detail' => $faker->address,
             ],
-            'checker' => [],
-            'reviewer' => [],
-            'validator' => []
+            'file' => $faker->optional(0.6)->randomElement([
+                'credit_applications/personal/1234567890_personal_ktp.pdf',
+                'credit_applications/personal/1234567891_personal_npwp.jpg',
+                null
+            ]),
+        ];
+
+        // Data pekerjaan
+        $jobData = [
+            'name' => $faker->company,
+            'unit' => $faker->randomElement(['Kantor Pusat', 'Cabang', 'Divisi Regional', 'Departemen']),
+            'position' => $faker->jobTitle,
+            'status' => $faker->randomElement(['Tetap', 'Kontrak', 'Probation']),
+            'term' => $faker->numberBetween(1, 120), // dalam bulan
+            'NPWP' => $faker->optional(0.8)->numerify('###############'),
+            'adress' => [
+                'province' => 'Lampung',
+                'city' => $faker->randomElement(['Bandar Lampung', 'Metro', 'Lampung Selatan']),
+                'district' => $faker->randomElement(['Kedaton', 'Tanjung Karang', 'Teluk Betung']),
+                'posCode' => $faker->numerify('#####'),
+                'detail' => $faker->address,
+            ],
+        ];
+
+        // Data keluarga
+        $familyData = [
+            'father_name' => $faker->name('male'),
+            'mother_name' => $faker->name('female'),
+            'father_NIK' => $faker->numerify('################'),
+            'mother_NIK' => $faker->numerify('################'),
+            'emergency_contact' => [
+                'name' => $faker->name,
+                'status' => $faker->randomElement(['Suami', 'Istri', 'Ayah', 'Ibu', 'Saudara', 'Lainnya']),
+                'phone' => $faker->numerify('08##########'),
+            ],
+            'adress' => [
+                'province' => 'Lampung',
+                'city' => $faker->city,
+                'district' => $faker->randomElement(['Kedaton', 'Tanjung Karang', 'Teluk Betung']),
+                'posCode' => $faker->numerify('#####'),
+                'detail' => $faker->address,
+            ],
+            'file' => $faker->optional(0.5)->randomElement([
+                'credit_applications/family/1234567890_family_kk.pdf',
+                'credit_applications/family/1234567891_family_akta.jpg',
+                null
+            ]),
+        ];
+
+        // Data kredit
+        $creditAmount = $faker->randomElement([
+            5000000, 10000000, 15000000, 20000000, 25000000,
+            30000000, 50000000, 75000000, 100000000, 150000000, 200000000
         ]);
 
-        // Sample Credit Application 2 - CHECKED
-        CreditApplication::create([
-            'type' => CreditApplication::TYPE_PERORANGAN,
-            'status' => CreditApplication::STATUS_CHECKED,
-            'response_detail' => null,
-            'office_code' => $office->office_code,
-            'office_name' => $office->name,
-            'maker' => [
-                [
-                    'name' => 'Siti Aminah',
-                    'NIK' => '9876543210987654',
-                    'NPWP' => '987654321098765',
-                    'bornDate' => '1985-08-20',
-                    'bornPlace' => 'Metro',
-                    'gender' => 'Perempuan',
-                    'phone' => '082345678901',
-                    'email' => 'siti.aminah@email.com',
-                    'address' => [
-                        [
-                            'province' => 'Lampung',
-                            'city' => 'Metro',
-                            'district' => 'Metro Pusat',
-                            'posCode' => '34111',
-                            'detail' => 'Jl. Ahmad Yani No. 67'
-                        ]
-                    ],
-                    'company' => [
-                        [
-                            'name' => 'CV. Berkah Selalu',
-                            'address' => [
-                                [
-                                    'province' => 'Lampung',
-                                    'city' => 'Metro',
-                                    'district' => 'Metro Pusat',
-                                    'posCode' => '34111',
-                                    'detail' => 'Jl. Gatot Subroto No. 12'
-                                ]
-                            ],
-                            'status' => 'Pegawai Swasta',
-                            'companyField' => 'Jasa',
-                            'monthlyIncome' => 6000000
-                        ]
-                    ],
-                    'term' => 12,
-                    'collateral' => 'BPKB Motor',
-                    'applicationDetail' => 'Pengajuan kredit modal usaha'
-                ]
-            ],
-            'checker' => [
-                [
-                    'name' => 'Customer Service Demo',
-                    'NPP' => 'CS001'
-                ]
-            ],
-            'reviewer' => [],
-            'validator' => []
-        ]);
+        $income = $faker->numberBetween(5000000, 50000000);
 
-        // Sample Credit Application 3 - APPROVED
-        CreditApplication::create([
-            'type' => CreditApplication::TYPE_PERORANGAN,
-            'status' => CreditApplication::STATUS_APPROVED,
-            'response_detail' => null,
-            'office_code' => $office->office_code,
-            'office_name' => $office->name,
-            'maker' => [
-                [
-                    'name' => 'Ahmad Hidayat',
-                    'NIK' => '5555666677778888',
-                    'NPWP' => '555566667777888',
-                    'bornDate' => '1988-03-10',
-                    'bornPlace' => 'Lampung Tengah',
-                    'gender' => 'Laki-laki',
-                    'phone' => '083456789012',
-                    'email' => 'ahmad.hidayat@email.com',
-                    'address' => [
-                        [
-                            'province' => 'Lampung',
-                            'city' => 'Lampung Tengah',
-                            'district' => 'Gunung Sugih',
-                            'posCode' => '34161',
-                            'detail' => 'Jl. Soekarno Hatta No. 89'
-                        ]
-                    ],
-                    'company' => [
-                        [
-                            'name' => 'PT. Sukses Abadi',
-                            'address' => [
-                                [
-                                    'province' => 'Lampung',
-                                    'city' => 'Lampung Tengah',
-                                    'district' => 'Gunung Sugih',
-                                    'posCode' => '34161',
-                                    'detail' => 'Kawasan Industri Blok A'
-                                ]
-                            ],
-                            'status' => 'Karyawan Tetap',
-                            'companyField' => 'Manufaktur',
-                            'monthlyIncome' => 10000000
-                        ]
-                    ],
-                    'term' => 36,
-                    'collateral' => 'Sertifikat Tanah',
-                    'applicationDetail' => 'Pengajuan kredit pembelian kendaraan'
-                ]
-            ],
-            'checker' => [
-                [
-                    'name' => 'Customer Service Demo',
-                    'NPP' => 'CS001'
-                ]
-            ],
-            'reviewer' => [
-                [
-                    'name' => 'Supervisor Demo',
-                    'NPP' => 'SPV001'
-                ]
-            ],
-            'validator' => [
-                [
-                    'name' => 'Kepala Cabang Demo',
-                    'NPP' => 'KC001'
-                ]
-            ]
-        ]);
+        $creditData = [
+            'amount' => $creditAmount,
+            'term' => $faker->randomElement([12, 24, 36, 48, 60, 72, 84, 96, 120, 180, 240, 360]),
+            'income' => $income,
+            'additional_income' => $faker->optional(0.4)->numberBetween(0, 10000000) ?? 0,
+            'office_code' => $officeCode,
+            'purposes' => $faker->randomElement([
+                'Renovasi Rumah',
+                'Pembelian Kendaraan',
+                'Modal Usaha',
+                'Pendidikan Anak',
+                'Biaya Kesehatan',
+                'Pernikahan',
+                'Pembelian Rumah',
+                'Investasi Properti',
+                'Pelunasan Hutang',
+                'Kebutuhan Konsumtif'
+            ]),
+            'file' => $faker->optional(0.7)->randomElement([
+                'credit_applications/credit/1234567890_credit_slip_gaji.pdf',
+                'credit_applications/credit/1234567891_credit_proposal.pdf',
+                null
+            ]),
+        ];
 
-        $this->command->info('Successfully seeded 3 credit applications.');
+        // Checker data (jika sudah diproses)
+        $checker = null;
+        if ($hasChecker) {
+            $checker = [
+                'name' => $faker->name,
+                'NPWP' => $faker->numerify('###############'),
+                'checked_date' => Carbon::now()->subDays(rand(0, 30)),
+            ];
+        }
+
+        // Response detail (jika ditolak)
+        $responseDetail = null;
+        if ($status === CreditApplication::STATUS_REJECTED) {
+            $responseDetail = $faker->randomElement([
+                'Dokumen tidak lengkap. Mohon melengkapi dokumen pendukung.',
+                'Penghasilan tidak memenuhi syarat minimum untuk jumlah pinjaman yang diajukan.',
+                'Riwayat kredit kurang baik berdasarkan hasil BI Checking.',
+                'Jangka waktu pekerjaan kurang dari 1 tahun.',
+                'Data yang diberikan tidak valid atau tidak sesuai dengan dokumen.',
+                'Rasio hutang terhadap pendapatan melebihi batas maksimum.',
+                'Usia pemohon tidak memenuhi kriteria pinjaman.',
+                'Dokumen identitas sudah tidak berlaku atau kadaluarsa.',
+                'Tidak ada jaminan yang cukup untuk jumlah pinjaman yang diajukan.',
+                'Tujuan pinjaman tidak sesuai dengan kebijakan bank.'
+            ]);
+        }
+
+        // Create application using Eloquent Model
+        CreditApplication::create([
+            'resi_number' => $resiNumber,
+            'status' => $status,
+            'response_detail' => $responseDetail,
+            'office_code' => $officeCode,
+            'maker' => [
+                'personal_data' => $personalData,
+                'job_data' => $jobData,
+                'family_data' => $familyData,
+                'credit_data' => $creditData,
+            ],
+            'checker' => $checker,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
+    }
+
+    private function generateResiNumber($date)
+    {
+        $dateStr = $date->format('Ymd');
+        $random = strtoupper(substr(md5(uniqid(mt_rand(), true)), 0, 6));
+
+        return "CA-{$dateStr}-{$random}";
     }
 }

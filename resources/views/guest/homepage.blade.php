@@ -12,22 +12,22 @@
 
         {{-- TEXT CONTENT --}}
         <div class="text-white space-y-4">
-            <h1 class="fade-up opacity-0 translate-y-8 text-4xl md:text-5xl lg:text-5xl font-semibold leading-tight transition-all duration-600 ease-in-out">
+            <h1 class="text-4xl md:text-5xl lg:text-5xl font-semibold leading-tight">
             {{ $heroTitle }}
             </h1>
 
-            <h2 class="fade-up delay-75 opacity-0 translate-y-8 transition-all duration-600 ease-in-out text-2xl md:text-[42px] font-semibold">
+            <h2 class="text-2xl md:text-[42px] font-semibold">
             <span class="text-[#FF6900]">e-Form</span> Bank Lampung
             </h2>
 
-            <p class="text-lg md:text-[28px] text-blue-100 leading-relaxed fade-up delay-100 opacity-0 translate-y-8 transition-all duration-600 ease-in-out">
+            <p class="text-lg md:text-[28px] text-blue-100 leading-relaxed">
             {{ $subHeroTitle }}
             </p>
 
         </div>
 
         {{-- IMAGE WITH BADGES --}}
-        <div class="relative flex justify-center md:justify-end fade-up delay-100 opacity-0 translate-y-8 transition-all duration-600 ease-in-out">
+        <div class="relative flex justify-center md:justify-end">
             <div class="relative w-full">
             <img
                     src="{{ asset('assets/images/Container.png') }}"
@@ -86,7 +86,7 @@
         </p>
 
         {{-- Service Cards --}}
-        <div class="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 max-w-[1440px] gap-[45.5px]">
+        <div class="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 max-w-[1440px] gap-[45.5px]">
 
         {{-- Card 1: Pengaduan Online --}}
         <div class="bg-white rounded-lg border border-[#EEE] shadow-md p-6 text-left hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col">
@@ -99,7 +99,7 @@
             <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
             Sampaikan keluhan Anda dengan mudah dan cepat melalui layanan pengaduan online kami
             </p>
-            <a href="{{ url('/pengaduan') }}"
+            <a href="{{ route ('pengaduan.form')}}"
             class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
             Lihat Selengkapnya
             </a>
@@ -116,43 +116,8 @@
             <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
             Solusi pembiayaan usaha dengan bunga kompetitif mulai dari 3.5% per tahun
             </p>
-            <a href="{{ url('/kredit-usaha') }}"
+            <a href="{{ route ('kredit')}}"
             class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all">
-            Lihat Selengkapnya
-            </a>
-        </div>
-
-        {{-- Card 3: Tarik Tunai --}}
-        <div class="bg-white rounded-lg border border-[#EEE] shadow-md p-6 text-left hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col">
-            <svg class="mb-4" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-                <path d="M9.60005 9.6001C8.32701 9.6001 7.10611 10.1058 6.20594 11.006C5.30576 11.9062 4.80005 13.1271 4.80005 14.4001V16.8001H43.2001V14.4001C43.2001 13.1271 42.6943 11.9062 41.7942 11.006C40.894 10.1058 39.6731 9.6001 38.4001 9.6001H9.60005Z" fill="#00C0E8"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M43.2001 21.6001H4.80005V33.6001C4.80005 34.8731 5.30576 36.094 6.20594 36.9942C7.10611 37.8944 8.32701 38.4001 9.60005 38.4001H38.4001C39.6731 38.4001 40.894 37.8944 41.7942 36.9942C42.6943 36.094 43.2001 34.8731 43.2001 33.6001V21.6001ZM9.60005 31.2001C9.60005 30.5636 9.85291 29.9531 10.303 29.503C10.7531 29.053 11.3635 28.8001 12 28.8001H14.4C15.0366 28.8001 15.647 29.053 16.0971 29.503C16.5472 29.9531 16.8 30.5636 16.8 31.2001C16.8 31.8366 16.5472 32.4471 16.0971 32.8972C15.647 33.3472 15.0366 33.6001 14.4 33.6001H12C11.3635 33.6001 10.7531 33.3472 10.303 32.8972C9.85291 32.4471 9.60005 31.8366 9.60005 31.2001ZM21.6 28.8001C20.9635 28.8001 20.3531 29.053 19.903 29.503C19.4529 29.9531 19.2 30.5636 19.2 31.2001C19.2 31.8366 19.4529 32.4471 19.903 32.8972C20.3531 33.3472 20.9635 33.6001 21.6 33.6001H24C24.6366 33.6001 25.247 33.3472 25.6971 32.8972C26.1472 32.4471 26.4 31.8366 26.4 31.2001C26.4 30.5636 26.1472 29.9531 25.6971 29.503C25.247 29.053 24.6366 28.8001 24 28.8001H21.6Z" fill="#00C0E8"/>
-            </svg>
-            <h3 class="font-medium text-2xl text-gray-900 mb-3">
-            Tarik Tunai
-            </h3>
-            <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
-            Layanan penarikan tunai cepat dan aman melalui formulir online kami
-            </p>
-            <a href="{{ url('/tarik-tunai') }}"
-            class="mb-[6px] inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
-            Lihat Selengkapnya
-            </a>
-        </div>
-        {{-- Card 4: Setor Tunai --}}
-        <div class="bg-white rounded-lg border border-[#EEE] shadow-md p-6 text-left hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col">
-            <svg class="mb-4" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-                <path d="M20.2392 17.8032C20.6112 17.556 21.0696 17.3328 21.6 17.1624V21.2376C21.1193 21.0869 20.6615 20.8713 20.2392 20.5968C19.368 20.016 19.2 19.4736 19.2 19.2C19.2 18.9264 19.368 18.384 20.2392 17.8032ZM26.4 30.8376V26.7624C26.928 26.9328 27.3888 27.156 27.7608 27.4032C28.6344 27.9864 28.8 28.5264 28.8 28.8C28.8 29.0736 28.632 29.616 27.7608 30.1968C27.3384 30.4713 26.8806 30.6869 26.4 30.8376Z" fill="#34C759"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 43.2001C29.0922 43.2001 33.9758 41.1772 37.5765 37.5765C41.1772 33.9758 43.2001 29.0922 43.2001 24C43.2001 18.9079 41.1772 14.0243 37.5765 10.4236C33.9758 6.8229 29.0922 4.80005 24 4.80005C18.9079 4.80005 14.0243 6.8229 10.4236 10.4236C6.8229 14.0243 4.80005 18.9079 4.80005 24C4.80005 29.0922 6.8229 33.9758 10.4236 37.5765C14.0243 41.1772 18.9079 43.2001 24 43.2001ZM26.4 12C26.4 11.3635 26.1472 10.7531 25.6971 10.303C25.247 9.85291 24.6366 9.60005 24 9.60005C23.3635 9.60005 22.7531 9.85291 22.303 10.303C21.8529 10.7531 21.6 11.3635 21.6 12V12.2208C20.1665 12.476 18.7987 13.0163 17.5776 13.8096C15.8448 14.9616 14.4 16.8216 14.4 19.2C14.4 21.576 15.8448 23.4361 17.5776 24.5905C18.7296 25.3584 20.1072 25.8984 21.6 26.1792V30.8377C20.6616 30.5329 19.968 30.0769 19.5768 29.628C19.3738 29.3789 19.1228 29.1731 18.8387 29.0228C18.5546 28.8725 18.2432 28.7808 17.923 28.7531C17.6028 28.7254 17.2803 28.7623 16.9747 28.8617C16.669 28.961 16.3864 29.1207 16.1436 29.3313C15.9009 29.5419 15.7029 29.7992 15.5614 30.0877C15.4199 30.3763 15.3378 30.6904 15.3201 31.0113C15.3023 31.3322 15.3491 31.6534 15.4578 31.9559C15.5665 32.2583 15.7348 32.5359 15.9528 32.772C17.3016 34.3296 19.344 35.3545 21.6 35.7792V36C21.6 36.6366 21.8529 37.247 22.303 37.6971C22.7531 38.1472 23.3635 38.4001 24 38.4001C24.6366 38.4001 25.247 38.1472 25.6971 37.6971C26.1472 37.247 26.4 36.6366 26.4 36V35.7792C27.8336 35.524 29.2014 34.9838 30.4224 34.1905C32.1552 33.0385 33.6 31.1784 33.6 28.8C33.6 26.424 32.1552 24.564 30.4224 23.4096C29.2014 22.6163 27.8336 22.076 26.4 21.8209V17.1624C27.3384 17.4672 28.0321 17.9233 28.4233 18.3721C28.6282 18.6152 28.8794 18.8152 29.1623 18.9604C29.4452 19.1057 29.7541 19.1932 30.0711 19.218C30.3881 19.2429 30.7069 19.2044 31.009 19.105C31.311 19.0055 31.5903 18.847 31.8305 18.6387C32.0708 18.4304 32.2673 18.1765 32.4086 17.8916C32.5498 17.6067 32.6331 17.2966 32.6535 16.9792C32.6738 16.6619 32.631 16.3437 32.5273 16.043C32.4236 15.7424 32.2613 15.4654 32.0497 15.228C30.6985 13.6704 28.6584 12.6456 26.4 12.2208V12Z" fill="#34C759"/>
-            </svg>
-            <h3 class="font-medium text-2xl text-gray-900 mb-3">
-            Setor Tunai
-            </h3>
-            <p class="text-[#627084] text-lg font-normal leading-relaxed mb-4 flex-grow">
-            Setoran tunai mudah dan praktis langsung dari aplikasi online kami
-            </p>
-            <a href="{{ url('/setor-tunai') }}"
-            class="mb-[6px]inline-flex items-center gap-2 text-[#08F] text-sm font-semibold uppercase hover:gap-3 transition-all mt-auto">
             Lihat Selengkapnya
             </a>
         </div>

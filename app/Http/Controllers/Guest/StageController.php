@@ -5,175 +5,149 @@ namespace App\Http\Controllers\Guest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\ComplaintService;
+use App\Services\CreditApplicationService; // Tambahkan Service Kredit
 use Illuminate\Support\Facades\Log;
 
 class StageController extends Controller
 {
     protected $complaintService;
+    protected $creditService;
 
-    public function __construct(ComplaintService $complaintService)
-    {
+    public function __construct(
+        ComplaintService $complaintService,
+        CreditApplicationService $creditService
+    ) {
         $this->complaintService = $complaintService;
+        $this->creditService = $creditService;
     }
 
-    public function review($resi)
-    {
-        try {
-            Log::info('=== Stage Review Accessed ===');
-            Log::info('Resi: ' . $resi);
-
-            $resi = strtoupper($resi);
-
-            $submission = $this->complaintService->getComplaintByResi($resi);
-
-            if (!$submission) {
-                Log::warning('Submission not found for resi: ' . $resi);
-                return redirect()->route('pengaduan.form')
-                    ->with('error', 'Nomor resi pengaduan tidak ditemukan: ' . $resi);
-            }
-
-            Log::info('Submission found:', [
-                'id' => $submission->_id ?? $submission->id,
-                'status' => $submission->status
-            ]);
-
-            // Jika sudah selesai, redirect ke completed
-            if ($submission->status === 'RESPONDED') {
-                Log::info('Status is RESPONDED, redirecting to completed');
-                return redirect()->route('stage.completed', ['resi' => $resi]);
-            }
-
-            $viewData = [
-                'resi' => $resi,
-                'submission' => $submission,
-                'title' => 'Pengaduanmu Sedang Ditinjau',
-                'image' => asset('assets/images/Review.png'),
-                'subtitle' => 'Proses membutuhkan 2x24 jam kerja, kami akan mengirimkan hasil peninjauan melalui email.',
-            ];
-
-            Log::info('Rendering review view');
-            return view('guest.stage.status', $viewData);
-
-        } catch (\Exception $e) {
-            Log::error('Error in review method:', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-
-            return redirect()->route('pengaduan.form')
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-
-    public function completed($resi)
-    {
-        try {
-            Log::info('=== Stage Completed Accessed ===');
-            Log::info('Resi: ' . $resi);
-
-            $resi = strtoupper($resi);
-
-            $submission = $this->complaintService->getComplaintByResi($resi);
-
-            if (!$submission) {
-                Log::warning('Submission not found for resi: ' . $resi);
-                return redirect()->route('pengaduan.form')
-                    ->with('error', 'Nomor resi pengaduan tidak ditemukan: ' . $resi);
-            }
-
-            Log::info('Submission found:', [
-                'id' => $submission->_id ?? $submission->id,
-                'status' => $submission->status
-            ]);
-
-            // Jika belum selesai, redirect ke review
-            if ($submission->status === 'SUBMITTED') {
-                Log::info('Status is SUBMITTED, redirecting to review');
-                return redirect()->route('stage.review', ['resi' => $resi]);
-            }
-
-            $viewData = [
-                'resi' => $resi,
-                'submission' => $submission,
-                'title' => 'Pengaduan Telah Ditanggapi',
-                'subtitle' => 'Terima kasih atas laporan Anda. Kami telah mengirimkan tanggapan melalui email.',
-                'image' => asset('assets/images/Apply.png'),
-                'responder' => $submission->responder[0] ?? null,
-                'response_text' => $submission->response_text,
-                'response_date' => $submission->response_date,
-            ];
-
-            Log::info('Rendering completed view');
-            return view('guest.stage.status', $viewData);
-
-        } catch (\Exception $e) {
-            Log::error('Error in completed method:', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-
-            return redirect()->route('pengaduan.form')
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-
+    /**
+     * Halaman Input Cek Status
+     */
     public function checkStatus()
     {
         $heading = 'Cek Status Layanan';
-        $subheading = 'Periksa layanan yang anda ajukan menggunakan nomor resi yang diterima melalui email.';
+        $subheading = 'Periksa layanan (Pengaduan / Kredit) menggunakan nomor resi.';
         return view('guest.stage.checkStatus', compact('heading', 'subheading'));
     }
 
+    /**
+     * Logic Pemrosesan Cek Status (Form Submit)
+     */
     public function check(Request $request)
     {
-        try {
-            Log::info('=== Check Status Request ===');
-            Log::info('Request Data:', $request->all());
+        $request->validate(['resi' => 'required|string']);
+        $resi = strtoupper(trim($request->resi));
 
-            $request->validate([
-                'resi' => 'required|string'
-            ], [
-                'resi.required' => 'Nomor resi wajib diisi'
-            ]);
+        // Redirect logic handled by specific methods based on prefix
+        return redirect()->route('stage.review', ['resi' => $resi]);
+    }
 
-            $resi = strtoupper(trim($request->resi));
-            Log::info('Checking resi: ' . $resi);
+    /**
+     * Halaman Status Review (Sedang Diproses)
+     */
+    public function review($resi)
+    {
+        $resi = strtoupper($resi);
+        $data = $this->getDataByResi($resi);
 
-            // Validasi format resi (harus dimulai dengan PO untuk pengaduan)
-            if (strpos($resi, 'PO') !== 0) {
-                Log::warning('Invalid resi format: ' . $resi);
-                return back()->with('error', 'Format nomor resi tidak valid. Nomor resi pengaduan harus dimulai dengan "PO".');
-            }
-
-            $submission = $this->complaintService->getComplaintByResi($resi);
-
-            if (!$submission) {
-                Log::warning('Submission not found for resi: ' . $resi);
-                return back()->with('error', 'Nomor resi tidak ditemukan di sistem kami: ' . $resi);
-            }
-
-            Log::info('Submission found, status: ' . $submission->status);
-
-            // Redirect berdasarkan status
-            if ($submission->status === 'RESPONDED') {
-                return redirect()->route('stage.completed', ['resi' => $resi]);
-            }
-
-            return redirect()->route('stage.review', ['resi' => $resi]);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::warning('Validation failed:', $e->errors());
-            throw $e;
-        } catch (\Exception $e) {
-            Log::error('Error in check method:', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-
-            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        if (!$data) {
+            return redirect()->route('stage.check')->with('error', 'Nomor resi tidak ditemukan: ' . $resi);
         }
+
+        // Logic Redirect jika status sudah selesai (Completed/Rejected/Approved)
+        if ($this->isCompletedStatus($data['type'], $data['submission']->status)) {
+            return redirect()->route('stage.completed', ['resi' => $resi]);
+        }
+
+        // Siapkan data untuk View
+        $viewData = [
+            'resi' => $resi,
+            'submission' => $data['submission'],
+            'title' => $data['type'] == 'COMPLAINT' ? 'Pengaduan Sedang Ditinjau' : 'Pengajuan Kredit Sedang Diproses',
+            'image' => asset('assets/images/Review.png'),
+            'subtitle' => 'Mohon menunggu, tim kami sedang memverifikasi data Anda.',
+        ];
+
+        return view('guest.stage.status', $viewData);
+    }
+
+    /**
+     * Halaman Status Completed (Selesai/Ditolak/Disetujui)
+     */
+    public function completed($resi)
+    {
+        $resi = strtoupper($resi);
+        $data = $this->getDataByResi($resi);
+
+        if (!$data) {
+            return redirect()->route('stage.check')->with('error', 'Nomor resi tidak ditemukan.');
+        }
+
+        // Logic Redirect jika status masih pending/submitted (belum selesai)
+        if (!$this->isCompletedStatus($data['type'], $data['submission']->status)) {
+            return redirect()->route('stage.review', ['resi' => $resi]);
+        }
+
+        // Normalisasi Data Response untuk View
+        $responseText = '-';
+        $statusTitle = 'Layanan Selesai';
+
+        if ($data['type'] == 'COMPLAINT') {
+            $responseText = $data['submission']->response_text ?? 'Pengaduan telah ditanggapi.';
+            $statusTitle = 'Pengaduan Telah Ditanggapi';
+            $image = asset('assets/images/Apply.png');
+        } else {
+            // Logic untuk Kredit
+            if ($data['submission']->status == 'APPROVED') {
+                $statusTitle = 'Pengajuan Kredit Disetujui';
+                $subTitle = 'Selamat! Pengajuan kredit Anda telah disetujui.
+            Silahkan datang ke kantor cabang yang anda ajukan untuk melakukan proses lanjutan terkait pelayanan ini.';
+                $image = asset('assets/images/Apply.png');
+            } elseif ($data['submission']->status == 'REJECTED') {
+                $statusTitle = 'Pengajuan Kredit Ditolak';
+                $image = asset('assets/images/reject.png');
+                $subTitle = 'Mohon maaf, pengajuan kredit Anda belum dapat kami setujui. Alasan: ' . ($data['submission']->response_detail ?? '-');
+            }
+        }
+
+        $viewData = [
+            'resi' => $resi,
+            'submission' => $data['submission'],
+            'title' => $statusTitle,
+            'image' => $image,
+            'subTitle' => $subTitle,
+            'responder' => $data['submission']->checker['name'] ?? 'Sistem', 
+            'response_text' => $responseText,
+            'response_date' => $data['submission']->updated_at,
+        ];
+
+        return view('guest.stage.status', $viewData);
+    }
+
+    // --- HELPER METHODS ---
+
+    private function getDataByResi($resi)
+    {
+        if (str_starts_with($resi, 'PO')) {
+            $submission = $this->complaintService->getComplaintByResi($resi);
+            return $submission ? ['type' => 'COMPLAINT', 'submission' => $submission] : null;
+        }
+        elseif (str_starts_with($resi, 'CA')) {
+            $submission = $this->creditService->getApplicationByResiNumber($resi);
+            return $submission ? ['type' => 'CREDIT', 'submission' => $submission] : null;
+        }
+
+        return null;
+    }
+
+    private function isCompletedStatus($type, $status)
+    {
+        if ($type == 'COMPLAINT') {
+            return $status === 'RESPONDED';
+        } elseif ($type == 'CREDIT') {
+            return in_array($status, ['APPROVED', 'REJECTED']);
+        }
+        return false;
     }
 }

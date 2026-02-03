@@ -2,20 +2,20 @@
 @section('title', 'Pengaduan | e-Form Bank Lampung')
 
 @section('content')
-<div class="px-2 py-6 min-h-[calc(100vh-80px)] font-poppins">
+<div class="px-3 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
 <x-breadcrumb :links="[
     ['label' => 'Beranda', 'url' => route('helpdesk.dashboard')],
 ]" />
 
-<h1 class="text-xl font-medium text-black">
+<h1 class="text-lg sm:text-xl font-medium text-black">
     Pengaduan
 </h1>
-<p class="text-base font-normal text-[#607D8B] mb-3">
+<p class="text-sm sm:text-base font-normal text-[#607D8B] mb-3">
     Selamat datang di Beranda Helpdesk Ringkasan Pengaduan Bank Lampung
 </p>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 mb-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 mb-5">
     <div class="bg-white border border-[#eee] shadow-sm rounded-lg p-4 flex justify-between items-end">
         <div>
             <h1 class="text-xs font-medium text-slate-500">Pengaduan</h1>
@@ -56,11 +56,11 @@
 </div>
 
 
-<div class="bg-white border border-[#EEE] rounded-xl p-5">
+<div class="bg-white border border-[#EEE] rounded-xl p-4 sm:p-5">
 
     {{-- HEADER CARD --}}
     <div class="mb-6">
-        <h2 class="text-xl font-medium text-black">
+        <h2 class="text-lg sm:text-xl font-medium text-black">
             Pengaduan Terbaru
         </h2>
         <p class="text-sm font-normal text-[#607D8B]">
@@ -69,37 +69,41 @@
     </div>
 
 <div class="mb-4">
-    <div class="relative w-[316px] bg-white">
+    <div class="relative w-full sm:w-[300px] mt-5">
         <svg xmlns="http://www.w3.org/2000/svg"
             class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
             viewBox="0 0 16 16" fill="none">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M6.39961 3.2C4.6323 3.2 3.19961 4.63269 3.19961 6.4C3.19961 8.16728 4.6323 9.6 6.39961 9.6C8.16689 9.6 9.59961 8.16728 9.59961 6.4C9.59961 4.63269 8.16689 3.2 6.39961 3.2ZM1.59961 6.4C1.59961 3.74903 3.74864 1.6 6.39961 1.6C9.05057 1.6 11.1996 3.74903 11.1996 6.4C11.1996 7.43666 10.871 8.39656 10.3122 9.1812L14.1653 13.0343C14.4777 13.3467 14.4777 13.8533 14.1653 14.1657C13.8529 14.4781 13.3463 14.4781 13.0339 14.1657L9.18081 10.3126C8.39617 10.8714 7.43627 11.2 6.39961 11.2C3.74864 11.2 1.59961 9.05096 1.59961 6.4Z" fill="#757575"/>
+            <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M6.39961 3.19998C4.6323 3.19998 3.19961 4.63266 3.19961 6.39998C3.19961 8.16726 4.6323 9.59998 6.39961 9.59998C8.16689 9.59998 9.59961 8.16726 9.59961 6.39998C9.59961 4.63266 8.16689 3.19998 6.39961 3.19998ZM1.59961 6.39998C1.59961 3.74901 3.74864 1.59998 6.39961 1.59998C9.05057 1.59998 11.1996 3.74901 11.1996 6.39998C11.1996 7.43664 10.871 8.39654 10.3122 9.18118L14.1653 13.0343C14.4777 13.3467 14.4777 13.8533 14.1653 14.1657C13.8529 14.4781 13.3463 14.4781 13.0339 14.1657L9.18081 10.3125C8.39617 10.8713 7.43627 11.2 6.39961 11.2C3.74864 11.2 1.59961 9.05094 1.59961 6.39998Z"
+                fill="#757575"/>
         </svg>
+
         <input type="text"
             id="searchInput"
-            class="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg text-sm font-normal focus:ring-1 focus:ring-[#155DFC] focus:outline-none"
-            placeholder="Cari nama, email atau subjek...">
+            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm font-normal focus:ring-1 focus:ring-[#155DFC] focus:outline-none"
+            placeholder="Cari pengaduan...">
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="complaintGrid">
+<div id="complaintGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 
 @foreach ($complaints as $complaint)
+<div class="relative">
 
-<a href="{{ route('helpdesk.detail', $complaint['id']) }}" class="bg-white border border-[#E0E0E0] rounded-lg p-5 flex space-x-4 justify-between hover:shadow-sm">
+    <a href="{{ route('helpdesk.detail', $complaint['id']) }}" class="relative bg-white border border-[#E0E0E0] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row justify-between gap-4 hover:shadow-sm">
 
     {{-- ICON USER --}}
     <div class="space-y-2 ">
-        <h3 class="text-base font-bold text-[#212121]">
+        <h3 class="text-base font-bold text-[#212121] break-words">
             {{ $complaint['name'] }}
         </h3>
-        <p class="text-base font-normal text-[#757575] mb-4">
+        <p class="text-base font-normal text-[#757575] break-words mb-4">
             {{ $complaint['email'] }}
         </p>
 
         <p class="text-base font-medium ">
             <span class="text-[#757575]">Nomor Telepon:</span>
-            <span class="font-medium text-[#212121  ]">
+            <span class="font-medium text-[#212121]">
                 {{ $complaint['phone'] }}
             </span>
         </p>
@@ -116,7 +120,7 @@
         </p>
     </div>
 
-    <div class="flex flex-col items-end justify-between">
+    <div class="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-3 sm:gap-4">
         {{-- STATUS --}}
         @if ($complaint['status'] === 'SUBMITTED')
         <span class="flex items-center gap-2 text-base font-normal text-black">
@@ -133,19 +137,20 @@
             Selesai
         </span>
         @endif
-            <button
-                @click.prevent="
-                    $dispatch('set-delete-route', { route: '{{ route('helpdesk.delete', $complaint['id']) }}' });
-                    $dispatch('open-modal-delete');
-                "
-                class="flex items-center gap-1 px-2 py-1.5 bg-[#FFEBEE] text-[#E53935] rounded-md text-xs font-medium cursor-pointer z-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M8.33203 9.16667V14.1667M11.6654 9.16667V14.1667M3.33203 5.83333H16.6654M15.832 5.83333L15.1095 15.9517C15.0796 16.3722 14.8914 16.7657 14.583 17.053C14.2745 17.3403 13.8686 17.5 13.447 17.5H6.55036C6.12881 17.5 5.72292 17.3403 5.41444 17.053C5.10595 16.7657 4.91779 16.3722 4.88786 15.9517L4.16536 5.83333H15.832ZM12.4987 5.83333V3.33333C12.4987 3.11232 12.4109 2.90036 12.2546 2.74408C12.0983 2.5878 11.8864 2.5 11.6654 2.5H8.33203C8.11102 2.5 7.89906 2.5878 7.74278 2.74408C7.5865 2.90036 7.4987 3.11232 7.4987 3.33333V5.83333H12.4987Z" stroke="#E53935" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                Hapus
-            </button>
     </div>
 </a>
+<button
+    @click.prevent="
+    $dispatch('set-delete-route', { route: '{{ route('helpdesk.delete', $complaint['id']) }}' });
+    $dispatch('open-modal-delete');
+    "
+    class="flex items-center gap-1 px-2 py-1.5 bg-[#FFEBEE] text-[#E53935] rounded-md text-xs font-medium cursor-pointer z-10 absolute bottom-5 right-5">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M8.33203 9.16667V14.1667M11.6654 9.16667V14.1667M3.33203 5.83333H16.6654M15.832 5.83333L15.1095 15.9517C15.0796 16.3722 14.8914 16.7657 14.583 17.053C14.2745 17.3403 13.8686 17.5 13.447 17.5H6.55036C6.12881 17.5 5.72292 17.3403 5.41444 17.053C5.10595 16.7657 4.91779 16.3722 4.88786 15.9517L4.16536 5.83333H15.832ZM12.4987 5.83333V3.33333C12.4987 3.11232 12.4109 2.90036 12.2546 2.74408C12.0983 2.5878 11.8864 2.5 11.6654 2.5H8.33203C8.11102 2.5 7.89906 2.5878 7.74278 2.74408C7.5865 2.90036 7.4987 3.11232 7.4987 3.33333V5.83333H12.4987Z" stroke="#E53935" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Hapus
+</button>
+</div>
 @endforeach
 </div> {{-- end grid --}}
 
@@ -160,20 +165,6 @@
 
 </div>
 </div>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const searchInput = document.getElementById('searchInput');
-    const grid = document.getElementById('complaintGrid');
-    const items = Array.from(grid.children);
-    searchInput.addEventListener('input', function () {
-        const val = this.value.toLowerCase();
-        items.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            item.style.display = text.includes(val) ? '' : 'none';
-        });
-    });
-});
-</script>
 @endsection
 
 @push('modals')

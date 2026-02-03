@@ -2,174 +2,365 @@
 
 namespace App\Http\Controllers\Officer;
 
-use App\Mail\ResponseMail;
-use Illuminate\Http\Request;
-use App\Services\CreditApplicationService;
 use App\Http\Controllers\Controller;
+use App\Services\CreditApplicationService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class FundingOfficerController extends Controller
 {
-    protected $creditService;
+    protected $creditAppService;
 
-    public function __construct(CreditApplicationService $creditService)
+    public function __construct(CreditApplicationService $creditAppServicep)
     {
-        $this->creditService = $creditService;
+        $this->creditAppService = $creditAppService;
     }
 
+    /**
+     * Dashboard Funding Officer
+     * Data yang harus dikirim ke index: nama, email, purposes, amount, created date, term, resi_number
+     */
     public function index()
     {
-        $title = "Beranda";
-        $subTitle = "Selamat datang di Beranda Funding Officer, data officer dan status kredit nasabah.";
+        try {
+            // Ambil data index dari service
+            $data = $this->creditAppService->getIndexData();
 
-        $applications = $this->creditService->getApplicationByOffice()->take(10);
-        $applicationTotals = $this->creditService->getApplicationByOffice()->count();
-
-        return view('officer.fundingOfficer.index', compact(
-            'title', 'subTitle', 'applications', 'applicationsTotals'
-        ));
-    }
-
-    public function complaint()
-    {
-            $heading = 'Kelola Pengaduan';
-            $subHeading = 'Daftar pengaduan yang perlu ditangani';
-            $title = 'Tabel Pengaduan';
-
-            $tableHeader = [
-                'No',
-                'Nama Nasabah',
-                'Subjek Pengaduan',
-                'Email',
-                'No. Telepon',
-                'Status',
-            ];
-            $complaints = $this->creditService->getPendingComplaints();
-            Log::info('Complaint list loaded', [
-                'count' => $complaints->count()
+            Log::info('Funding Officer Dashboard accessed', [
+                'officer' => Auth::user()->name ?? 'Unknown',
+                'total_applications' => $data['applicationTotals']
             ]);
 
-            return view('officer.helpdesk.complaint', compact(
-                'complaints',
+            return view('officer.fundingOfficer.index', [
+                'applications' => $data['applications'],
+                'applicationTotals' => $data['applicationTotals'],
+                'applicationApproved' => $data['applicationApproved'],
+                'applicationSubmitted' => $data['applicationSubmitted'],
+                'applicationTodaySubmitted' => $data['applicationTodaySubmitted'],
+                'applicationTodayApproved' => $data['applicationTodayApproved']
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading Funding Officer dashboard', [
+                'error' => $e->getMessage()
+            ]);
+
+            return view('officer.fundingOfficer.index')->with('error', 'Gagal memuat data dashboard');
+        }
+    }
+
+    /**
+     * Function untuk menunjukan application yang statusnya STATUS_SUBMITTED
+     */
+    public function application()
+    {
+        try {
+            $heading = 'Kelola Pengajuan Kredit';
+            $subHeading = 'Daftar pengajuan kredit yang perlu ditangani';
+            $title = 'Tabel Pengajuan Kredit';
+            $tableHeader = ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'];
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+                ['label' => 'Pengajuan Kredit', 'url' => route('fo.application')],
+            ];
+
+            // Ambil aplikasi dengan status SUBMITTED
+            $submittedApplications = $this->creditAppService->getSubmittedApplications();
+            $applications = $this->creditAppService->formatApplicationsForTable($submittedApplications);
+
+            Log::info('Credit applications list loaded', [
+                'count' => $applications->count(),
+                'officer' => Auth::user()->name ?? 'Unknown'
+            ]);
+
+            return view('officer.fundingOfficer.application', compact(
+                'applications',
                 'heading',
                 'subHeading',
                 'title',
-                'tableHeader'
+                'tableHeader',
+                'breadcrumbs'
             ));
+
+        } catch (\Exception $e) {
+            Log::error('Error loading credit applications', [
+                'error' => $e->getMessage()
+            ]);
+
+            return back()->with('error', 'Gagal memuat daftar pengajuan kredit');
+        }
     }
+
+    /**
+     * Function untuk menunjukan application yang statusnya STATUS_REJECTED dan STATUS_SUCCESS
+     */
     public function history()
     {
-            $heading = 'Histori Pengaduan';
-            $subHeading = 'Daftar pengaduan yang telah ditangani';
-            $title = 'Tabel Pengaduan';
-
-            $complaints = $this->creditService->getRespondedComplaints();
-
-            $tableHeader = [
-                'No',
-                'Nama Nasabah',
-                'Subjek Pengaduan',
-                'Email',
-                'No. Telepon',
-                'Status',
+        try {
+            $heading = 'Histori Pengajuan Kredit';
+            $subHeading = 'Daftar pengajuan kredit yang telah diproses';
+            $title = 'Tabel Pengajuan Kredit';
+            $tableHeader = ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'];
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+                ['label' => 'Histori', 'url' => route('fo.history')],
             ];
-            Log::info('Complaint list loaded', [
-                'count' => $complaints->count()
+
+            // Gabungkan aplikasi yang approved dan rejected
+            $approved = $this->creditAppService->getApprovedApplications();
+            $rejected = $this->creditAppService->getRejectedApplications();
+
+            $mergedApplications = $approved->merge($rejected)->sortByDesc('created_at');
+            $applications = $this->creditAppService->formatApplicationsForTable($mergedApplications);
+
+            Log::info('Credit application history loaded', [
+                'count' => $applications->count(),
+                'officer' => Auth::user()->name ?? 'Unknown'
             ]);
 
-            return view('officer.helpdesk.complaint', compact(
-                'complaints',
+            return view('officer.fundingOfficer.application', compact(
+                'applications',
                 'heading',
                 'subHeading',
                 'title',
-                'tableHeader'
+                'tableHeader',
+                'breadcrumbs'
             ));
+
+        } catch (\Exception $e) {
+            Log::error('Error loading credit application history', [
+                'error' => $e->getMessage()
+            ]);
+
+            return back()->with('error', 'Gagal memuat histori pengajuan kredit');
+        }
     }
 
+    /**
+     * Menghapus application dan redirect dari mana delete ini dipanggil
+     * (fo.dashboard, fo.application, fo.history)
+     */
     public function delete($id)
     {
         try {
-            Log::info('Deleting complaint: ' . $id);
+            // Hapus aplikasi menggunakan service
+            $result = $this->creditAppService->deleteApplication($id);
 
-            $result = $this->creditService->deleteComplaint($id);
+            if ($result['success']) {
+                Log::info('Credit application deleted', [
+                    'id' => $id,
+                    'officer' => Auth::user()->name ?? 'Unknown'
+                ]);
 
-            if (!$result) {
-                Log::warning('Complaint not found for deletion: ' . $id);
-                return redirect()->route('helpdesk.complaint')
-                    ->with('error', 'Pengaduan tidak ditemukan.');
+                return redirect()->back()->with('success', $result['message']);
+            } else {
+                return redirect()->back()->with('error', $result['message']);
             }
 
-            Log::info('Complaint deleted successfully: ' . $id);
-            return redirect()->route('helpdesk.complaint')
-                ->with('success', 'Pengaduan berhasil dihapus.');
-
         } catch (\Exception $e) {
-            Log::error('Error deleting complaint: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan saat menghapus pengaduan: ' . $e->getMessage());
+            Log::error('Error deleting credit application', [
+                'id' => $id,
+                'error' => $e->getMessage()
+            ]);
+
+            return redirect()->back()->with('error', 'Gagal menghapus pengajuan kredit');
         }
     }
 
-    public function detail($id)
+    /**
+     * Semua data ditampilkan disini (detail lengkap aplikasi)
+     */
+/**
+ * Semua data ditampilkan disini (detail lengkap aplikasi)
+ */
+public function detail($id)
+{
+    try {
+        // Ambil detail aplikasi
+        $application = $this->creditAppService->getApplicationDetail($id);
+
+        if (!$application) {
+            Log::warning('Credit application not found', ['id' => $id]);
+            return redirect()->back()->with('error', 'Pengajuan kredit tidak ditemukan');
+        }
+
+
+        $breadcrumbs = [
+            ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+            ['label' => 'Detail Pengajuan', 'url' => '#'],
+        ];
+
+        Log::info('Credit application detail viewed', [
+            'id' => $id,
+            'resi_number' => $application['resi_number'] ?? '-',
+            'status' => $application['status'],
+            'officer' => Auth::user()->name ?? 'Unknown'
+        ]);
+
+        return view('officer.fundingOfficer.detailApplication', compact('application', 'breadcrumbs'));
+
+    } catch (\Exception $e) {
+        Log::error('Error loading credit application detail', [
+            'id' => $id,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->back()->with('error', 'Gagal memuat detail pengajuan kredit: ' . $e->getMessage());
+    }
+}
+
+public function approve(Request $request, $id)
+{
+    try {
+        // Validasi request
+        $validated = $request->validate([
+            'checker_name' => 'nullable|string|max:255',
+            'checker_npwp' => 'nullable|string|max:20',
+        ]);
+
+        // Data checker dari user yang login
+        $checkerData = [
+            'name' => $validated['checker_name'] ?? Auth::user()->name ?? 'Unknown',
+            'npwp' => $validated['checker_npwp'] ?? Auth::user()->npwp ?? '-',
+        ];
+
+        // Approve aplikasi
+        $result = $this->creditAppService->approveApplication($id, $checkerData);
+
+        if ($result['success']) {
+            Log::info('Credit application approved', [
+                'id' => $id,
+                'checker' => $checkerData['name']
+            ]);
+
+            return redirect()->route('fo.application')->with('success', $result['message']);
+        } else {
+            return redirect()->back()->with('error', $result['message']);
+        }
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return redirect()->back()
+            ->withErrors($e->validator)
+            ->withInput();
+
+    } catch (\Exception $e) {
+        Log::error('Error approving credit application', [
+            'id' => $id,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->back()->with('error', 'Gagal menyetujui pengajuan kredit: ' . $e->getMessage());
+    }
+}
+
+    /**
+     * Merubah status application menjadi STATUS_REJECTED dan menyimpan response_detail
+     */
+    /**
+ * Merubah status application menjadi STATUS_REJECTED dan menyimpan response_detail
+ */
+public function reject(Request $request, $id)
+{
+    try {
+        // Validasi request
+        $validated = $request->validate([
+            'response_detail' => 'required|string|min:10',
+            'checker_name' => 'nullable|string|max:255',
+            'checker_npwp' => 'nullable|string|max:20',
+        ], [
+            'response_detail.required' => 'Alasan penolakan harus diisi',
+            'response_detail.min' => 'Alasan penolakan minimal 10 karakter',
+        ]);
+
+        // Data checker
+        $checkerData = [
+            'name' => $validated['checker_name'] ?? Auth::user()->name ?? 'Unknown',
+            'npwp' => $validated['checker_npwp'] ?? Auth::user()->npwp ?? '-',
+        ];
+
+        // Alasan penolakan
+        $responseDetail = $validated['response_detail'];
+
+        // Reject aplikasi
+        $result = $this->creditAppService->rejectApplication($id, $responseDetail, $checkerData);
+
+        if ($result['success']) {
+            Log::info('Credit application rejected', [
+                'id' => $id,
+                'checker' => $checkerData['name'],
+                'reason' => $responseDetail
+            ]);
+
+            return redirect()->route('fo.application')->with('success', $result['message']);
+        } else {
+            return redirect()->back()->with('error', $result['message']);
+        }
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return redirect()->back()
+            ->withErrors($e->validator)
+            ->withInput();
+
+    } catch (\Exception $e) {
+        Log::error('Error rejecting credit application', [
+            'id' => $id,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->back()->with('error', 'Gagal menolak pengajuan kredit: ' . $e->getMessage());
+    }
+}
+
+    /**
+     * Search aplikasi kredit
+     */
+    public function search(Request $request)
     {
         try {
-            Log::info('Viewing complaint detail: ' . $id);
+            $keyword = $request->input('search');
+            $status = $request->input('status');
 
-            $heading = 'Detail Pengaduan';
-            $subHeading = 'Informasi lengkap pengaduan nasabah';
-            $title = 'Detail Pengaduan';
-
-            // Ambil data fresh dari database
-            $complaint = $this->creditService->getComplaintById($id);
-
-            if (!$complaint) {
-                Log::warning('Complaint not found: ' . $id);
-                return redirect()->route('helpdesk.complaint')
-                    ->with('error', 'Pengaduan tidak ditemukan.');
+            if (empty($keyword)) {
+                return redirect()->back();
             }
 
-            return view('officer.helpdesk.detailComplaint', compact(
-                'complaint',
+            $results = $this->creditAppService->searchApplications($keyword, $status);
+            $applications = $this->creditAppService->formatApplicationsForTable($results);
+
+            $heading = 'Hasil Pencarian';
+            $subHeading = "Hasil pencarian untuk: {$keyword}";
+            $title = 'Tabel Pengajuan Kredit';
+            $tableHeader = ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'];
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+                ['label' => 'Pencarian', 'url' => '#'],
+            ];
+
+            Log::info('Credit application search', [
+                'keyword' => $keyword,
+                'status' => $status,
+                'results_count' => $applications->count()
+            ]);
+
+            return view('officer.fundingOfficer.application', compact(
+                'applications',
                 'heading',
                 'subHeading',
-                'title'
+                'title',
+                'tableHeader',
+                'breadcrumbs'
             ));
 
         } catch (\Exception $e) {
-            Log::error('Error in HelpdeskController@detail: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-    public function respond(Request $request, $id)
-    {
-        try {
-            Log::info('Responding to complaint: ' . $id);
-
-            $request->validate([
-                'response_text' => 'required|string',
-            ], [
-                'response_text.required' => 'Tanggapan pengaduan wajib diisi',
+            Log::error('Error searching credit applications', [
+                'error' => $e->getMessage()
             ]);
 
-            $responseText = $request->input('response_text');
-
-            $result = $this->creditService->respondToComplaint($id, $responseText);
-
-            if (!$result) {
-                dd('Complaint not found for responding: ' . $id);
-                return redirect()->route('helpdesk.detail', ['id' => $id])
-                    ->with('error', 'Pengaduan tidak ditemukan.');
-            }
-
-            Log::info('Complaint responded successfully: ' . $id);
-            return redirect()->route('helpdesk.detail', ['id' => $id])
-                ->with('success', 'Tanggapan pengaduan berhasil dikirim.');
-
-        } catch (\Exception $e) {
-            dd('Error responding to complaint: ' . $e->getMessage());
-            return redirect()->route('helpdesk.detail', ['id' => $id])
-                ->with('error', 'Terjadi kesalahan saat mengirim tanggapan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal melakukan pencarian');
         }
     }
 }

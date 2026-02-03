@@ -13,25 +13,17 @@ class CreditApplication extends Model
     protected $collection = 'credit_applications';
 
     protected $fillable = [
-        'type',
+        'resi_number',
         'status',
         'response_detail',
         'office_code',
-        'office_name',
         'maker',
         'checker',
-        'reviewer',
-        'validator',
     ];
 
-    protected $dates = ['deleted_at'];
+    protected $dates = ['deleted_at', 'checked_date', 'created_at', 'updated_at'];
 
-    const STATUS_SUBMIT = 'SUBMITED';
-    const STATUS_CHECKED = 'CHECKED';
-    const STATUS_REVIEWED = 'REVIEWED';
-    const STATUS_APPROVED = 'APPROVED';
-    const STATUS_REJECT = 'REJECTED';
-
-    const TYPE_PERORANGAN = 'PEORANGAN';
-    const TYPE_KELOMPOK = 'KELOMPOK';
+    const STATUS_SUBMITTED = 'SUBMITTED';
+    const STATUS_SUCCESS = 'SUCCESS';
+    const STATUS_REJECTED = 'REJECTED';
 }

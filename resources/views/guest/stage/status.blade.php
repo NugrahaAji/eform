@@ -19,7 +19,7 @@
             </h1>
 
       <p class="text-lg md:text-xl lg:text-2xl text-[#627084] font-normal md:w-3/4 mx-auto">
-          {{$subtitle}}
+          {{$subTitle}}
         </p>
 
                     {{-- Resi Number Section --}}

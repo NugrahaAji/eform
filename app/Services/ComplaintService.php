@@ -147,6 +147,7 @@ class ComplaintService
         return $this->complaintRepo->all()->map(function ($complaint) {
             return [
                 'id' => $complaint->_id,
+                'resi_number' => $complaint->resi_number,
                 'name' => $complaint->maker[0]['name'] ?? '-',
                 'email' => $complaint->maker[0]['email'] ?? '-',
                 'phone' => $complaint->maker[0]['phone'] ?? '-',
@@ -178,6 +179,7 @@ class ComplaintService
         return $this->complaintRepo->getPending()->map(function ($complaint) {
             return [
                 'id' => $complaint->_id,
+                'resi_number' => $complaint->resi_number,
                 'name' => $complaint->maker[0]['name'] ?? '-',
                 'email' => $complaint->maker[0]['email'] ?? '-',
                 'phone' => $complaint->maker[0]['phone'] ?? '-',
@@ -194,6 +196,7 @@ class ComplaintService
         return $this->complaintRepo->getResponded()->map(function ($complaint) {
             return [
                 'id' => $complaint->_id,
+                'resi_number' => $complaint->resi_number,
                 'name' => $complaint->maker[0]['name'] ?? '-',
                 'email' => $complaint->maker[0]['email'] ?? '-',
                 'phone' => $complaint->maker[0]['phone'] ?? '-',

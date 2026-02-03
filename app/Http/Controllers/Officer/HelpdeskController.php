@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Officer;
 use App\Mail\ResponseMail;
 use Illuminate\Http\Request;
 use App\Services\ComplaintService;
+use App\Repositories\ComplaintRepository;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 
@@ -38,47 +39,37 @@ class HelpdeskController extends Controller
 
     public function complaint()
     {
-            $heading = 'Kelola Pengaduan';
-            $subHeading = 'Daftar pengaduan yang perlu ditangani';
-            $title = 'Tabel Pengaduan';
-
-            $tableHeader = [
-                'No',
-                'Nama Nasabah',
-                'Subjek Pengaduan',
-                'Email',
-                'No. Telepon',
-                'Status',
-            ];
-            $complaints = $this->complaintService->getPendingComplaints();
-            Log::info('Complaint list loaded', [
-                'count' => $complaints->count()
-            ]);
-
-            return view('officer.helpdesk.complaint', compact(
-                'complaints',
-                'heading',
-                'subHeading',
-                'title',
-                'tableHeader'
-            ));
+        $heading = 'Kelola Pengaduan';
+        $subHeading = 'Daftar pengaduan yang perlu ditangani';
+        $title = 'Tabel Pengaduan';
+        $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
+        $breadcrumbs = [
+            ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+            ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+        ];
+        $complaints = $this->complaintService->getPendingComplaints();
+        return view('officer.helpdesk.complaint', compact(
+            'complaints',
+            'heading',
+            'subHeading',
+            'title',
+            'tableHeader',
+            'breadcrumbs'
+        ));
     }
+
     public function history()
     {
             $heading = 'Histori Pengaduan';
             $subHeading = 'Daftar pengaduan yang telah ditangani';
             $title = 'Tabel Pengaduan';
-
+            $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                ['label' => 'Histori', 'url' => route('helpdesk.history')],
+            ];
             $complaints = $this->complaintService->getRespondedComplaints();
 
-            $tableHeader = [
-                'No',
-                'Nama Nasabah',
-                'Subjek Pengaduan',
-                'Email',
-                'No. Telepon',
-                'Status',
-            ];
             Log::info('Complaint list loaded', [
                 'count' => $complaints->count()
             ]);
@@ -88,7 +79,8 @@ class HelpdeskController extends Controller
                 'heading',
                 'subHeading',
                 'title',
-                'tableHeader'
+                'tableHeader',
+                'breadcrumbs'
             ));
     }
 
@@ -126,13 +118,28 @@ class HelpdeskController extends Controller
             $title = 'Detail Pengaduan';
 
             // Ambil data fresh dari database
-            $complaint = $this->complaintService->getComplaintById($id);
+            $complaint = $this->complaintRepo->findById($id);
 
             if (!$complaint) {
                 Log::warning('Complaint not found: ' . $id);
                 return redirect()->route('helpdesk.complaint')
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
+
+            // Transform maker data untuk view
+            $complaint->maker = (object) [
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
+            ];
+            // $complaint->respond_date
+            Log::info('Complaint detail loaded', [
+                'id' => $id,
+                'status' => $complaint->status,
+                'response_text_type' => gettype($complaint->response_text),
+                'has_response' => !empty($complaint->response_text)
+            ]);
 
             return view('officer.helpdesk.detailComplaint', compact(
                 'complaint',

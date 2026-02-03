@@ -16,7 +16,9 @@
 </head>
 <body class="bg-[#f0f0f0]">
     <x-sidebar />
-    <main class="ml-[21rem] min-h-screen px-8 py-2">
+
+    <!-- Main Content Area - dengan margin-left untuk memberi ruang sidebar -->
+    <main class="ml-0 lg:ml-[18rem] min-h-screen px-4 py-2">
         <div>
             @yield('content')
             @stack('modals')
@@ -46,6 +48,12 @@ class TableManager {
     handleSearch() {
         const query = this.searchInput.value.toLowerCase().trim();
         this.filteredItems = this.items.filter(item => {
+            // Cek apakah ada data-searchable attribute (untuk data dengan resi_number)
+            const searchableData = item.getAttribute('data-searchable');
+            if (searchableData) {
+                return searchableData.includes(query);
+            }
+            // Fallback ke textContent untuk backward compatibility
             const text = item.textContent.toLowerCase();
             return text.includes(query);
         });
@@ -108,7 +116,8 @@ class TableManager {
         if (this.isTable) {
             itemsToShow.forEach((row, index) => {
                 const firstCell = row.querySelector('td:first-child');
-                if (firstCell) {
+                // Hanya update nomor jika bukan baris "tidak ada data" (cek apakah ada colspan)
+                if (firstCell && !firstCell.hasAttribute('colspan')) {
                     firstCell.textContent = `${start + index + 1}.`;
                 }
             });

@@ -3,6 +3,8 @@
 namespace App\Repositories;
 
 use App\Models\CreditApplication;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class CreditApplicationRepository
 {
@@ -13,17 +15,30 @@ class CreditApplicationRepository
         $this->model = $model;
     }
 
-    public function all()
+    public function getAll(): Collection
     {
         return $this->model->orderBy('created_at', 'desc')->get();
     }
 
-    public function findById($id)
+    public function findById($id): ?CreditApplication
     {
         return $this->model->find($id);
     }
 
-    public function getByOfficeCode($officeCode)
+    public function findByResiNumber(string $resiNumber): ?CreditApplication
+    {
+        return $this->model->where('resi_number', $resiNumber)->first();
+    }
+
+    public function findByStatus(string $status): Collection
+    {
+        return $this->model
+            ->where('status', $status)
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    public function findByOfficeCode(string $officeCode): Collection
     {
         return $this->model
             ->where('office_code', $officeCode)
@@ -31,110 +46,243 @@ class CreditApplicationRepository
             ->get();
     }
 
-    public function getByStatus($status, $officeCode = null)
-    {
-        $query = $this->model->where('status', $status);
-
-        if ($officeCode) {
-            $query->where('office_code', $officeCode);
-        }
-
-        return $query->orderBy('created_at', 'desc')->get();
-    }
-
-    public function create(array $data)
+    public function create(array $data): ?CreditApplication
     {
         return $this->model->create($data);
     }
 
-    public function update($id, array $data)
+    public function update($id, array $data): bool
     {
         $application = $this->findById($id);
-        if ($application) {
-            $application->update($data);
-            return $application;
-        }
-        return null;
-    }
 
-    public function checkByFo($id, array $checkerData)
-    {
-        return $this->update($id, [
-            'checker' => $checkerData,
-            'status' => CreditApplication::STATUS_CHECKED
-        ]);
-    }
-
-    public function reviewBySpv($id, array $reviewerData)
-    {
-        return $this->update($id, [
-            'reviewer' => $reviewerData,
-            'status' => CreditApplication::STATUS_REVIEWED
-        ]);
-    }
-
-    public function validateByKepalaCabang($id, array $validatorData)
-    {
-        return $this->update($id, [
-            'validator' => $validatorData,
-            'status' => CreditApplication::STATUS_APPROVED
-        ]);
-    }
-
-    public function reject($id, $responseDetail, $rejectorData, $rejectorRole)
-    {
-        $updateData = [
-            'status' => CreditApplication::STATUS_REJECT,
-            'response_detail' => $responseDetail
-        ];
-
-        // Update sesuai role yang reject
-        if ($rejectorRole === 'cs') {
-            $updateData['checker'] = $rejectorData;
-        } elseif ($rejectorRole === 'supervisor') {
-            $updateData['reviewer'] = $rejectorData;
-        } elseif ($rejectorRole === 'kepala_cabang') {
-            $updateData['validator'] = $rejectorData;
+        if (!$application) {
+            return false;
         }
 
-        return $this->update($id, $updateData);
+        return $application->update($data);
     }
 
-    public function delete($id)
+    public function updateStatus($id, string $status, ?string $responseDetail = null): bool
     {
         $application = $this->findById($id);
-        if ($application) {
-            return $application->delete();
+
+        if (!$application) {
+            return false;
         }
-        return false;
+
+        $updateData = ['status' => $status];
+
+        if ($responseDetail !== null) {
+            $updateData['response_detail'] = $responseDetail;
+        }
+
+        return $application->update($updateData);
     }
 
-    public function getStatsByOffice($officeCode)
+    public function addChecker($id, array $checkerData): bool
     {
-        $stats = [
-            'total' => $this->model->where('office_code', $officeCode)->count(),
-            'submit' => $this->model->where('office_code', $officeCode)->where('status', CreditApplication::STATUS_SUBMIT)->count(),
-            'checked' => $this->model->where('office_code', $officeCode)->where('status', CreditApplication::STATUS_CHECKED)->count(),
-            'reviewed' => $this->model->where('office_code', $officeCode)->where('status', CreditApplication::STATUS_REVIEWED)->count(),
-            'approved' => $this->model->where('office_code', $officeCode)->where('status', CreditApplication::STATUS_APPROVED)->count(),
-            'rejected' => $this->model->where('office_code', $officeCode)->where('status', CreditApplication::STATUS_REJECT)->count(),
-        ];
+        $application = $this->findById($id);
 
-        return $stats;
+        if (!$application) {
+            return false;
+        }
+
+        $checkerData['checked_date'] = Carbon::now();
+
+        return $application->update(['checker' => $checkerData]);
     }
 
-    public function search($keyword, $officeCode = null)
+    public function delete($id): bool
+    {
+        $application = $this->findById($id);
+
+        if (!$application) {
+            return false;
+        }
+
+        return $application->delete();
+    }
+
+    public function forceDelete($id): bool
+    {
+        $application = $this->model->withTrashed()->find($id);
+
+        if (!$application) {
+            return false;
+        }
+
+        return $application->forceDelete();
+    }
+
+    public function restore($id): bool
+    {
+        $application = $this->model->withTrashed()->find($id);
+
+        if (!$application) {
+            return false;
+        }
+
+        return $application->restore();
+    }
+
+    public function countAll(): int
+    {
+        return $this->model->count();
+    }
+
+    public function countByStatus(string $status): int
+    {
+        return $this->model->where('status', $status)->count();
+    }
+
+    public function countTodayByStatus(string $status): int
+    {
+        $today = Carbon::today();
+
+        return $this->model
+            ->where('status', $status)
+            ->where('created_at', '>=', $today)
+            ->count();
+    }
+
+    public function paginate(int $perPage = 15, ?string $status = null)
+    {
+        $query = $this->model->orderBy('created_at', 'desc');
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function generateResiNumber(): string
+    {
+        do {
+            $resiNumber = 'CA' . strtoupper(uniqid());
+
+            $exists = $this->model->where('resi_number', $resiNumber)->exists();
+        } while ($exists);
+
+        return $resiNumber;
+    }
+
+    public function getStatistics(): array
+    {
+        return [
+            'total' => $this->countAll(),
+            'submitted' => $this->countByStatus(CreditApplication::STATUS_SUBMITTED),
+            'approved' => $this->countByStatus(CreditApplication::STATUS_SUCCESS),
+            'rejected' => $this->countByStatus(CreditApplication::STATUS_REJECTED),
+            'today_submitted' => $this->countTodayByStatus(CreditApplication::STATUS_SUBMITTED),
+            'today_approved' => $this->countTodayByStatus(CreditApplication::STATUS_SUCCESS),
+        ];
+    }
+
+    public function search(string $keyword, ?string $status = null): Collection
     {
         $query = $this->model->where(function($q) use ($keyword) {
-            $q->where('maker.name', 'like', "%{$keyword}%")
-              ->orWhere('maker.NIK', 'like', "%{$keyword}%")
-              ->orWhere('maker.email', 'like', "%{$keyword}%");
+            $q->where('maker.personal_data.name', 'like', "%{$keyword}%")
+              ->orWhere('maker.personal_data.email', 'like', "%{$keyword}%")
+              ->orWhere('maker.personal_data.NIK', 'like', "%{$keyword}%")
+              ->orWhere('resi_number', 'like', "%{$keyword}%");
         });
 
-        if ($officeCode) {
-            $query->where('office_code', $officeCode);
+        if ($status) {
+            $query->where('status', $status);
         }
 
         return $query->orderBy('created_at', 'desc')->get();
+    }
+
+    public function getTrashed(): Collection
+    {
+        return $this->model->onlyTrashed()->orderBy('deleted_at', 'desc')->get();
+    }
+
+    public function getAllWithTrashed(): Collection
+    {
+        return $this->model->withTrashed()->orderBy('created_at', 'desc')->get();
+    }
+
+    public function bulkUpdateStatus(array $ids, string $status, ?string $responseDetail = null): int
+    {
+        $updateData = ['status' => $status];
+
+        if ($responseDetail !== null) {
+            $updateData['response_detail'] = $responseDetail;
+        }
+
+        return $this->model->whereIn('_id', $ids)->update($updateData);
+    }
+
+    public function bulkDelete(array $ids): int
+    {
+        return $this->model->whereIn('_id', $ids)->delete();
+    }
+
+    public function findByDateRange(Carbon $startDate, Carbon $endDate, ?string $status = null): Collection
+    {
+        $query = $this->model
+            ->whereBetween('created_at', [$startDate, $endDate]);
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->orderBy('created_at', 'desc')->get();
+    }
+
+    public function getStatisticsByOffice(string $officeCode): array
+    {
+        $baseQuery = $this->model->where('office_code', $officeCode);
+
+        return [
+            'total' => $baseQuery->count(),
+            'submitted' => (clone $baseQuery)->where('status', CreditApplication::STATUS_SUBMITTED)->count(),
+            'approved' => (clone $baseQuery)->where('status', CreditApplication::STATUS_SUCCESS)->count(),
+            'rejected' => (clone $baseQuery)->where('status', CreditApplication::STATUS_REJECTED)->count(),
+        ];
+    }
+
+    public function getLatest(int $limit = 10): Collection
+    {
+        return $this->model
+            ->orderBy('created_at', 'desc')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function isNikExists(string $nik, $excludeId = null): bool
+    {
+        $query = $this->model->where('maker.personal_data.NIK', $nik);
+
+        if ($excludeId) {
+            $query->where('_id', '!=', $excludeId);
+        }
+
+        return $query->exists();
+    }
+
+    public function getTotalCreditAmount(?string $status = null): float
+    {
+        $query = $this->model;
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->get()->sum('maker.credit_data.amount');
+    }
+
+    public function getAverageCreditAmount(?string $status = null): float
+    {
+        $query = $this->model;
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->get()->avg('maker.credit_data.amount');
     }
 }

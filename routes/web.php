@@ -4,9 +4,11 @@ use App\Http\Controllers\Guest\StageController;
 use App\Http\Controllers\Guest\HomepageController;
 use App\Http\Controllers\Guest\ComplaintFormController;
 use App\Http\Controllers\Guest\BusinessCreditsController;
+use App\Http\Controllers\Guest\CreditFormController;
 
 use App\Http\Controllers\Officer\HelpdeskController;
 use App\Http\Controllers\Officer\FundingOfficerController;
+use App\Http\Controllers\Officer\SuperAdminController;
 
 use App\Http\Controllers\Mail\ComplaintMailController;
 
@@ -14,50 +16,73 @@ use App\Http\Controllers\Mail\ComplaintMailController;
 Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 
 // ========== KREDIT ANEKA USAHA ==========
-Route::get('/kredit-aneka-usaha', [BusinessCreditsController::class, 'index'])->name('kredit');
-Route::get('/kredit-aneka-usaha/form/{type}', function ($type) {
-    return view('guest.businessCredits.individual' . $type, compact('type'));
-})->name('kredit.form');
+Route::get('/kredit-aneka-usaha', [CreditFormController::class, 'index'])->name('kredit');
+
+// ========== FORMULIR KREDIT PEGAWAI ==========
+Route::get('/formulir-kredit', [CreditFormController::class, 'showForm'])->name('kredit.form');
+Route::post('/formulir-kredit', [CreditFormController::class, 'store'])->name('kredit.store');
+Route::get('/pengajuan-sukses', [CreditFormController::class, 'success'])->name('kredit.success');
+Route::get('/cek-status', [CreditFormController::class, 'statusPage'])->name('kredit.status.page');
+Route::post('/cek-status', [CreditFormController::class, 'checkStatus'])->name('kredit.status.check');
 
 // ========== PENGADUAN ==========
 Route::get('/portal-pengaduan', [ComplaintFormController::class, 'index'])->name('pengaduan.form');
 Route::post('/portal-pengaduan', [ComplaintFormController::class, 'store'])->name('pengaduan.store');
 
 // Check Status Routes
-Route::get('/check-status', [StageController::class, 'checkStatus'])->name('stage.check');
-Route::post('/check-status', [StageController::class, 'check'])->name('stage.checkStatus');
-
-// Stage Routes (DIPERBAIKI - route yang lebih spesifik harus di atas)
-Route::get('/check-status/completed/{resi}', [StageController::class, 'completed'])->name('stage.completed');
-Route::get('/check-status/review/{resi}', [StageController::class, 'review'])->name('stage.review');
-
-// Legacy routes untuk backward compatibility
-Route::get('/proses-peninjauan', function () {
-    return view('guest.businessCredits.review');
+Route::group(['prefix' => 'check-status'], function(){
+    Route::get('/', [StageController::class, 'checkStatus'])->name('stage.check');
+    Route::post('/', [StageController::class, 'check'])->name('stage.checkStatus');
+    Route::get('/review/{resi}', [StageController::class, 'review'])->name('stage.review');
+    Route::get('/completed/{resi}', [StageController::class, 'completed'])->name('stage.completed');
 });
 
-Route::get('/formulir-perorangan', function () {
-    return view('guest.businessCredits.individual');
+
+// ===== Help desk & Funding Officer
+Route::group(['prefix' => 'admin'], function(){
+
+    Route::group(['prefix' => 'helpdesk'], function(){
+        Route::get('/', [HelpdeskController::class, 'index'])->name('helpdesk.dashboard');
+        Route::get('/pengaduan', [HelpdeskController::class, 'complaint'])->name('helpdesk.complaint');
+        Route::get('/histori', [HelpdeskController::class, 'history'])->name('helpdesk.history');
+        Route::get('/detail/{id}', [HelpdeskController::class, 'detail'])->name('helpdesk.detail');
+        Route::post('/detail/{id}', [HelpdeskController::class, 'respond'])->name('helpdesk.respond');
+        Route::delete('/delete/{id}', [HelpdeskController::class, 'delete'])->name('helpdesk.delete');
+    });
+
+    Route::group(['prefix' => 'funding-officer'], function(){
+        Route::get('/', [FundingOfficerController::class, 'index'])->name('fo.dashboard');
+        Route::get('/pengajuan', [FundingOfficerController::class, 'application'])->name('fo.application');
+        Route::get('/histori', [FundingOfficerController::class, 'history'])->name('fo.history');
+        Route::get('/detail/{id}', [FundingOfficerController::class, 'detail'])->name('fo.detail');
+        Route::post('/detail/{id}', [FundingOfficerController::class, 'respond'])->name('fo.respond');
+        Route::post('/detail/{id}/approve', [FundingOfficerController::class, 'approve'])->name('fo.approve');
+        Route::post('/detail/{id}/reject', [FundingOfficerController::class, 'reject'])->name('fo.reject');
+        Route::delete('/delete/{id}', [FundingOfficerController::class, 'delete'])->name('fo.delete');
+    });
+    Route::group(['prefix' => 'Super-Admin'], function(){
+        Route::get('/', [SuperAdminController::class, 'index'])->name('admin.dashboard');
+        Route::get('/pengajuan', [SuperAdminController::class, 'application'])->name('admin.application');
+        Route::get('/pengajuan/histori', [SuperAdminController::class, 'applicationHistory'])->name('admin.application.history');
+        Route::get('/pengajuan/detail/{id}', [SuperAdminController::class, 'applicationDetail'])->name('admin.application.detail');
+        Route::delete('/pengajuan/delete/{id}', [SuperAdminController::class, 'applicationDelete'])->name('admin.application.delete');
+
+        Route::get('/pengaduan', [SuperAdminController::class, 'complaint'])->name('admin.complaint');
+        Route::get('/pengaduan/histori', [SuperAdminController::class, 'complaintHistory'])->name('admin.complaint.history');
+        Route::get('/pengaduan/detail/{id}', [SuperAdminController::class, 'complaintDetail'])->name('admin.complaint.detail');
+        Route::delete('/pengaduan/delete/{id}', [SuperAdminController::class, 'complaintDelete'])->name('admin.complaint.delete');
+
+        Route::get('/akun', [SuperAdminController::class, 'account'])->name('admin.account');
+        Route::get('/akun/detail/{id}', [SuperAdminController::class, 'accountDetail'])->name('admin.account');
+        Route::get('/akun/detail/{id}', [SuperAdminController::class, 'accountEdit'])->name('admin.account.detail');
+        Route::post('/akun/detail/{id}', [SuperAdminController::class, 'accountAdd'])->name('admin.account.add');
+        Route::post('/akun/update/{id}', [SuperAdminController::class, 'accountUpdate'])->name('admin.account.update');
+        Route::delete('/akun/delete/{id}', [SuperAdminController::class, 'complaintDelete'])->name('admin.account.delete');
+
+        Route::post('/kantor', [SuperAdminController::class, 'office'])->name('admin.office');
+    });
 });
 
-Route::get('/peninjauan-sukses', function () {
-    return view('guest.businessCredits.applysuccess');
-});
-
-// ===== Help desk (Auth sementara dinonaktifkan untuk debugging)
-Route::get('/admin/helpdesk/', [HelpdeskController::class, 'index'])->name('helpdesk.dashboard');
-Route::get('/admin/helpdesk/pengaduan', [HelpdeskController::class, 'complaint'])->name('helpdesk.complaint');
-Route::get('/admin/helpdesk/histori', [HelpdeskController::class, 'history'])->name('helpdesk.history');
-Route::get('/admin/helpdesk/detail/{id}', [HelpdeskController::class, 'detail'])->name('helpdesk.detail');
-Route::post('/admin/helpdesk/detail/{id}', [HelpdeskController::class, 'respond'])->name('helpdesk.respond');
-Route::delete('/admin/helpdesk/delete/{id}', [HelpdeskController::class, 'delete'])->name('helpdesk.delete');
-
-Route::get('/admin/funding-officer/', [FundingOfficerController::class, 'index'])->name('fo.dashboard');
-Route::get('/admin/funding-officer/pengaduan', [FundingOfficerController::class, 'complaint'])->name('fo.complaint');
-Route::get('/admin/funding-officer/histori', [FundingOfficerController::class, 'history'])->name('fo.history');
-Route::get('/admin/funding-officer/detail/{id}', [FundingOfficerController::class, 'detail'])->name('fo.detail');
-Route::post('/admin/funding-officer/detail/{id}', [FundingOfficerController::class, 'respond'])->name('fo.respond');
-Route::delete('/admin/funding-officer/delete/{id}', [FundingOfficerController::class, 'delete'])->name('fo.delete');
 
 // ========== ADMIN/OFFICER ROUTES (For Testing) ==========
 Route::get('/admintest', function () {
@@ -83,8 +108,12 @@ Route::get('/detail-pengaduann', function () {
 Route::get('/riwayat-pengaduann', function () {
     return view('officer.superadmin.complainhistory');
 });
-
-Route::get('/email', [ComplaintMailController::class, 'show'])->name('show.email');
-// Route::get('/email', function () {
-//     Mail::to('recipient@example.com')->send(new ResponseMail());
-// });
+Route::get('/tambah-akun', function () {
+    return view('officer.superadmin.addaccount');
+});
+Route::get('/detail-akun', function () {
+    return view('officer.superadmin.detailaccount');
+});
+Route::get('/edit-akun', function () {
+    return view('officer.superadmin.editaccount');
+});
