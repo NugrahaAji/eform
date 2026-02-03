@@ -83,6 +83,31 @@ class ComplaintService
         }
     }
 
+        public function formatComplaintsForTable($complaints): array
+    {
+        return $complaints->map(function ($complaint) {
+            return [
+                'id' => $complaint->id,
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'subject' => $complaint->subject ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'status' => $complaint->status,
+                'respond_date' => $complaint->respond_date,
+                'resi_number' => $complaint->resi_number ?? '',
+                
+                // Custom searchable string for search functionality
+                'searchable' => strtolower(
+                    ($complaint->maker[0]['name'] ?? '') . ' ' .
+                    ($complaint->subject ?? '') . ' ' .
+                    ($complaint->maker[0]['email'] ?? '') . ' ' .
+                    ($complaint->maker[0]['phone'] ?? '') . ' ' .
+                    ($complaint->resi_number ?? '')
+                ),
+            ];
+        })->toArray();
+    }
+
     public function respondToComplaint($id, $responseText)
     {
         try {

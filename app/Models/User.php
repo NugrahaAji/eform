@@ -34,8 +34,6 @@ class User extends Model implements AuthenticatableContract
     protected $dates = ['deleted_at'];
 
     const ROLE_SUPER_ADMIN = 'SUPER_ADMIN';
-    const ROLE_KEPALA_CABANG = 'KEPALA_CABANG';
-    const ROLE_SUPERVISOR = 'SUPERVISOR';
     const ROLE_HELPDESK = 'HELPDESK';
-    const ROLE_CS = 'CS';
+    const ROLE_FO = 'FO';
 }

@@ -22,8 +22,6 @@ Route::get('/kredit-aneka-usaha', [CreditFormController::class, 'index'])->name(
 Route::get('/formulir-kredit', [CreditFormController::class, 'showForm'])->name('kredit.form');
 Route::post('/formulir-kredit', [CreditFormController::class, 'store'])->name('kredit.store');
 Route::get('/pengajuan-sukses', [CreditFormController::class, 'success'])->name('kredit.success');
-Route::get('/cek-status', [CreditFormController::class, 'statusPage'])->name('kredit.status.page');
-Route::post('/cek-status', [CreditFormController::class, 'checkStatus'])->name('kredit.status.check');
 
 // ========== PENGADUAN ==========
 Route::get('/portal-pengaduan', [ComplaintFormController::class, 'index'])->name('pengaduan.form');
@@ -33,8 +31,7 @@ Route::post('/portal-pengaduan', [ComplaintFormController::class, 'store'])->nam
 Route::group(['prefix' => 'check-status'], function(){
     Route::get('/', [StageController::class, 'checkStatus'])->name('stage.check');
     Route::post('/', [StageController::class, 'check'])->name('stage.checkStatus');
-    Route::get('/review/{resi}', [StageController::class, 'review'])->name('stage.review');
-    Route::get('/completed/{resi}', [StageController::class, 'completed'])->name('stage.completed');
+    Route::get('/status/{resi}', [StageController::class, 'checkResi'])->name('stage.status');
 });
 
 
@@ -60,7 +57,7 @@ Route::group(['prefix' => 'admin'], function(){
         Route::post('/detail/{id}/reject', [FundingOfficerController::class, 'reject'])->name('fo.reject');
         Route::delete('/delete/{id}', [FundingOfficerController::class, 'delete'])->name('fo.delete');
     });
-    Route::group(['prefix' => 'Super-Admin'], function(){
+    Route::group(['prefix' => 'super-admin'], function(){
         Route::get('/', [SuperAdminController::class, 'index'])->name('admin.dashboard');
         Route::get('/pengajuan', [SuperAdminController::class, 'application'])->name('admin.application');
         Route::get('/pengajuan/histori', [SuperAdminController::class, 'applicationHistory'])->name('admin.application.history');

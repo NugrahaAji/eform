@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers\Officer;
 
-use App\Mail\ResponseMail;
-use Illuminate\Http\Request;
-use App\Services\ComplaintService;
-use App\Repositories\ComplaintRepository;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use App\Services\CreditApplicationService;
 use Illuminate\Support\Facades\Auth;
+use App\Mail\ResponseMail;
+use App\Services\ComplaintService;
+use App\Services\CreditApplicationService;
 
-class FundingOfficerController extends Controller
+class SuperAdminController extends Controller
 {
     protected $creditAppService;
     protected $complaintService;
@@ -42,35 +41,71 @@ class FundingOfficerController extends Controller
             Log::error('Error loading Funding Officer dashboard', [
                 'error' => $e->getMessage()
             ]);
-            return view('officer.fundingOfficer.index')->with('error', 'Gagal memuat data dashboard');
+            return view('officer.superAdmin.index')->with('error', 'Gagal memuat data dashboard');
         }
     }
 
     public function application()
     {
         try {
-            $heading = 'Kelola Pengajuan Kredit';
-            $subHeading = 'Daftar pengajuan kredit yang perlu ditangani';
-            $title = 'Tabel Pengajuan Kredit';
-            $tableHeader = ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'];
-            $breadcrumbs = [
-                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
-                ['label' => 'Pengajuan Kredit', 'url' => route('fo.application')],
-            ];
             $submittedApplications = $this->creditAppService->getSubmittedApplications();
-            $applications = $this->creditAppService->formatApplicationsForTable($submittedApplications);
-            Log::info('Credit applications list loaded', [
-                'count' => $applications->count(),
-                'officer' => Auth::user()->name ?? 'Unknown'
+            $formattedData = $this->creditAppService->formatApplicationsForTable($submittedApplications);
+
+            // Dynamic table configuration
+            return view('officer.superAdmin.table', [
+                // Page metadata
+                'pageTitle' => 'Kelola Pengajuan Kredit | e-Form Bank Lampung',
+                'heading' => 'Kelola Pengajuan Kredit',
+                'subHeading' => 'Daftar pengajuan kredit yang perlu ditangani',
+                'title' => 'Tabel Pengajuan Kredit',
+                
+                // Breadcrumbs
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+                    ['label' => 'Pengajuan Kredit', 'url' => route('fo.application')],
+                ],
+                
+                // Table headers
+                'tableHeader' => ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'],
+                
+                // Table columns configuration
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'credit_amount', 'type' => 'currency', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                ],
+                
+                // Data
+                'datas' => $formattedData,
+                
+                // Search configuration
+                'searchPlaceholder' => 'Cari pengajuan kredit...',
+                
+                // Actions configuration
+                'showActions' => true,
+                'actions' => [
+                    'delete' => [
+                        'route' => fn($data) => route('admin.application.delete', $data['id'])
+                    ],
+                    'edit' => [
+                        'route' => fn($data) => route('admin.application.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+                
+                // Delete modal configuration
+                'showDeleteModal' => true,
+                'deleteModal' => [
+                    'header' => 'Hapus Pengajuan Kredit',
+                    'description' => 'Apakah Anda yakin ingin menghapus pengajuan kredit ini?'
+                ],
+                
+                // Empty state
+                'emptyMessage' => 'Tidak ada pengajuan kredit.',
             ]);
-            return view('officer.fundingOfficer.application', compact(
-                'applications',
-                'heading',
-                'subHeading',
-                'title',
-                'tableHeader',
-                'breadcrumbs'
-            ));
+
         } catch (\Exception $e) {
             Log::error('Error loading credit applications', [
                 'error' => $e->getMessage()
@@ -82,30 +117,48 @@ class FundingOfficerController extends Controller
     public function applicationHistory()
     {
         try {
-            $heading = 'Histori Pengajuan Kredit';
-            $subHeading = 'Daftar pengajuan kredit yang telah diproses';
-            $title = 'Tabel Pengajuan Kredit';
-            $tableHeader = ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'];
-            $breadcrumbs = [
-                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
-                ['label' => 'Histori', 'url' => route('fo.history')],
-            ];
             $approved = $this->creditAppService->getApprovedApplications();
             $rejected = $this->creditAppService->getRejectedApplications();
             $mergedApplications = $approved->merge($rejected)->sortByDesc('created_at');
-            $applications = $this->creditAppService->formatApplicationsForTable($mergedApplications);
-            Log::info('Credit application history loaded', [
-                'count' => $applications->count(),
-                'officer' => Auth::user()->name ?? 'Unknown'
+            $formattedData = $this->creditAppService->formatApplicationsForTable($mergedApplications);
+
+            return view('officer.superAdmin.table', [
+                'pageTitle' => 'Histori Pengajuan Kredit | e-Form Bank Lampung',
+                'heading' => 'Histori Pengajuan Kredit',
+                'subHeading' => 'Daftar pengajuan kredit yang telah diproses',
+                'title' => 'Tabel Histori Pengajuan Kredit',
+                
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
+                    ['label' => 'Histori', 'url' => route('fo.history')],
+                ],
+                
+                'tableHeader' => ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status', 'Tanggal Proses'],
+                
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'credit_amount', 'type' => 'currency', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                    ['key' => 'processed_at', 'type' => 'date', 'align' => 'start'],
+                ],
+                
+                'datas' => $formattedData,
+                'searchPlaceholder' => 'Cari histori pengajuan...',
+                
+                'showActions' => true,
+                'actions' => [
+                    'edit' => [
+                        'route' => fn($data) => route('admin.application.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+                
+                'showDeleteModal' => false,
+                'emptyMessage' => 'Belum ada histori pengajuan kredit.',
             ]);
-            return view('officer.fundingOfficer.application', compact(
-                'applications',
-                'heading',
-                'subHeading',
-                'title',
-                'tableHeader',
-                'breadcrumbs'
-            ));
+
         } catch (\Exception $e) {
             Log::error('Error loading credit application history', [
                 'error' => $e->getMessage()
@@ -167,47 +220,105 @@ class FundingOfficerController extends Controller
 
     public function complaint()
     {
-        $heading = 'Kelola Pengaduan';
-        $subHeading = 'Daftar pengaduan yang perlu ditangani';
-        $title = 'Tabel Pengaduan';
-        $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
-        $breadcrumbs = [
-            ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-            ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
-        ];
-        $complaints = $this->complaintService->getPendingComplaints();
-        return view('officer.helpdesk.complaint', compact(
-            'complaints',
-            'heading',
-            'subHeading',
-            'title',
-            'tableHeader',
-            'breadcrumbs'
-        ));
+        try {
+            $pendingComplaints = $this->complaintService->getPendingComplaints();
+
+            return view('officer.superAdmin.table', [
+                'pageTitle' => 'Kelola Pengaduan | e-Form Bank Lampung',
+                'heading' => 'Kelola Pengaduan',
+                'subHeading' => 'Daftar pengaduan yang perlu ditangani',
+                'title' => 'Tabel Pengaduan',
+                
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                    ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+                ],
+                
+                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status'],
+                
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'subject', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                ],
+                
+                'datas' => $pendingComplaints,
+                'searchPlaceholder' => 'Cari pengaduan...',
+                
+                'showActions' => true,
+                'actions' => [
+                    'delete' => [
+                        'route' => fn($data) => route('admin.complaint.delete', $data['id'])
+                    ],
+                    'edit' => [
+                        'route' => fn($data) => route('admin.complaint.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+                
+                'showDeleteModal' => true,
+                'deleteModal' => [
+                    'header' => 'Hapus Pengaduan',
+                    'description' => 'Apakah Anda yakin ingin menghapus pengaduan ini?'
+                ],
+                
+                'emptyMessage' => 'Tidak ada pengaduan.',
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading complaints', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat daftar pengaduan');
+        }
     }
 
     public function complaintHistory()
     {
-        $heading = 'Histori Pengaduan';
-        $subHeading = 'Daftar pengaduan yang telah ditangani';
-        $title = 'Tabel Pengaduan';
-        $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
-        $breadcrumbs = [
-            ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-            ['label' => 'Histori', 'url' => route('helpdesk.history')],
-        ];
-        $complaints = $this->complaintService->getRespondedComplaints();
-        Log::info('Complaint list loaded', [
-            'count' => $complaints->count()
-        ]);
-        return view('officer.helpdesk.complaint', compact(
-            'complaints',
-            'heading',
-            'subHeading',
-            'title',
-            'tableHeader',
-            'breadcrumbs'
-        ));
+        try {
+            $respondedComplaints = $this->complaintService->getRespondedComplaints();
+
+            return view('officer.superAdmin.table', [
+                'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
+                'heading' => 'Histori Pengaduan',
+                'subHeading' => 'Daftar pengaduan yang telah ditangani',
+                'title' => 'Tabel Histori Pengaduan',
+                
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                    ['label' => 'Histori', 'url' => route('helpdesk.history')],
+                ],
+                
+                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
+                
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'subject', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                    ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
+                ],
+                
+                'datas' => $respondedComplaints,
+                'searchPlaceholder' => 'Cari histori pengaduan...',
+                
+                'showActions' => true,
+                'actions' => [
+                    'edit' => [
+                        'route' => fn($data) => route('admin.complaint.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+                
+                'showDeleteModal' => false,
+                'emptyMessage' => 'Belum ada histori pengaduan.',
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat histori pengaduan');
+        }
     }
 
     public function complaintDelete($id)
@@ -239,7 +350,6 @@ class FundingOfficerController extends Controller
             $subHeading = 'Informasi lengkap pengaduan nasabah';
             $title = 'Detail Pengaduan';
 
-            // Ambil data fresh dari database
             $complaint = $this->complaintRepo->findById($id);
 
             if (!$complaint) {
@@ -248,14 +358,13 @@ class FundingOfficerController extends Controller
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
 
-            // Transform maker data untuk view
             $complaint->maker = (object) [
                 'name' => $complaint->maker[0]['name'] ?? '-',
                 'email' => $complaint->maker[0]['email'] ?? '-',
                 'phone' => $complaint->maker[0]['phone'] ?? '-',
                 'rekening' => $complaint->maker[0]['rekening'] ?? '-',
             ];
-            // $complaint->respond_date
+
             Log::info('Complaint detail loaded', [
                 'id' => $id,
                 'status' => $complaint->status,
