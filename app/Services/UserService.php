@@ -17,10 +17,34 @@ class UserService
         $this->officeRepo = $officeRepo;
     }
 
-    public function getAllUsers()
-    {
-        return $this->userRepo->all();
-    }
+   public function getAllUsers()
+{
+    $users = $this->userRepo->all();
+
+    // Format data untuk view table
+    return $users->map(function($user) {
+        return [
+            'id' => $user->_id ?? $user->id,
+            'name' => $user->name ?? '-',
+            'email' => $user->email ?? '-',
+            'username' => $user->username ?? '-',
+            'role' => $user->role ?? '-',
+            'office_code' => $user->office_code ?? '-',
+            'office_name' => $user->office_name ?? '-',
+            'npp' => $user->npp ?? '-',
+            'is_active' => $user->is_active ?? true,
+
+            // Searchable
+            'searchable' => strtolower(
+                ($user->name ?? '') . ' ' .
+                ($user->email ?? '') . ' ' .
+                ($user->username ?? '') . ' ' .
+                ($user->npp ?? '') . ' ' .
+                ($user->office_name ?? '')
+            ),
+        ];
+    });
+}
 
     public function getUserDetail($id)
     {
@@ -53,28 +77,57 @@ class UserService
     }
 
     public function updateUser($id, array $data, $confirmNpp)
-    {
-        $user = $this->userRepo->findById($id);
-        if (!$user) {
-            throw new Exception('User not found');
-        }
-
-        // Confirm NPP for security
-        if ($user->npp !== $confirmNpp) {
-            throw new Exception('NPP confirmation does not match');
-        }
-
-        // If office_code changed, update office_name
-        if (isset($data['office_code']) && $data['office_code'] !== $user->office_code) {
-            $office = $this->officeRepo->findByCode($data['office_code']);
-            if (!$office) {
-                throw new Exception('Office not found');
-            }
-            $data['office_name'] = $office->name;
-        }
-
-        return $this->userRepo->update($id, $data);
+{
+    $user = $this->userRepo->findById($id);
+    if (!$user) {
+        throw new Exception('User not found');
     }
+
+    // Confirm NPP for security - HARUS SELALU MATCH dengan NPP LAMA
+    if ($user->npp !== $confirmNpp) {
+        throw new Exception('NPP confirmation does not match. Please enter the current NPP to confirm.');
+    }
+
+    // Cek NPP duplikat HANYA jika NPP berubah dari nilai sebelumnya
+    if (isset($data['npp']) && $data['npp'] !== $user->npp) {
+        $existingUser = $this->userRepo->findByNpp($data['npp']);
+        if ($existingUser && $existingUser->id !== $id) {
+            throw new Exception('NPP already exists');
+        }
+    }
+
+    // Cek username duplikat HANYA jika username berubah
+    if (isset($data['username']) && $data['username'] !== $user->username) {
+        $existingUser = $this->userRepo->findByUsername($data['username']);
+        if ($existingUser && $existingUser->id !== $id) {
+            throw new Exception('Username already exists');
+        }
+    }
+
+    // Cek email duplikat HANYA jika email berubah
+    if (isset($data['email']) && $data['email'] !== $user->email) {
+        $existingUser = $this->userRepo->findByEmail($data['email']);
+        if ($existingUser && $existingUser->id !== $id) {
+            throw new Exception('Email already exists');
+        }
+    }
+
+    // If office_code changed, update office_name
+    if (isset($data['office_code']) && $data['office_code'] !== $user->office_code) {
+        $office = $this->officeRepo->findByCode($data['office_code']);
+        if (!$office) {
+            throw new Exception('Office not found');
+        }
+        $data['office_name'] = $office->name;
+    }
+
+    // Jika password kosong, hapus dari data update
+    if (isset($data['password']) && empty($data['password'])) {
+        unset($data['password']);
+    }
+
+    return $this->userRepo->update($id, $data);
+}
 
     public function deleteUser($id, $confirmNpp)
     {

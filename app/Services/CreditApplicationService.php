@@ -492,21 +492,30 @@ class CreditApplicationService
         ];
     }
 
-    public function formatApplicationsForTable($applications)
-    {
-        return $applications->map(function($app) {
-            return [
-                'id' => $app->_id,
-                'name' => $app->maker['personal_data']['name'] ?? '-',
-                'email' => $app->maker['personal_data']['email'] ?? '-',
-                'phone' => $app->maker['personal_data']['phone'] ?? '-',
-                'amount' => $app->maker['credit_data']['amount'] ?? 0,
-                'status' => $app->status ?? '-',
-                'resi_number' => $app->resi_number ?? '-',
-                'created_at' => $app->created_at ?? null,
-            ];
-        });
-    }
+   public function formatApplicationsForTable($applications)
+{
+    return $applications->map(function($app) {
+        return [
+            'id' => $app->_id ?? $app->id,
+            'name' => $app->maker['personal_data']['name'] ?? '-',
+            'email' => $app->maker['personal_data']['email'] ?? '-',
+            'phone' => $app->maker['personal_data']['phone'] ?? '-',
+            'credit_amount' => $app->maker['credit_data']['amount'] ?? 0,
+            'status' => $app->status ?? '-',
+            'resi_number' => $app->resi_number ?? '-',
+            'processed_at' => $app->updated_at ?? $app->created_at ?? null,
+            'created_at' => $app->created_at ?? null,
+
+            // Searchable
+            'searchable' => strtolower(
+                ($app->maker['personal_data']['name'] ?? '') . ' ' .
+                ($app->maker['personal_data']['email'] ?? '') . ' ' .
+                ($app->maker['personal_data']['phone'] ?? '') . ' ' .
+                ($app->resi_number ?? '')
+            ),
+        ];
+    })->toArray();
+}
 
     protected function uploadFile($file, $type)
     {

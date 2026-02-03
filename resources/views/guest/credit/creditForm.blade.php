@@ -97,6 +97,7 @@
     // STEP 4 - Credit
     jumlah_pinjaman: '{{ old('credit_amount') }}',
     tenor_pinjaman: '{{ old('credit_term') }}',
+    office_code: '{{ old('office_code') }}',
     penghasilan_bulanan: '{{ old('income') }}',
     penghasilan_tambahan: '{{ old('additional_income') }}',
     tujuan_pinjaman: '{{ old('purposes') }}',
@@ -113,8 +114,7 @@
     @csrf
     {{-- Hidden Office Code (Wajib) --}}
     @csrf
-{{-- Hidden Office Code (Wajib) --}}
-<input type="hidden" name="office_code" value="001">
+@csrf
 
 {{-- Hidden inputs untuk bypass disabled fieldset --}}
 <input type="hidden" name="name" :value="nama">
@@ -162,6 +162,7 @@
 <input type="hidden" name="income" :value="penghasilan_bulanan">
 <input type="hidden" name="additional_income" :value="penghasilan_tambahan">
 <input type="hidden" name="purposes" :value="tujuan_pinjaman">
+<input type="hidden" name="office_code" :value="office_code">
 
 {{-- File inputs di luar fieldset agar tetap terkirim --}}
 <input type="file" name="personal_file" id="hiddenFileKtp" class="hidden" accept=".jpg,.jpeg,.png,.pdf">
@@ -700,188 +701,294 @@ removeFile() { this.fileName = ''; this.$root.fileNameKk = ''; this.fileUrl = ''
         </div>
       </div>
       </fieldset>
+{{-- STEP 4: DATA PINJAMAN - FIXED VERSION --}}
+<fieldset :disabled="step !== 4">
+<div x-show="step === 4" class="rounded-2xl border border-[#EEE] bg-white p-5 md:p-8 shadow-md">
+  <div class="mb-14 flex items-center gap-3 border-b border-[#EEE] pb-[22px]">
+    <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M30 27C32.3869 27 34.6761 26.0518 36.364 24.364C38.0518 22.6761 39 20.3869 39 18C39 15.6131 38.0518 13.3239 36.364 11.636C34.6761 9.94821 32.3869 9 30 9C27.6131 9 25.3239 9.94821 23.636 11.636C21.9482 13.3239 21 15.6131 21 18C21 20.3869 21.9482 22.6761 23.636 24.364C25.3239 26.0518 27.6131 27 30 27ZM9 54C9 51.2422 9.54318 48.5115 10.5985 45.9636C11.6539 43.4158 13.2007 41.1008 15.1508 39.1508C17.1008 37.2007 19.4158 35.6539 21.9636 34.5985C24.5115 33.5432 27.2422 33 30 33C32.7578 33 35.4885 33.5432 38.0364 34.5985C40.5842 35.6539 42.8992 37.2007 44.8492 39.1508C46.7993 41.1008 48.3461 43.4158 49.4015 45.9636C50.4568 48.5115 51 51.2422 51 54H9Z" fill="#212121"/>
+    </svg>
+    <div>
+      <h2 class="text-[28px] font-normal text-[#101828]">Data Pinjaman</h2>
+      <p class="text-xl font-normal text-[#4A5565]">Mohon lengkapi informasi Pinjaman Anda</p>
+    </div>
+  </div>
 
-      {{-- STEP 4: DATA PINJAMAN --}}
-      <fieldset :disabled="step !== 4">
-      <div x-show="step === 4" class="rounded-2xl border border-[#EEE] bg-white p-5 md:p-8 shadow-md">
-        <div class="mb-14 flex items-center gap-3 border-b border-[#EEE] pb-[22px]">
-          <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M30 27C32.3869 27 34.6761 26.0518 36.364 24.364C38.0518 22.6761 39 20.3869 39 18C39 15.6131 38.0518 13.3239 36.364 11.636C34.6761 9.94821 32.3869 9 30 9C27.6131 9 25.3239 9.94821 23.636 11.636C21.9482 13.3239 21 15.6131 21 18C21 20.3869 21.9482 22.6761 23.636 24.364C25.3239 26.0518 27.6131 27 30 27ZM9 54C9 51.2422 9.54318 48.5115 10.5985 45.9636C11.6539 43.4158 13.2007 41.1008 15.1508 39.1508C17.1008 37.2007 19.4158 35.6539 21.9636 34.5985C24.5115 33.5432 27.2422 33 30 33C32.7578 33 35.4885 33.5432 38.0364 34.5985C40.5842 35.6539 42.8992 37.2007 44.8492 39.1508C46.7993 41.1008 48.3461 43.4158 49.4015 45.9636C50.4568 48.5115 51 51.2422 51 54H9Z" fill="#212121"/></svg>
-          <div><h2 class="text-[28px] font-normal text-[#101828]">Data Pinjaman</h2><p class="text-xl font-normal text-[#4A5565]">Mohon lengkapi informasi Pinjaman Anda</p></div>
-        </div>
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+    {{-- Jumlah Pinjaman --}}
+    <div>
+      <label class="mb-2 block text-xs font-normal text-gray-900">Jumlah Pinjaman <span class="text-red-600">*</span></label>
+      <input x-model="jumlah_pinjaman" type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Pinjaman" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20" required>
+    </div>
 
-        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div>
-            <label class="mb-2 block text-xs font-normal text-gray-900">Jumlah Pinjaman <span class="text-red-600">*</span></label>
-            <input x-model="jumlah_pinjaman" name="credit_amount" type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Pinjaman" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20" required>
-          </div>
-        <div x-data="{ open:false, selected:'{{ old('credit_term') ?: 'Pilih Tenor Pinjaman' }}' }" class="relative">
-            <label class="mb-2 block text-xs font-normal text-gray-900">Tenor Pinjaman <span class="text-red-600">*</span></label>
-            <input type="hidden" name="credit_term" :value="tenor_pinjaman.replace(/\D/g,'')" required>
-            <div @click="open = !open" @click.outside="open = false" class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600">
-              <span x-text="selected" :class="selected === 'Pilih Tenor Pinjaman' ? 'text-gray-400' : 'text-black'"></span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/></svg>
-            </div>
-            <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
-              <div @click="selected='1 bulan'; tenor_pinjaman='1'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">1 bulan</div>
-              <div @click="selected='12 bulan'; tenor_pinjaman='12'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">12 bulan</div>
-               <div @click="selected='24 bulan'; tenor_pinjaman='24'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">24 bulan</div>
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-2 block text-xs font-normal text-gray-900">Penghasilan Bulanan <span class="text-red-600">*</span></label>
-            <input x-model="penghasilan_bulanan" name="income" required type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Penghasilan Perbulan" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-          </div>
-
-          <div>
-            <label class="mb-2 block text-xs font-normal text-gray-900">Penghasilan Tambahan (Opsional) <span class="text-red-600">*</span></label>
-            <input x-model="penghasilan_tambahan" name="additional_income" type="text" required @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Penghasilan Tambahan" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-          </div>
-        </div>
-
-        <div class="mt-8">
-          <label class="mb-2 block text-xs font-normal text-gray-900">Tujuan Pinjaman <span class="text-red-600">*</span></label>
-          <textarea x-model="tujuan_pinjaman" name="purposes" rows="3" required placeholder="Jelaskan Tujuan Penggunaan Peminjaman" class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 min-h-36.5"></textarea>
-        </div>
-
-        {{-- Upload Slip Gaji --}}
-        <div class="mt-12" x-data="{
-            fileName: '',
-            fileUrl: '',
-            fileChosen: false,
-handleFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const maxSize = 1 * 1024 * 1024;
-    if (file.size > maxSize) { alert('Ukuran file maksimal 1 MB'); this.$refs.fileInput.value = null; return; }
-    this.fileName = file.name;
-    this.$root.fileNameSlip = file.name;
-    this.fileChosen = true;
-    if (file.type.startsWith('image/')) { this.fileUrl = URL.createObjectURL(file); } else { this.fileUrl = ''; }
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    document.getElementById('hiddenFileSlip').files = dt.files;
-},
-removeFile() { this.fileName = ''; this.$root.fileNameSlip = ''; this.fileUrl = ''; this.fileChosen = false; $refs.fileInput.value = null; document.getElementById('hiddenFileSlip').files = new DataTransfer().files; }
-        }">
-            <input name="credit_file" type="file" required x-ref="fileInput" @change="handleFile" class="hidden" accept=".jpg,.jpeg,.png,.pdf" >
-            <div x-show="!fileChosen" @click="$refs.fileInput.click()" class="mt-2 border-2 border-dashed border-[#CFD8DC] rounded-3xl p-8 flex flex-col items-center justify-center text-center cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M8.75168 20.0004C7.52045 20.0018 6.332 19.5488 5.41402 18.7283C4.49603 17.9078 3.91307 16.7774 3.77682 15.5537C3.64056 14.3301 3.96059 13.0991 4.6756 12.0968C5.3906 11.0944 6.4503 10.3911 7.65168 10.1217C7.30408 8.50052 7.61471 6.80769 8.51524 5.41559C9.41576 4.02348 10.8324 3.04612 12.4536 2.69853C14.0747 2.35093 15.7675 2.66156 17.1596 3.56208C18.5517 4.46261 19.5291 5.87926 19.8767 7.5004H20.0017C21.5516 7.49884 23.0468 8.07325 24.1971 9.11212C25.3473 10.151 26.0706 11.5802 26.2263 13.1223C26.3821 14.6644 25.9593 16.2093 25.04 17.4572C24.1208 18.7051 22.7706 19.567 21.2517 19.8754M18.7517 16.2504L15.0017 12.5004M15.0017 12.5004L11.2517 16.2504M15.0017 12.5004V27.5004" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <p class="mt-6 text-base font-normal text-[#292D32]">Pilih file Slip Gaji (3 Bulan Terakhir) atau seret dan lepaskan di sini</p>
-              <p class="text-base font-normal text-[#A9ACB4] mt-4">Format JPG, PNG, PDF, atau MP4 • Maksimal 50 MB</p>
-            </div>
-            <div x-show="fileChosen" class="rounded-3xl p-6 flex flex-col">
-              <div class="flex flex-col items-start text-center">
-                <template x-if="fileUrl"><img :src="fileUrl" class="w-64 h-auto rounded-lg border shadow-sm object-contain"></template>
-                <template x-if="!fileUrl"><div class="w-20 h-20 flex items-center justify-center bg-white rounded-lg border text-sm text-gray-500">File</div></template>
-                <p class="mt-3 text-sm font-medium text-gray-800" x-text="fileName"></p>
-              </div>
-              <div class="mt-4 flex items-center gap-6">
-                <p class="text-sm text-green-600 font-medium">File berhasil diupload</p>
-                <button type="button" @click="removeFile()" class="cursor-pointer text-sm text-red-500 font-medium hover:underline">Hapus file</button>
-              </div>
-            </div>
-        </div>
-
-        <div class="mt-14 p-4 md:p-6 border-t border-[#CFD8DC] flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-          <button type="button" @click="step = 3" class="flex items-center gap-2 rounded-lg bg-gray-100 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-200">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Kembali
-          </button>
-          <button type="button" @click="nextStep(5)" class="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-            Selanjutnya <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
-        </div>
+    {{-- Tenor Pinjaman --}}
+    <div x-data="{ open:false, selected:'{{ old('credit_term') ?: 'Pilih Tenor Pinjaman' }}' }" class="relative">
+      <label class="mb-2 block text-xs font-normal text-gray-900">Tenor Pinjaman <span class="text-red-600">*</span></label>
+      <div @click="open = !open" @click.outside="open = false" class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600">
+        <span x-text="selected" :class="selected === 'Pilih Tenor Pinjaman' ? 'text-gray-400' : 'text-black'"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/>
+        </svg>
       </div>
-      </fieldset>
-
-      {{-- STEP 5: PREVIEW & SUBMIT --}}
-      <div x-show="step === 5" class="space-y-6">
-
-        {{-- Preview Data Pribadi --}}
-        <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
-            <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pribadi</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">Nama Lengkap</p><p class="font-medium text-black" x-text="nama"></p></div>
-                    <div><p class="text-[#757575]">Tempat Lahir</p><p class="font-medium text-black" x-text="tempat_lahir"></p></div>
-                    <div><p class="text-[#757575]">Jenis Kelamin</p><p class="font-medium text-black" x-text="jenis_kelamin"></p></div>
-                    <div><p class="text-[#757575]">No. Telepon</p><p class="font-medium text-black" x-text="telp"></p></div>
-                    <div><p class="text-[#757575]">Agama</p><p class="font-medium text-black" x-text="agama"></p></div>
-                </div>
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">NIK</p><p class="font-medium text-black" x-text="nik"></p></div>
-                    <div><p class="text-[#757575]">Tanggal Lahir</p><p class="font-medium text-black" x-text="tanggal_lahir"></p></div>
-                    <div><p class="text-[#757575]">Status Perkawinan</p><p class="font-medium text-black" x-text="status_perkawinan"></p></div>
-                    <div><p class="text-[#757575]">Email</p><p class="font-medium text-black" x-text="email"></p></div>
-                </div>
-            </div>
-            <div class="mt-6">
-                <p class="text-[#757575] mb-2">Alamat</p>
-                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-36.5" x-text="alamat"></div>
-            </div>
-            <div class="mt-6">
-                <p class="text-[#757575] mb-2">File KTP</p>
-                <p class="font-medium text-black" x-text="fileNameKtp"></p>
-            </div>
-        </div>
-
-        {{-- Preview Data Pekerjaan --}}
-        <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
-            <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pekerjaan</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">Nama Instansi</p><p class="font-medium text-black" x-text="nama_instansi"></p></div>
-                    <div><p class="text-[#757575]">Jabatan</p><p class="font-medium text-black" x-text="jabatan"></p></div>
-                    <div><p class="text-[#757575]">Lama Bekerja</p><p class="font-medium text-black" x-text="lama_bekerja + ' tahun'"></p></div>
-                </div>
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">Unit Kerja</p><p class="font-medium text-black" x-text="unit_kerja"></p></div>
-                    <div><p class="text-[#757575]">Status</p><p class="font-medium text-black" x-text="status_pekerjaan"></p></div>
-                    <div><p class="text-[#757575]">NPWP</p><p class="font-medium text-black" x-text="npwp"></p></div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Preview Data Keluarga --}}
-        <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
-            <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Keluarga</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">Ayah</p><p class="font-medium text-black" x-text="nama_ayah"></p></div>
-                    <div><p class="text-[#757575]">Ibu</p><p class="font-medium text-black" x-text="nama_ibu"></p></div>
-                </div>
-                <div class="space-y-4">
-                    <div><p class="text-[#757575]">Kontak Darurat</p><p class="font-medium text-black" x-text="nama_kontak_darurat"></p></div>
-                    <div><p class="text-[#757575]">Hubungan</p><p class="font-medium text-black" x-text="nasabah"></p></div>
-                </div>
-            </div>
-             <div class="mt-6">
-                <p class="text-[#757575] mb-2">File KK</p>
-                <p class="font-medium text-black" x-text="fileNameKk"></p>
-            </div>
-        </div>
-
-        {{-- Preview Data Pinjaman --}}
-        <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
-            <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pinjaman</h2>
-            <div class="space-y-4 text-sm sm:text-base">
-                <div><p class="text-[#757575]">Jumlah Pinjaman</p><p class="font-medium text-black">Rp. <span x-text="jumlah_pinjaman"></span></p></div>
-                <div><p class="text-[#757575]">Tenor</p><p class="font-medium text-black"><span x-text="tenor_pinjaman"></span> Bulan</p></div>
-                <div><p class="text-[#757575]">Tujuan</p><p class="font-medium text-black" x-text="tujuan_pinjaman"></p></div>
-                 <div class="mt-4">
-                    <p class="text-[#757575] mb-2">File Slip Gaji</p>
-                    <p class="font-medium text-black" x-text="fileNameSlip"></p>
-                </div>
-            </div>
-        </div>
-
-        {{-- Submit Button --}}
-        <div class="flex gap-4 pt-4">
-            <button type="button" @click="step = 4" class="px-6 py-3 rounded-lg border border-gray-300 font-medium hover:bg-gray-50 transition">Kembali</button>
-            <button type="submit" class="flex-1 px-6 py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition shadow-lg shadow-blue-500/30">Submit Pengajuan</button>
-        </div>
-
+      <div x-show="open" x-transition class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
+        <div @click="selected='1 bulan'; tenor_pinjaman='1'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">1 bulan</div>
+        <div @click="selected='12 bulan'; tenor_pinjaman='12'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">12 bulan</div>
+        <div @click="selected='24 bulan'; tenor_pinjaman='24'; open=false" class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer">24 bulan</div>
       </div>
+    </div>
+
+    {{-- Penghasilan Bulanan --}}
+    <div>
+      <label class="mb-2 block text-xs font-normal text-gray-900">Penghasilan Bulanan <span class="text-red-600">*</span></label>
+      <input x-model="penghasilan_bulanan" required type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Penghasilan Perbulan" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+    </div>
+
+    {{-- Penghasilan Tambahan --}}
+    <div>
+      <label class="mb-2 block text-xs font-normal text-gray-900">Penghasilan Tambahan (Opsional)</label>
+      <input x-model="penghasilan_tambahan" type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Penghasilan Tambahan" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+    </div>
+  </div>
+
+  {{-- Kantor Cabang - FIXED VERSION --}}
+  <div class="mt-6" x-data="{
+    open: false,
+    selectedName: @js(old('office_code') ? $offices->firstWhere('office_code', old('office_code'))?->name ?? 'Pilih Kantor Cabang' : 'Pilih Kantor Cabang'),
+    selectedCode: @js(old('office_code') ?? '')
+  }">
+    <label class="mb-2 block text-xs font-normal text-gray-900">
+      Kantor Cabang Bank Lampung <span class="text-red-600">*</span>
+    </label>
+
+    {{-- Dropdown Button --}}
+    <div @click="open = !open"
+         @click.outside="open = false"
+         class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600">
+      <span x-text="selectedName"
+            :class="selectedName === 'Pilih Kantor Cabang' ? 'text-gray-400' : 'text-black'">
+      </span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/>
+      </svg>
+    </div>
+
+    {{-- Dropdown Options --}}
+    <div x-show="open"
+         x-transition
+         class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden max-h-60 overflow-y-auto">
+      @foreach($offices as $office)
+        <div @click="selectedName='{{ $office->name }}'; selectedCode='{{ $office->office_code }}'; office_code='{{ $office->office_code }}'; open=false"
+             class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer {{ old('office_code') == $office->office_code ? 'bg-blue-100' : '' }}">
+          {{ $office->name }}
+        </div>
+      @endforeach
+    </div>
+  </div>
+
+  {{-- Tujuan Pinjaman --}}
+  <div class="mt-8">
+    <label class="mb-2 block text-xs font-normal text-gray-900">Tujuan Pinjaman <span class="text-red-600">*</span></label>
+    <textarea x-model="tujuan_pinjaman" rows="3" required placeholder="Jelaskan Tujuan Penggunaan Peminjaman" class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 min-h-36.5"></textarea>
+  </div>
+
+  {{-- Upload Slip Gaji --}}
+  <div class="mt-12" x-data="{
+    fileName: '',
+    fileUrl: '',
+    fileChosen: false,
+    handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const maxSize = 1 * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert('Ukuran file maksimal 1 MB');
+        this.$refs.fileInput.value = null;
+        return;
+      }
+      this.fileName = file.name;
+      this.$root.fileNameSlip = file.name;
+      this.fileChosen = true;
+      if (file.type.startsWith('image/')) {
+        this.fileUrl = URL.createObjectURL(file);
+      } else {
+        this.fileUrl = '';
+      }
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('hiddenFileSlip').files = dt.files;
+    },
+    removeFile() {
+      this.fileName = '';
+      this.$root.fileNameSlip = '';
+      this.fileUrl = '';
+      this.fileChosen = false;
+      this.$refs.fileInput.value = null;
+      document.getElementById('hiddenFileSlip').files = new DataTransfer().files;
+    }
+  }">
+    <input type="file" required x-ref="fileInput" @change="handleFile" class="hidden" accept=".jpg,.jpeg,.png,.pdf">
+    <div x-show="!fileChosen" @click="$refs.fileInput.click()" class="mt-2 border-2 border-dashed border-[#CFD8DC] rounded-3xl p-8 flex flex-col items-center justify-center text-center cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
+        <path d="M8.75168 20.0004C7.52045 20.0018 6.332 19.5488 5.41402 18.7283C4.49603 17.9078 3.91307 16.7774 3.77682 15.5537C3.64056 14.3301 3.96059 13.0991 4.6756 12.0968C5.3906 11.0944 6.4503 10.3911 7.65168 10.1217C7.30408 8.50052 7.61471 6.80769 8.51524 5.41559C9.41576 4.02348 10.8324 3.04612 12.4536 2.69853C14.0747 2.35093 15.7675 2.66156 17.1596 3.56208C18.5517 4.46261 19.5291 5.87926 19.8767 7.5004H20.0017C21.5516 7.49884 23.0468 8.07325 24.1971 9.11212C25.3473 10.151 26.0706 11.5802 26.2263 13.1223C26.3821 14.6644 25.9593 16.2093 25.04 17.4572C24.1208 18.7051 22.7706 19.567 21.2517 19.8754M18.7517 16.2504L15.0017 12.5004M15.0017 12.5004L11.2517 16.2504M15.0017 12.5004V27.5004" stroke="#212121" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="mt-6 text-base font-normal text-[#292D32]">Pilih file Slip Gaji (3 Bulan Terakhir) atau seret dan lepaskan di sini</p>
+      <p class="text-base font-normal text-[#A9ACB4] mt-4">Format JPG, PNG, atau PDF • Maksimal 1 MB</p>
+    </div>
+    <div x-show="fileChosen" class="rounded-3xl p-6 flex flex-col">
+      <div class="flex flex-col items-start text-center">
+        <template x-if="fileUrl">
+          <img :src="fileUrl" class="w-64 h-auto rounded-lg border shadow-sm object-contain">
+        </template>
+        <template x-if="!fileUrl">
+          <div class="w-20 h-20 flex items-center justify-center bg-white rounded-lg border text-sm text-gray-500">File</div>
+        </template>
+        <p class="mt-3 text-sm font-medium text-gray-800" x-text="fileName"></p>
+      </div>
+      <div class="mt-4 flex items-center gap-6">
+        <p class="text-sm text-green-600 font-medium">File berhasil diupload</p>
+        <button type="button" @click="removeFile()" class="cursor-pointer text-sm text-red-500 font-medium hover:underline">Hapus file</button>
+      </div>
+    </div>
+  </div>
+
+  {{-- Navigation Buttons --}}
+  <div class="mt-14 p-4 md:p-6 border-t border-[#CFD8DC] flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+    <button type="button" @click="step = 3" class="flex items-center gap-2 rounded-lg bg-gray-100 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-200">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      Kembali
+    </button>
+    <button type="button" @click="nextStep(5)" class="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+      Selanjutnya
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 6l6 6-6 6"/>
+      </svg>
+    </button>
+  </div>
+</div>
+</fieldset>
+
+      {{-- STEP 5: PREVIEW & SUBMIT - FIXED VERSION --}}
+<div x-show="step === 5" class="space-y-6">
+
+  {{-- Preview Data Pribadi --}}
+  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+    <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pribadi</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">Nama Lengkap</p><p class="font-medium text-black" x-text="nama"></p></div>
+        <div><p class="text-[#757575]">Tempat Lahir</p><p class="font-medium text-black" x-text="tempat_lahir"></p></div>
+        <div><p class="text-[#757575]">Jenis Kelamin</p><p class="font-medium text-black" x-text="jenis_kelamin"></p></div>
+        <div><p class="text-[#757575]">No. Telepon</p><p class="font-medium text-black" x-text="telp"></p></div>
+        <div><p class="text-[#757575]">Agama</p><p class="font-medium text-black" x-text="agama"></p></div>
+      </div>
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">NIK</p><p class="font-medium text-black" x-text="nik"></p></div>
+        <div><p class="text-[#757575]">Tanggal Lahir</p><p class="font-medium text-black" x-text="tanggal_lahir"></p></div>
+        <div><p class="text-[#757575]">Status Perkawinan</p><p class="font-medium text-black" x-text="status_perkawinan"></p></div>
+        <div><p class="text-[#757575]">Email</p><p class="font-medium text-black" x-text="email"></p></div>
+      </div>
+    </div>
+    <div class="mt-6">
+      <p class="text-[#757575] mb-2">Alamat</p>
+      <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-36.5" x-text="alamat"></div>
+    </div>
+    <div class="mt-6">
+      <p class="text-[#757575] mb-2">File KTP</p>
+      <p class="font-medium text-black" x-text="fileNameKtp || '-'"></p>
+    </div>
+  </div>
+
+  {{-- Preview Data Pekerjaan --}}
+  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+    <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pekerjaan</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">Nama Instansi</p><p class="font-medium text-black" x-text="nama_instansi"></p></div>
+        <div><p class="text-[#757575]">Jabatan</p><p class="font-medium text-black" x-text="jabatan"></p></div>
+        <div><p class="text-[#757575]">Lama Bekerja</p><p class="font-medium text-black" x-text="lama_bekerja + ' tahun'"></p></div>
+      </div>
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">Unit Kerja</p><p class="font-medium text-black" x-text="unit_kerja"></p></div>
+        <div><p class="text-[#757575]">Status</p><p class="font-medium text-black" x-text="status_pekerjaan"></p></div>
+        <div><p class="text-[#757575]">NPWP</p><p class="font-medium text-black" x-text="npwp"></p></div>
+      </div>
+    </div>
+  </div>
+
+  {{-- Preview Data Keluarga --}}
+  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+    <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Keluarga</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 text-sm sm:text-base">
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">Ayah</p><p class="font-medium text-black" x-text="nama_ayah"></p></div>
+        <div><p class="text-[#757575]">Ibu</p><p class="font-medium text-black" x-text="nama_ibu"></p></div>
+      </div>
+      <div class="space-y-4">
+        <div><p class="text-[#757575]">Kontak Darurat</p><p class="font-medium text-black" x-text="nama_kontak_darurat"></p></div>
+        <div><p class="text-[#757575]">Hubungan</p><p class="font-medium text-black" x-text="nasabah"></p></div>
+      </div>
+    </div>
+    <div class="mt-6">
+      <p class="text-[#757575] mb-2">File KK</p>
+      <p class="font-medium text-black" x-text="fileNameKk || '-'"></p>
+    </div>
+  </div>
+
+  {{-- Preview Data Pinjaman - FIXED VERSION --}}
+  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8"
+       x-data="{
+         offices: @js($offices->map(fn($o) => ['code' => $o->office_code, 'name' => $o->name])->values()),
+         getSelectedOfficeName() {
+           const selectedOffice = this.offices.find(o => o.code === this.$root.office_code);
+           return selectedOffice ? selectedOffice.name : '-';
+         }
+       }">
+    <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pinjaman</h2>
+    <div class="space-y-4 text-sm sm:text-base">
+      <div>
+        <p class="text-[#757575]">Kantor Cabang</p>
+        <p class="font-medium text-black" x-text="getSelectedOfficeName()"></p>
+      </div>
+      <div>
+        <p class="text-[#757575]">Jumlah Pinjaman</p>
+        <p class="font-medium text-black">Rp. <span x-text="jumlah_pinjaman ? parseInt(jumlah_pinjaman).toLocaleString('id-ID') : '0'"></span></p>
+      </div>
+      <div>
+        <p class="text-[#757575]">Tenor</p>
+        <p class="font-medium text-black"><span x-text="tenor_pinjaman"></span> Bulan</p>
+      </div>
+      <div>
+        <p class="text-[#757575]">Penghasilan Bulanan</p>
+        <p class="font-medium text-black">Rp. <span x-text="penghasilan_bulanan ? parseInt(penghasilan_bulanan).toLocaleString('id-ID') : '0'"></span></p>
+      </div>
+      <div>
+        <p class="text-[#757575]">Penghasilan Tambahan</p>
+        <p class="font-medium text-black">Rp. <span x-text="penghasilan_tambahan ? parseInt(penghasilan_tambahan).toLocaleString('id-ID') : '0'"></span></p>
+      </div>
+      <div>
+        <p class="text-[#757575]">Tujuan</p>
+        <p class="font-medium text-black" x-text="tujuan_pinjaman"></p>
+      </div>
+      <div class="mt-4">
+        <p class="text-[#757575] mb-2">File Slip Gaji</p>
+        <p class="font-medium text-black" x-text="fileNameSlip || '-'"></p>
+      </div>
+    </div>
+  </div>
+
+  {{-- Submit Button --}}
+  <div class="flex gap-4 pt-4">
+    <button type="button" @click="step = 4" class="px-6 py-3 rounded-lg border border-gray-300 font-medium hover:bg-gray-50 transition">
+      Kembali
+    </button>
+    <button type="submit" class="flex-1 px-6 py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition shadow-lg shadow-blue-500/30">
+      Submit Pengajuan
+    </button>
+  </div>
+
+</div>
 
     </form>
   </div>

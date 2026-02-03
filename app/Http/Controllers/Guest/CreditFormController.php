@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guest;
 
 use App\Http\Controllers\Controller;
 use App\Services\CreditApplicationService;
+use App\Services\OfficeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
@@ -11,10 +12,12 @@ use Illuminate\Support\Facades\Log;
 class CreditFormController extends Controller
 {
     protected $creditAppService;
+    protected $officeService;
 
-    public function __construct(CreditApplicationService $creditAppService)
+    public function __construct(CreditApplicationService $creditAppService, OfficeService $officeService)
     {
         $this->creditAppService = $creditAppService;
+        $this->officeService = $officeService;
     }
         public function index()
     {
@@ -26,10 +29,11 @@ class CreditFormController extends Controller
     }
     public function showForm()
     {
+        $offices = $this->officeService->getAllOffices();
         $title = 'Kredit Pegawai';
         $subTitle = 'Bank Lampung - Solusi Pembiayaan Usaha Anda';
 
-        return view('guest.credit.creditForm', compact('title', 'subTitle'));
+        return view('guest.credit.creditForm', compact('title', 'subTitle', 'offices'));
     }
 
     public function store(Request $request)
@@ -89,6 +93,7 @@ class CreditFormController extends Controller
                 'additional_income' => 'nullable|numeric|min:0',
                 'purposes' => 'required|string|max:1000',
                 'credit_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:1024',
+                'office_code' => 'required',
 
                 'office_code' => 'required|string'
             ], [
@@ -150,6 +155,7 @@ class CreditFormController extends Controller
                 'family_file.max' => 'Ukuran file KK maksimal 1MB',
 
                 'credit_amount.required' => 'Jumlah pinjaman wajib diisi',
+                'office_code.required' => 'Kantor Cabang wajib diisi',
                 'credit_amount.min' => 'Jumlah pinjaman minimal Rp 1.000.000',
                 'credit_term.required' => 'Tenor pinjaman wajib dipilih',
                 'income.required' => 'Penghasilan bulanan wajib diisi',
@@ -161,20 +167,6 @@ class CreditFormController extends Controller
 
                 'office_code.required' => 'Kode kantor diperlukan'
             ]);
-
-            if ($validator->fails()) {
-                // Log untuk debugging
-                Log::warning('Credit Validation Failed', [
-                    'errors' => $validator->errors()->toArray(),
-                    'nik' => $request->nik,
-                    'email' => $request->email
-                ]);
-
-                return redirect()->back()
-                    ->withErrors($validator)
-                    ->withInput()
-                    ->with('validation_failed', true);
-            }
 
             // 2. Simpan Data via Service
             $result = $this->creditAppService->createApplication($request->all());

@@ -6,69 +6,79 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use App\Mail\ResponseMail;
+use Illuminate\Support\Facades\Hash;
 use App\Services\ComplaintService;
 use App\Services\CreditApplicationService;
+use App\Services\userService;
+use App\Services\OfficeService;
+use Illuminate\Validation\Rule;
 
 class SuperAdminController extends Controller
 {
     protected $creditAppService;
     protected $complaintService;
+    protected $userService;
+    protected $officeService;
 
-    public function __construct(CreditApplicationService $creditAppService, ComplaintService $complaintService)
-    {
+    public function __construct(
+        CreditApplicationService $creditAppService,
+        ComplaintService $complaintService,
+        userService $userService,
+        OfficeService $officeService
+    ) {
         $this->creditAppService = $creditAppService;
         $this->complaintService = $complaintService;
+        $this->userService = $userService;
+        $this->officeService = $officeService;
     }
 
+    // ===================================================
+    // DASHBOARD
+    // ===================================================
     public function index()
     {
         try {
             $data = $this->creditAppService->getIndexData();
-            Log::info('Funding Officer Dashboard accessed', [
+            Log::info('Super Admin Dashboard accessed', [
                 'officer' => Auth::user()->name ?? 'Unknown',
-                'total_applications' => $data['applicationTotals']
             ]);
-            return view('officer.fundingOfficer.index', [
+            return view('officer.superAdmin.index', [
                 'applications' => $data['applications'],
                 'applicationTotals' => $data['applicationTotals'],
                 'applicationApproved' => $data['applicationApproved'],
                 'applicationSubmitted' => $data['applicationSubmitted'],
                 'applicationTodaySubmitted' => $data['applicationTodaySubmitted'],
-                'applicationTodayApproved' => $data['applicationTodayApproved']
+                'applicationTodayApproved' => $data['applicationTodayApproved'],
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading Funding Officer dashboard', [
+            Log::error('Error loading Super Admin dashboard', [
                 'error' => $e->getMessage()
             ]);
             return view('officer.superAdmin.index')->with('error', 'Gagal memuat data dashboard');
         }
     }
 
+    // ===================================================
+    // PENGAJUAN KREDIT
+    // ===================================================
     public function application()
     {
         try {
             $submittedApplications = $this->creditAppService->getSubmittedApplications();
             $formattedData = $this->creditAppService->formatApplicationsForTable($submittedApplications);
 
-            // Dynamic table configuration
             return view('officer.superAdmin.table', [
-                // Page metadata
                 'pageTitle' => 'Kelola Pengajuan Kredit | e-Form Bank Lampung',
                 'heading' => 'Kelola Pengajuan Kredit',
                 'subHeading' => 'Daftar pengajuan kredit yang perlu ditangani',
                 'title' => 'Tabel Pengajuan Kredit',
-                
-                // Breadcrumbs
+
                 'breadcrumbs' => [
-                    ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
-                    ['label' => 'Pengajuan Kredit', 'url' => route('fo.application')],
+                    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                    ['label' => 'Pengajuan Kredit', 'url' => route('admin.application')],
                 ],
-                
-                // Table headers
+
                 'tableHeader' => ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status'],
-                
-                // Table columns configuration
                 'tableColumns' => [
                     ['key' => 'name', 'align' => 'start'],
                     ['key' => 'email', 'align' => 'start'],
@@ -76,14 +86,10 @@ class SuperAdminController extends Controller
                     ['key' => 'credit_amount', 'type' => 'currency', 'align' => 'start'],
                     ['key' => 'status', 'type' => 'status', 'align' => 'center'],
                 ],
-                
-                // Data
+
                 'datas' => $formattedData,
-                
-                // Search configuration
                 'searchPlaceholder' => 'Cari pengajuan kredit...',
-                
-                // Actions configuration
+
                 'showActions' => true,
                 'actions' => [
                     'delete' => [
@@ -94,22 +100,18 @@ class SuperAdminController extends Controller
                         'title' => 'Lihat Detail'
                     ],
                 ],
-                
-                // Delete modal configuration
+
                 'showDeleteModal' => true,
                 'deleteModal' => [
                     'header' => 'Hapus Pengajuan Kredit',
                     'description' => 'Apakah Anda yakin ingin menghapus pengajuan kredit ini?'
                 ],
-                
-                // Empty state
+
                 'emptyMessage' => 'Tidak ada pengajuan kredit.',
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Error loading credit applications', [
-                'error' => $e->getMessage()
-            ]);
+            Log::error('Error loading credit applications', ['error' => $e->getMessage()]);
             return back()->with('error', 'Gagal memuat daftar pengajuan kredit');
         }
     }
@@ -127,14 +129,14 @@ class SuperAdminController extends Controller
                 'heading' => 'Histori Pengajuan Kredit',
                 'subHeading' => 'Daftar pengajuan kredit yang telah diproses',
                 'title' => 'Tabel Histori Pengajuan Kredit',
-                
+
                 'breadcrumbs' => [
-                    ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
-                    ['label' => 'Histori', 'url' => route('fo.history')],
+                    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                    ['label' => 'Pengajuan Kredit', 'url' => route('admin.application')],
+                    ['label' => 'Histori', 'url' => route('admin.application.history')],
                 ],
-                
+
                 'tableHeader' => ['Nama', 'Email', 'No Telepon', 'Jumlah Kredit', 'Status', 'Tanggal Proses'],
-                
                 'tableColumns' => [
                     ['key' => 'name', 'align' => 'start'],
                     ['key' => 'email', 'align' => 'start'],
@@ -143,10 +145,10 @@ class SuperAdminController extends Controller
                     ['key' => 'status', 'type' => 'status', 'align' => 'center'],
                     ['key' => 'processed_at', 'type' => 'date', 'align' => 'start'],
                 ],
-                
+
                 'datas' => $formattedData,
                 'searchPlaceholder' => 'Cari histori pengajuan...',
-                
+
                 'showActions' => true,
                 'actions' => [
                     'edit' => [
@@ -154,16 +156,39 @@ class SuperAdminController extends Controller
                         'title' => 'Lihat Detail'
                     ],
                 ],
-                
+
                 'showDeleteModal' => false,
                 'emptyMessage' => 'Belum ada histori pengajuan kredit.',
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Error loading credit application history', [
-                'error' => $e->getMessage()
-            ]);
+            Log::error('Error loading credit application history', ['error' => $e->getMessage()]);
             return back()->with('error', 'Gagal memuat histori pengajuan kredit');
+        }
+    }
+
+    public function applicationDetail($id)
+    {
+        try {
+            $application = $this->creditAppService->getApplicationDetail($id);
+            if (!$application) {
+                Log::warning('Credit application not found', ['id' => $id]);
+                return redirect()->back()->with('error', 'Pengajuan kredit tidak ditemukan');
+            }
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Pengajuan Kredit', 'url' => route('admin.application')],
+                ['label' => 'Detail', 'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.applicationDetail', compact('application', 'breadcrumbs'));
+        } catch (\Exception $e) {
+            Log::error('Error loading credit application detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+            return redirect()->back()->with('error', 'Gagal memuat detail pengajuan kredit');
         }
     }
 
@@ -177,47 +202,17 @@ class SuperAdminController extends Controller
                     'officer' => Auth::user()->name ?? 'Unknown'
                 ]);
                 return redirect()->back()->with('success', $result['message']);
-            } else {
-                return redirect()->back()->with('error', $result['message']);
             }
+            return redirect()->back()->with('error', $result['message']);
         } catch (\Exception $e) {
-            Log::error('Error deleting credit application', [
-                'id' => $id,
-                'error' => $e->getMessage()
-            ]);
+            Log::error('Error deleting credit application', ['id' => $id, 'error' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Gagal menghapus pengajuan kredit');
         }
     }
 
-    public function applicaitonDetail($id)
-    {
-        try {
-            $application = $this->creditAppService->getApplicationDetail($id);
-            if (!$application) {
-                Log::warning('Credit application not found', ['id' => $id]);
-                return redirect()->back()->with('error', 'Pengajuan kredit tidak ditemukan');
-            }
-            $breadcrumbs = [
-                ['label' => 'Dashboard', 'url' => route('fo.dashboard')],
-                ['label' => 'Detail Pengajuan', 'url' => '#'],
-            ];
-            Log::info('Credit application detail viewed', [
-                'id' => $id,
-                'resi_number' => $application['resi_number'] ?? '-',
-                'status' => $application['status'],
-                'officer' => Auth::user()->name ?? 'Unknown'
-            ]);
-            return view('officer.fundingOfficer.detailApplication', compact('application', 'breadcrumbs'));
-        } catch (\Exception $e) {
-            Log::error('Error loading credit application detail', [
-                'id' => $id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return redirect()->back()->with('error', 'Gagal memuat detail pengajuan kredit: ' . $e->getMessage());
-        }
-    }
-
+    // ===================================================
+    // PENGADUAN
+    // ===================================================
     public function complaint()
     {
         try {
@@ -228,14 +223,13 @@ class SuperAdminController extends Controller
                 'heading' => 'Kelola Pengaduan',
                 'subHeading' => 'Daftar pengaduan yang perlu ditangani',
                 'title' => 'Tabel Pengaduan',
-                
+
                 'breadcrumbs' => [
-                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-                    ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+                    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                    ['label' => 'Pengaduan', 'url' => route('admin.complaint')],
                 ],
-                
+
                 'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status'],
-                
                 'tableColumns' => [
                     ['key' => 'name', 'align' => 'start'],
                     ['key' => 'subject', 'align' => 'start'],
@@ -243,10 +237,10 @@ class SuperAdminController extends Controller
                     ['key' => 'phone', 'align' => 'start'],
                     ['key' => 'status', 'type' => 'status', 'align' => 'center'],
                 ],
-                
+
                 'datas' => $pendingComplaints,
                 'searchPlaceholder' => 'Cari pengaduan...',
-                
+
                 'showActions' => true,
                 'actions' => [
                     'delete' => [
@@ -257,13 +251,13 @@ class SuperAdminController extends Controller
                         'title' => 'Lihat Detail'
                     ],
                 ],
-                
+
                 'showDeleteModal' => true,
                 'deleteModal' => [
                     'header' => 'Hapus Pengaduan',
                     'description' => 'Apakah Anda yakin ingin menghapus pengaduan ini?'
                 ],
-                
+
                 'emptyMessage' => 'Tidak ada pengaduan.',
             ]);
 
@@ -274,115 +268,541 @@ class SuperAdminController extends Controller
     }
 
     public function complaintHistory()
+{
+    try {
+        $respondedComplaints = $this->complaintService->getRespondedComplaints();
+
+        return view('officer.superAdmin.table', [
+            'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
+            'heading' => 'Histori Pengaduan',
+            'subHeading' => 'Daftar pengaduan yang telah ditangani',
+            'title' => 'Tabel Histori Pengaduan',
+
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Pengaduan', 'url' => route('admin.complaint')],
+                ['label' => 'Histori', 'url' => route('admin.complaint.history')],
+            ],
+
+            'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
+            'tableColumns' => [
+                ['key' => 'name', 'align' => 'start'],
+                ['key' => 'subject', 'align' => 'start'],
+                ['key' => 'email', 'align' => 'start'],
+                ['key' => 'phone', 'align' => 'start'],
+                ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
+            ],
+
+            'datas' => $respondedComplaints,
+            'searchPlaceholder' => 'Cari histori pengaduan...',
+
+            'showActions' => true,
+            'actions' => [
+                'edit' => [
+                    'route' => function($data) {
+                        return route('admin.complaint.detail', $data['id']);
+                    },
+                    'title' => 'Lihat Detail'
+                ],
+            ],
+
+            'showDeleteModal' => false,
+            'emptyMessage' => 'Belum ada histori pengaduan.',
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
+        return back()->with('error', 'Gagal memuat histori pengaduan');
+    }
+}
+
+    public function complaintDetail($id)
     {
         try {
-            $respondedComplaints = $this->complaintService->getRespondedComplaints();
+            $complaint = $this->complaintService->getComplaintById($id);
 
-            return view('officer.superAdmin.table', [
-                'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
-                'heading' => 'Histori Pengaduan',
-                'subHeading' => 'Daftar pengaduan yang telah ditangani',
-                'title' => 'Tabel Histori Pengaduan',
-                
-                'breadcrumbs' => [
-                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-                    ['label' => 'Histori', 'url' => route('helpdesk.history')],
-                ],
-                
-                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
-                
-                'tableColumns' => [
-                    ['key' => 'name', 'align' => 'start'],
-                    ['key' => 'subject', 'align' => 'start'],
-                    ['key' => 'email', 'align' => 'start'],
-                    ['key' => 'phone', 'align' => 'start'],
-                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
-                    ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
-                ],
-                
-                'datas' => $respondedComplaints,
-                'searchPlaceholder' => 'Cari histori pengaduan...',
-                
-                'showActions' => true,
-                'actions' => [
-                    'edit' => [
-                        'route' => fn($data) => route('admin.complaint.detail', $data['id']),
-                        'title' => 'Lihat Detail'
-                    ],
-                ],
-                
-                'showDeleteModal' => false,
-                'emptyMessage' => 'Belum ada histori pengaduan.',
-            ]);
+            if (!$complaint) {
+                return redirect()->route('admin.complaint')
+                    ->with('error', 'Pengaduan tidak ditemukan.');
+            }
 
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Pengaduan', 'url' => route('admin.complaint')],
+                ['label' => 'Detail', 'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.compalainDetail', compact('complaint', 'breadcrumbs'));
         } catch (\Exception $e) {
-            Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
-            return back()->with('error', 'Gagal memuat histori pengaduan');
+            Log::error('Error loading complaint detail', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('admin.complaint')
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
     public function complaintDelete($id)
     {
         try {
-            Log::info('Deleting complaint: ' . $id);
             $result = $this->complaintService->deleteComplaint($id);
             if (!$result) {
-                Log::warning('Complaint not found for deletion: ' . $id);
-                return redirect()->route('helpdesk.complaint')
+                return redirect()->route('admin.complaint')
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
-            Log::info('Complaint deleted successfully: ' . $id);
-            return redirect()->route('helpdesk.complaint')
+            Log::info('Complaint deleted', ['id' => $id, 'officer' => Auth::user()->name ?? 'Unknown']);
+            return redirect()->route('admin.complaint')
                 ->with('success', 'Pengaduan berhasil dihapus.');
         } catch (\Exception $e) {
-            Log::error('Error deleting complaint: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan saat menghapus pengaduan: ' . $e->getMessage());
+            Log::error('Error deleting complaint', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('admin.complaint')
+                ->with('error', 'Gagal menghapus pengaduan');
         }
     }
 
-    public function complaintDetail($id)
+    // ===================================================
+    // AKUN
+    // ===================================================
+    public function account()
     {
         try {
-            Log::info('Viewing complaint detail: ' . $id);
+            $accounts = $this->userService->getAllUsers();
 
-            $heading = 'Detail Pengaduan';
-            $subHeading = 'Informasi lengkap pengaduan nasabah';
-            $title = 'Detail Pengaduan';
+            return view('officer.superAdmin.table', [
+                'pageTitle' => 'Kelola Akun | e-Form Bank Lampung',
+                'heading' => 'Kelola Akun',
+                'subHeading' => 'Daftar akun yang tersedia di sistem',
+                'title' => 'Tabel Akun',
 
-            $complaint = $this->complaintRepo->findById($id);
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                    ['label' => 'Akun', 'url' => route('admin.account')],
+                ],
 
-            if (!$complaint) {
-                Log::warning('Complaint not found: ' . $id);
-                return redirect()->route('helpdesk.complaint')
-                    ->with('error', 'Pengaduan tidak ditemukan.');
-            }
+                'tableHeader' => ['Nama', 'Email', 'Role', 'Kantor', 'Status'],
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'role', 'type' => 'badge', 'align' => 'center'],
+                    ['key' => 'office_name', 'align' => 'start'],
+                    ['key' => 'is_active', 'type' => 'status', 'align' => 'center'],
+                ],
 
-            $complaint->maker = (object) [
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-            ];
+                'datas' => $accounts,
+                'searchPlaceholder' => 'Cari akun...',
 
-            Log::info('Complaint detail loaded', [
-                'id' => $id,
-                'status' => $complaint->status,
-                'response_text_type' => gettype($complaint->response_text),
-                'has_response' => !empty($complaint->response_text)
+                'showActions' => true,
+                'actions' => [
+                    'delete' => [
+                        'route' => fn($data) => route('admin.account.delete', $data['id'])
+                    ],
+                    'edit' => [
+                        'route' => fn($data) => route('admin.account.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+
+                'showDeleteModal' => true,
+                'deleteModal' => [
+                    'header' => 'Hapus Akun',
+                    'description' => 'Apakah Anda yakin ingin menghapus akun ini? Tindakan ini tidak dapat diundoing.'
+                ],
+
+                'emptyMessage' => 'Tidak ada akun yang tersedia.',
+
+                'showAddButton' => true,
+                'addButton' => [
+                    'label' => 'Tambah Akun',
+                    'url' => route('admin.account.add'),
+                ],
             ]);
 
-            return view('officer.helpdesk.detailComplaint', compact(
-                'complaint',
-                'heading',
-                'subHeading',
-                'title'
-            ));
+        } catch (\Exception $e) {
+            Log::error('Error loading accounts', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat daftar akun');
+        }
+    }
+
+    public function accountDetail($id)
+    {
+        try {
+            $account = $this->userService->getUserDetail($id);
+            if (!$account) {
+                return redirect()->route('admin.account')->with('error', 'Akun tidak ditemukan.');
+            }
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Akun', 'url' => route('admin.account')],
+                ['label' => 'Detail', 'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.accountDetail', compact('account', 'breadcrumbs'));
+        } catch (\Exception $e) {
+            Log::error('Error loading account detail', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('admin.account')->with('error', 'Gagal memuat detail akun');
+        }
+    }
+
+    public function accountEdit($id)
+    {
+        try {
+            $account = $this->userService->getUserDetail($id);
+            if (!$account) {
+                return redirect()->route('admin.account')->with('error', 'Akun tidak ditemukan.');
+            }
+
+            $offices = $this->officeService->getAllOffices();
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Akun', 'url' => route('admin.account')],
+                ['label' => 'Edit', 'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.accountEdit', compact('account', 'offices', 'breadcrumbs'));
+        } catch (\Exception $e) {
+            Log::error('Error loading account edit', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('admin.account')->with('error', 'Gagal memuat form edit akun');
+        }
+    }
+
+    public function accountAdd()
+    {
+        try {
+            $offices = $this->officeService->getAllOffices();
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Akun', 'url' => route('admin.account')],
+                ['label' => 'Tambah', 'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.accountAdd', compact('breadcrumbs', 'offices'));
+        } catch (\Exception $e) {
+            Log::error('Error loading account add form', ['error' => $e->getMessage()]);
+            return redirect()->route('admin.account')->with('error', 'Gagal memuat form tambah akun');
+        }
+    }
+
+    public function accountStore(Request $request)
+    {
+        try {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'username' => 'required|string|max:255|unique:users',
+                'email' => 'required|email|unique:users',
+                'password' => 'required|string|min:6|confirmed',
+                'role' => 'required|string',
+                'office_code' => 'required|string',
+                'npp' => 'required|string|unique:users',
+            ]);
+
+            $result = $this->userService->createUser($request->all());
+
+            Log::info('Account created', [
+                'name' => $request->name,
+                'officer' => Auth::user()->name ?? 'Unknown'
+            ]);
+
+            return redirect()->route('admin.account')->with('success', 'Akun berhasil ditambahkan');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withInput()->withErrors($e->errors());
+        } catch (\Exception $e) {
+            Log::error('Error creating account', ['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
+    public function accountUpdate(Request $request, $id)
+{
+    try {
+        // Ambil user yang akan diupdate
+        $user = $this->userService->getUserDetail($id);
+
+        // Dapatkan ID yang benar (untuk MongoDB gunakan _id)
+        $userId = $user->_id ?? $user->id;
+
+        // LOG untuk debugging
+        Log::info('Updating user', [
+            'user_id' => $userId,
+            'current_username' => $user->username,
+            'current_email' => $user->email,
+            'current_npp' => $user->npp,
+            'new_username' => $request->username,
+            'new_email' => $request->email,
+            'new_npp' => $request->npp,
+        ]);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('users', 'username')->ignore($userId, '_id')
+            ],
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($userId, '_id')
+            ],
+            'role' => 'required|string',
+            'office_code' => 'required|string',
+            'npp' => [
+                'required',
+                'string',
+                Rule::unique('users', 'npp')->ignore($userId, '_id')
+            ],
+            'confirm_npp' => 'required|string',
+            'password' => 'nullable|string|min:6', // password optional
+        ]);
+
+        Log::info('Validation passed');
+
+        $result = $this->userService->updateUser($userId, $request->except(['confirm_npp', 'password_confirmation']), $request->confirm_npp);
+
+        Log::info('Account updated', ['id' => $userId, 'officer' => Auth::user()->name ?? 'Unknown']);
+
+        return redirect()->route('admin.account')->with('success', 'Akun berhasil diperbarui');
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        Log::error('Validation Error', [
+            'errors' => $e->errors(),
+            'messages' => $e->getMessage()
+        ]);
+        return redirect()->back()->withInput()->withErrors($e->errors());
+    } catch (\Exception $e) {
+        Log::error('Error updating account', [
+            'id' => $id,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+        return redirect()->back()->withInput()->with('error', $e->getMessage());
+    }
+}
+
+    public function accountDelete(Request $request, $id)
+{
+    try {
+        // Validasi NPP konfirmasi
+        $request->validate([
+            'confirm_npp' => 'required|string',
+        ]);
+
+        if (Auth::id() == $id) {
+            return redirect()->route('admin.account')
+                ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        // Get user to confirm NPP
+        $user = $this->userService->getUserDetail($id);
+
+        // Validasi NPP sesuai
+        if ($user->npp !== $request->confirm_npp) {
+            return redirect()->back()
+                ->with('error', 'NPP yang Anda masukkan tidak sesuai. Penghapusan akun dibatalkan.');
+        }
+
+        $result = $this->userService->deleteUser($id, $request->confirm_npp);
+
+        Log::info('Account deleted', [
+            'id' => $id,
+            'name' => $user->name,
+            'npp' => $user->npp,
+            'officer' => Auth::user()->name ?? 'Unknown'
+        ]);
+
+        return redirect()->route('admin.account')
+            ->with('success', 'Akun berhasil dihapus');
+
+    } catch (\Exception $e) {
+        Log::error('Error deleting account', [
+            'id' => $id,
+            'error' => $e->getMessage()
+        ]);
+        return redirect()->route('admin.account')
+            ->with('error', 'Gagal menghapus akun: ' . $e->getMessage());
+    }
+}
+
+    // ===================================================
+    // KANTOR
+    // ===================================================
+public function office()
+{
+    try {
+        $offices = $this->officeService->getAllOffices();
+
+        return view('officer.superAdmin.table', [
+            'pageTitle' => 'Kelola Kantor | e-Form Bank Lampung',
+            'heading' => 'Kelola Kantor Cabang',
+            'subHeading' => 'Daftar kantor cabang yang tersedia',
+            'title' => 'Tabel Kantor Cabang',
+
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Kantor', 'url' => route('admin.office')],
+            ],
+
+            'tableHeader' => ['Nama Kantor', 'Kode Kantor', 'Status'],
+            'tableColumns' => [
+                ['key' => 'name', 'align' => 'start'],
+                ['key' => 'code', 'align' => 'start'],
+                ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+            ],
+
+            'datas' => $offices,
+            'searchPlaceholder' => 'Cari kantor cabang...',
+
+            'showActions' => true,
+            'actions' => [
+                'edit' => [
+                    'route' => fn($data) => route('admin.office.manage', $data['id']),
+                    'title' => 'Kelola'
+                ],
+            ],
+
+            'showDeleteModal' => false,
+            'emptyMessage' => 'Tidak ada kantor cabang.',
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Error loading offices', ['error' => $e->getMessage()]);
+        return back()->with('error', 'Gagal memuat daftar kantor cabang');
+    }
+}
+
+    public function officeManagement($officeCode)
+    {
+        try {
+            $result = $this->officeService->getOfficeDetail($officeCode);
+
+            $office = $result['office'];
+            $employees = $result['employees'];
+
+            // Format office data
+            $formattedOffice = [
+                'id'        => $office->office_code,
+                'name'      => $office->name,
+                'code'      => $office->office_code,
+                'address'   => $office->address ?? '-',
+                'status' => $office->status??'-',
+                'employees' => $employees->map(function ($emp) {
+                    return [
+                        'id'          => $emp->_id ?? $emp->id,
+                        'name'        => $emp->name        ?? '-',
+                        'username'    => $emp->username     ?? '-',
+                        'role'        => $emp->role         ?? '-',
+                        'email'       => $emp->email        ?? '-',
+                        'npp'         => $emp->npp          ?? '-',
+                        'office_code' => $emp->office_code  ?? '-',
+                        'office_name' => $emp->office_name  ?? '-',
+                    ];
+                })->toArray(),
+            ];
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                ['label' => 'Kantor',    'url' => route('admin.office')],
+                ['label' => 'Kelola',    'url' => '#'],
+            ];
+
+            return view('officer.superAdmin.officeManagement', [
+                'office'      => $formattedOffice,
+                'breadcrumbs' => $breadcrumbs,
+            ]);
 
         } catch (\Exception $e) {
-            Log::error('Error in HelpdeskController@detail: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            Log::error('Error loading office management', [
+                'office_code' => $officeCode,
+                'error'       => $e->getMessage(),
+            ]);
+            return redirect()->route('admin.office')
+                ->with('error', 'Gagal memuat data kantor: ' . $e->getMessage());
+        }
+    }
+
+    // ── NEW: Handle form submit dari modal Edit Cabang ──
+    public function officeUpdate(Request $request, $officeCode)
+    {
+        try {
+            $request->validate([
+                'office_name'    => 'required|string|max:255',
+                'office_address' => 'nullable|string|max:500',
+            ]);
+
+            $data = [
+                'name'    => $request->office_name,
+                'address' => $request->office_address ?? '',
+            ];
+
+            $this->officeService->updateOffice($officeCode, $data);
+
+            Log::info('Office updated', [
+                'office_code' => $officeCode,
+                'officer'     => Auth::user()->name ?? 'Unknown',
+            ]);
+
+            return redirect()->route('admin.office.manage', $officeCode)
+                ->with('success', 'Cabang berhasil diperbarui.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withInput()->withErrors($e->errors());
+
+        } catch (\Exception $e) {
+            Log::error('Error updating office', [
+                'office_code' => $officeCode,
+                'error'       => $e->getMessage(),
+            ]);
+            return redirect()->back()->withInput()
+                ->with('error', 'Gagal memperbarui cabang: ' . $e->getMessage());
+        }
+    }
+
+    public function officeFreeze(Request $request, $officeCode)
+    {
+        try {
+            $this->officeService->freezeOffice($officeCode);
+
+            Log::info('Office frozen', [
+                'office_code' => $officeCode,
+                'officer'     => Auth::user()->name ?? 'Unknown',
+            ]);
+
+            return redirect()->route('admin.office.manage', $officeCode)
+                ->with('success', 'Kantor berhasil dibekukan.');
+
+        } catch (\Exception $e) {
+            Log::error('Error freezing office', [
+                'office_code' => $officeCode,
+                'error'       => $e->getMessage(),
+            ]);
+            return redirect()->back()
+                ->with('error', 'Gagal membekukan kantor: ' . $e->getMessage());
+        }
+    }
+
+    public function officeUnFreeze(Request $request, $officeCode)
+    {
+        try {
+            $this->officeService->activateOffice($officeCode);
+
+            Log::info('Office unfrozen', [
+                'office_code' => $officeCode,
+                'officer'     => Auth::user()->name ?? 'Unknown',
+            ]);
+
+            return redirect()->route('admin.office.manage', $officeCode)
+                ->with('success', 'Kantor berhasil dibuka kembali.');
+
+        } catch (\Exception $e) {
+            Log::error('Error unfreezing office', [
+                'office_code' => $officeCode,
+                'error'       => $e->getMessage(),
+            ]);
+            return redirect()->back()
+                ->with('error', 'Gagal membuka pembekuan kantor: ' . $e->getMessage());
         }
     }
 }

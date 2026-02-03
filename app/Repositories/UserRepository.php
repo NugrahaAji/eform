@@ -78,4 +78,15 @@ class UserRepository
             ->where('role', $role)
             ->get();
     }
+    // UserRepository.php
+
+    public function findByUsername($username)
+    {
+        return User::where('username', $username)->first();
+    }
+
+    public function findByEmail($email)
+    {
+        return User::where('email', $email)->first();
+    }
 }

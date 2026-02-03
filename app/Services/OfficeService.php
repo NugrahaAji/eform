@@ -17,16 +17,45 @@ class OfficeService
         $this->userRepo = $userRepo;
     }
 
+    /**
+     * Get all offices - returns original collection for form display
+     */
     public function getAllOffices()
     {
         return $this->officeRepo->all();
+    }
+
+    /**
+     * Get formatted offices for table/admin view
+     */
+    public function getFormattedOffices()
+    {
+        $offices = $this->officeRepo->all();
+
+        // Format untuk table view
+        return $offices->map(function($office) {
+            return [
+                'id' => $office->office_code ?? $office->_id ?? $office->id,
+                'name' => $office->name ?? '-',
+                'code' => $office->office_code ?? '-',
+                'address' => $office->address ?? '-',
+                'status' => $office->status ?? 'ACTIVE',
+
+                // Untuk search
+                'searchable' => strtolower(
+                    ($office->name ?? '') . ' ' .
+                    ($office->office_code ?? '') . ' ' .
+                    ($office->address ?? '')
+                ),
+            ];
+        });
     }
 
     public function getOfficeDetail($officeCode)
     {
         $office = $this->officeRepo->findByCode($officeCode);
         if (!$office) {
-            return('Office not found');
+            throw new Exception('Office not found');
         }
 
         $employees = $this->userRepo->findByOfficeCode($officeCode);
@@ -39,7 +68,7 @@ class OfficeService
 
     public function createOffice(array $data)
     {
-        $data['status'] = $data['status'] ?? 'active';
+        $data['status'] = $data['status'] ?? 'ACTIVE';
         return $this->officeRepo->create($data);
     }
 
@@ -47,7 +76,7 @@ class OfficeService
     {
         $office = $this->officeRepo->update($officeCode, $data);
         if (!$office) {
-            return('Office not found');
+            throw new Exception('Office not found');
         }
         return $office;
     }
@@ -56,7 +85,7 @@ class OfficeService
     {
         $result = $this->officeRepo->delete($officeCode);
         if (!$result) {
-            return('Office not found or failed to delete');
+            throw new Exception('Office not found or failed to delete');
         }
         return $result;
     }
@@ -65,7 +94,7 @@ class OfficeService
     {
         $office = $this->officeRepo->freezeOffice($officeCode);
         if (!$office) {
-            return('Office not found');
+            throw new Exception('Office not found');
         }
         return $office;
     }
@@ -74,7 +103,7 @@ class OfficeService
     {
         $office = $this->officeRepo->activateOffice($officeCode);
         if (!$office) {
-            return('Office not found');
+            throw new Exception('Office not found');
         }
         return $office;
     }

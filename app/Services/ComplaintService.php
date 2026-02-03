@@ -83,30 +83,30 @@ class ComplaintService
         }
     }
 
-        public function formatComplaintsForTable($complaints): array
-    {
-        return $complaints->map(function ($complaint) {
-            return [
-                'id' => $complaint->id,
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'subject' => $complaint->subject ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'status' => $complaint->status,
-                'respond_date' => $complaint->respond_date,
-                'resi_number' => $complaint->resi_number ?? '',
-                
-                // Custom searchable string for search functionality
-                'searchable' => strtolower(
-                    ($complaint->maker[0]['name'] ?? '') . ' ' .
-                    ($complaint->subject ?? '') . ' ' .
-                    ($complaint->maker[0]['email'] ?? '') . ' ' .
-                    ($complaint->maker[0]['phone'] ?? '') . ' ' .
-                    ($complaint->resi_number ?? '')
-                ),
-            ];
-        })->toArray();
-    }
+        public function formatComplaintsForTable($complaints)
+{
+    return $complaints->map(function ($complaint) {
+        return [
+            'id' => $complaint->_id ?? $complaint->id,
+            'name' => $complaint->maker[0]['name'] ?? '-',
+            'subject' => $complaint->subject ?? '-',
+            'email' => $complaint->maker[0]['email'] ?? '-',
+            'phone' => $complaint->maker[0]['phone'] ?? '-',
+            'status' => $complaint->status ?? '-',
+            'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
+            'resi_number' => $complaint->resi_number ?? '-',
+
+            // Custom searchable string for search functionality
+            'searchable' => strtolower(
+                ($complaint->maker[0]['name'] ?? '') . ' ' .
+                ($complaint->subject ?? '') . ' ' .
+                ($complaint->maker[0]['email'] ?? '') . ' ' .
+                ($complaint->maker[0]['phone'] ?? '') . ' ' .
+                ($complaint->resi_number ?? '')
+            ),
+        ];
+    })->toArray();
+}
 
     public function respondToComplaint($id, $responseText)
     {
@@ -227,6 +227,7 @@ class ComplaintService
                 'phone' => $complaint->maker[0]['phone'] ?? '-',
                 'subject' => $complaint->subject ?? '-',
                 'status' => $complaint->status,
+                'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
                 'created_at' => $complaint->created_at->format('d-m-Y H:i'),
             ];
         });
