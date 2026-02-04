@@ -5,9 +5,9 @@
     @section('content')
 
     {{-- HERO SECTION --}}
-    <section class="w-full min-h-[calc(100svh-106px)] py-16 md:py-0 text-white bg-gradient-to-br from-[#155DFC] to-[#193CB8] relative overflow-hidden flex items-center">
+    <section class="w-full min-h-[calc(100svh-106px)] py-16 md:py-0 text-white bg-gradient-to-br from-[#155DFC] to-[#193CB8] relative overflow-hidden flex items-center ">
 
-    <div class="relative max-w-360 mx-auto px-4 md:px-6 ">
+    <div class="relative max-w-360 mx-auto px-4 md:px-6 fade-section">
         <div class="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-16">
 
         {{-- TEXT CONTENT --}}
@@ -44,7 +44,7 @@
         </div>
     </div>
     </section>
-    
+
     {{-- PRODUK & LAYANAN SECTION --}}
     <section id="pelajari" class="scroll-mt-30 fade-section py-20 md:py-24 min-h-[calc(100svh-106px)] growth">
     <div class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
@@ -78,7 +78,7 @@
             <p class="mt-4 text-[#546E7A] text-xl font-normal leading-relaxed flex-grow">
             Sampaikan keluhan Anda dengan mudah, klik untuk informasi lengkapnya.
             </p>
-            
+
             <ul class="mt-4 space-y-3">
                 <li class="flex items-center gap-3 text-lg font-normal">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">

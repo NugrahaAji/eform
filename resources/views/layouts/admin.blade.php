@@ -18,7 +18,7 @@
     <x-sidebar />
 
     <!-- Main Content Area - dengan margin-left untuk memberi ruang sidebar -->
-    <main class="ml-0 lg:ml-[18rem] min-h-screen px-4 py-2">
+    <main class="ml-0 lg:ml-[20rem] min-h-screen px-4 py-2">
         <div>
             @yield('content')
             @stack('modals')

@@ -787,16 +787,6 @@ removeFile() { this.fileName = ''; this.$root.fileNameKk = ''; this.fileUrl = ''
   </div>
 </div>
 
-{{-- Debug Panel (OPSIONAL - Hapus setelah selesai debug) --}}
-<div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg" x-show="office_code">
-  <p class="text-xs text-gray-600">
-    <strong>Debug:</strong> Selected office_code = <span x-text="office_code"></span>
-  </p>
-  <p class="text-xs text-gray-600">
-    Office Name: <span x-text="office_code ? (@js($offices->pluck('name', 'office_code'))[office_code] || 'Not found') : 'None'"></span>
-  </p>
-</div>
-
   {{-- Tujuan Pinjaman --}}
   <div class="mt-8">
     <label class="mb-2 block text-xs font-normal text-gray-900">Tujuan Pinjaman <span class="text-red-600">*</span></label>
