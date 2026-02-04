@@ -43,7 +43,7 @@ class StageController extends Controller
             if (!$this->isValidResiFormat($resi)) {
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', 'Format nomor resi tidak valid. Gunakan format PO-XXX untuk pengaduan atau CA-XXX untuk kredit.');
+                    ->with('error', 'Format nomor resi tidak valid. Gunakan format POXXX untuk pengaduan atau CAXXX untuk kredit.');
             }
 
             $data = $this->getDataByResi($resi);
