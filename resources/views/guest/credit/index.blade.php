@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- HERO SECTION --}}
-<section class="w-full min-h-[calc(100svh-106px)] bg-white relative overflow-hidden">
+<section class="w-full min-h-[calc(100svh-106px)] bg-white relative overflow-hidden fade-section">
   <div class="relative max-w-[1440px] mx-auto px-4 md:px-6 py-20 md:py-28">
     <div class="grid grid-cols-1 md:grid-cols-2 items-center gap-12 md:gap-16">
 
@@ -53,7 +53,7 @@
 </section>
 
 {{-- KEUNTUNGAN SECTION --}}
-<section class="min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white">
+<section class="min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white fade-section">
   <div class="max-w-[1440px] mx-auto px-4 md:px-6">
 
     <div class="text-center mb-16">
@@ -129,7 +129,7 @@
 </section>
 
 {{-- PERSYARATAN SECTION --}}
-<section id="persyaratan" class="scroll-mt-10 min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white">
+<section id="persyaratan" class="scroll-mt-10 min-h-[calc(100svh-106px)] py-20 md:py-24 bg-white fade-section">
   <div class="max-w-[1440px] mx-auto px-4 md:px-6">
 
     <div class="text-center -z-1">
@@ -252,7 +252,7 @@
 <section class="min-h-[calc(100svh-106px)] py-20 md:py-24 overflow-hidden
          bg-[url('/assets/images/BackgroundApply.png')]
          bg-cover bg-center
-         flex items-center justify-center">
+         flex items-center justify-center fade-section">
 
   <div class="max-w-[1440px] mx-auto px-4 md:px-6 text-center">
 
@@ -270,3 +270,51 @@
 </section>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Opsi untuk Intersection Observer
+    const observerOptions = {
+        root: null, // viewport
+        threshold: 0.3, // Animasi berjalan ketika 10% elemen terlihat
+        rootMargin: "0px"
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+
+                // Hapus state awal (tersembunyi)
+                el.classList.remove('opacity-0', 'translate-y-20');
+
+                // Tambahkan state akhir (muncul)
+                el.classList.add('opacity-100', 'translate-y-0');
+
+                // Hentikan observasi setelah animasi selesai agar tidak berulang
+                observer.unobserve(el);
+            }
+        });
+    }, observerOptions);
+
+    // Targetkan elemen dengan class 'fade-section' sesuai HTML Anda
+    const fadeElements = document.querySelectorAll('.fade-section');
+
+    fadeElements.forEach(el => {
+        // Setup class transisi Tailwind (Initial State)
+        el.classList.add(
+            'transition-all',
+            'duration-1000',
+            'ease-out',
+            'transform',
+            'opacity-0',
+            'translate-y-20' // Jarak geser ke bawah
+        );
+
+        // Mulai observe
+        observer.observe(el);
+    });
+});
+</script>
+@endpush

@@ -21,9 +21,6 @@ class StageController extends Controller
         $this->creditService = $creditService;
     }
 
-    /**
-     * Halaman Input Cek Status
-     */
     public function checkStatus()
     {
         $heading = 'Cek Status Layanan';
@@ -31,9 +28,6 @@ class StageController extends Controller
         return view('guest.stage.checkStatus', compact('heading', 'subheading'));
     }
 
-    /**
-     * Logic Pemrosesan Cek Status (Form Submit)
-     */
     public function check(Request $request)
     {
         try {
@@ -78,16 +72,13 @@ class StageController extends Controller
         }
     }
 
-    /**
-     * Halaman Status — dinamis berdasarkan type & status
-     */
     public function checkResi($resi)
     {
         try {
             $resi = strtoupper($resi);
 
             if (!$this->isValidResiFormat($resi)) {
-                return redirect()->route('stage.checkStatus')
+                return redirect()->route('stage.check')
                     ->with('error', 'Format nomor resi tidak valid.');
             }
 
@@ -95,7 +86,7 @@ class StageController extends Controller
 
             if (!$data) {
                 Log::warning('Resi not found in checkResi', ['resi' => $resi]);
-                return redirect()->route('stage.checkStatus')
+                return redirect()->route('stage.check')
                     ->with('error', 'Nomor resi tidak ditemukan.');
             }
 
@@ -113,16 +104,11 @@ class StageController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return redirect()->route('stage.checkStatus')
+            return redirect()->route('stage.check')
                 ->with('error', 'Terjadi kesalahan saat memuat status. Silakan coba lagi.');
         }
     }
 
-    // --- PRIVATE METHODS ---
-
-    /**
-     * Bangun semua data view secara dinamis
-     */
     private function buildViewData($resi, $type, $submission, $isCompleted)
     {
         $viewData = [
@@ -139,9 +125,6 @@ class StageController extends Controller
         return array_merge($viewData, $this->getCompletedData($type, $submission));
     }
 
-    /**
-     * Data view untuk status pending / review
-     */
     private function getPendingData($type, $submission)
     {
         $isPending = $submission->status === 'SUBMITTED';
@@ -167,9 +150,6 @@ class StageController extends Controller
         ];
     }
 
-    /**
-     * Data view untuk status completed (responded / approved / rejected)
-     */
     private function getCompletedData($type, $submission)
     {
         $base = [
@@ -186,7 +166,6 @@ class StageController extends Controller
             ]);
         }
 
-        // CREDIT — APPROVED
         if ($submission->status === 'APPROVED') {
             return array_merge($base, [
                 'title'         => 'Pengajuan Kredit Disetujui',
@@ -197,7 +176,6 @@ class StageController extends Controller
             ]);
         }
 
-        // CREDIT — REJECTED
         return array_merge($base, [
             'title'         => 'Pengajuan Kredit Ditolak',
             'subTitle'      => 'Mohon maaf, pengajuan kredit Anda belum dapat kami setujui.',
@@ -207,9 +185,6 @@ class StageController extends Controller
         ]);
     }
 
-    /**
-     * Get data berdasarkan nomor resi
-     */
     private function getDataByResi($resi)
     {
         try {
@@ -239,9 +214,6 @@ class StageController extends Controller
         }
     }
 
-    /**
-     * Cek apakah status sudah completed
-     */
     private function isCompletedStatus($type, $status)
     {
         if ($type === 'COMPLAINT') {
@@ -255,9 +227,6 @@ class StageController extends Controller
         return false;
     }
 
-    /**
-     * Validasi format resi
-     */
     private function isValidResiFormat($resi)
     {
         return preg_match('/^(PO|CA)[A-Z0-9]+$/i', $resi);

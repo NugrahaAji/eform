@@ -127,50 +127,50 @@
     </section>
 
     @endsection
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Opsi untuk Intersection Observer
+    const observerOptions = {
+        root: null, // viewport
+        threshold: 0.1, // Animasi berjalan ketika 10% elemen terlihat
+        rootMargin: "0px"
+    };
 
-    @push('scripts')
-    <script>
-    function isInViewport(el, offset = 0) {
-    const rect = el.getBoundingClientRect();
-    return (
-        rect.top <= (window.innerHeight * 0.8) &&
-        rect.bottom >= 0
-    );
-    }
-    function animateFadeUp() {
-    document.querySelectorAll('.fade-up').forEach(function(el) {
-        if (isInViewport(el, 0)) {
-        el.classList.add('opacity-100');
-        el.classList.remove('opacity-0', 'translate-y-8');
-        }
-    });
-    }
-    document.querySelectorAll('.fade-up').forEach(function(el) {
-    el.classList.add('opacity-0', 'translate-y-8', 'transition-all', 'duration-600', 'ease-in-out');
-    });
-    window.addEventListener('scroll', animateFadeUp);
-    window.addEventListener('DOMContentLoaded', animateFadeUp);
-    window.addEventListener('resize', animateFadeUp);
+    const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
 
-    function isInViewport(el, threshold = 0.3) {
-    const rect = el.getBoundingClientRect();
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    return rect.top <= vh * threshold && rect.bottom >= 0;
-    }
-    function animateGrowth() {
-    document.querySelectorAll('.growth').forEach(function(el) {
-        if (isInViewport(el, 0.8)) {
-        el.classList.add('opacity-100', 'scale-100', 'translate-y-0');
-        el.classList.remove('opacity-0', 'scale-95', 'translate-y-8');
-        }
+                // Hapus state awal (tersembunyi)
+                el.classList.remove('opacity-0', 'translate-y-12');
+
+                // Tambahkan state akhir (muncul)
+                el.classList.add('opacity-100', 'translate-y-0');
+
+                // Hentikan observasi setelah animasi selesai agar tidak berulang
+                observer.unobserve(el);
+            }
+        });
+    }, observerOptions);
+
+    // Targetkan elemen dengan class 'fade-section' sesuai HTML Anda
+    const fadeElements = document.querySelectorAll('.fade-section');
+
+    fadeElements.forEach(el => {
+        // Setup class transisi Tailwind (Initial State)
+        el.classList.add(
+            'transition-all',
+            'duration-1000',
+            'ease-out',
+            'transform',
+            'opacity-0',
+            'translate-y-12' // Jarak geser ke bawah
+        );
+
+        // Mulai observe
+        observer.observe(el);
     });
-    }
-    document.querySelectorAll('.growth').forEach(function(el) {
-    el.classList.add('opacity-0', 'scale-95', 'translate-y-8', 'transition-all', 'duration-1000', 'ease-in-out');
-    el.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
-    });
-    window.addEventListener('scroll', animateGrowth);
-    window.addEventListener('DOMContentLoaded', animateGrowth);
-    window.addEventListener('resize', animateGrowth);
-    </script>
-    @endpush
+});
+</script>
+@endpush

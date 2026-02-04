@@ -29,7 +29,7 @@ class CreditFormController extends Controller
     }
     public function showForm()
     {
-        $offices = $this->officeService->getAllOffices();
+        $offices = $this->officeService->getActiveOffices();
         $title = 'Kredit Pegawai';
         $subTitle = 'Bank Lampung - Solusi Pembiayaan Usaha Anda';
 
@@ -173,7 +173,7 @@ class CreditFormController extends Controller
 
             if ($result['success']) {
                 // 3. Redirect ke Halaman Stage Review
-                return redirect()->route('stage.review', ['resi' => $result['resi_number']])
+                return redirect()->route('stage.check', ['resi' => $result['resi_number']])
                     ->with('success', 'Pengajuan kredit berhasil dikirim! Nomor resi Anda: ' . $result['resi_number']);
             } else {
                 return redirect()->back()

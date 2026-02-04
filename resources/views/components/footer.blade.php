@@ -38,13 +38,13 @@
           <h4 class="text-lg font-semibold text-white mb-2">Layanan</h4>
           <ul class="space-y-2 text-[#f0f0f0]">
             <li>
-              <a href="{{ url('/kredit-usaha') }}">Kredit</a>
+              <a href="{{ route('kredit') }}">Kredit</a>
             </li>
             <li>
-              <a href="{{ url('/pengaduan') }}">Pengaduan</a>
+              <a href="{{ route('pengaduan.form') }}">Pengaduan</a>
             </li>
             <li>
-              <a href="{{ url('/cek-status') }}">Cek Status</a>
+              <a href="{{ route('stage.checkStatus') }}">Cek Status</a>
             </li>
           </ul>
         </div>

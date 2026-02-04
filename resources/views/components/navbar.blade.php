@@ -17,8 +17,8 @@
         <ul class="absolute left-0 top-full mt-1 w-[280px] bg-white shadow-xl rounded-lg border border-gray-100
                    opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
           <li>
-            <a href="{{ route('kredit.form') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
-              Kredit 
+            <a href="{{ route('kredit') }}" class="block px-5 py-3 hover:bg-blue-50 hover:text-blue-600 transition">
+              Kredit
             </a>
           </li>
           <li>
