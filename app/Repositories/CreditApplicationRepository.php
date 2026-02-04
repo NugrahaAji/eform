@@ -4,54 +4,36 @@ namespace App\Repositories;
 
 use App\Models\CreditApplication;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 
 class CreditApplicationRepository
 {
-    protected $model;
-
-    public function __construct(CreditApplication $model)
+    public function create(array $data)
     {
-        $this->model = $model;
+        return CreditApplication::create($data);
     }
 
-    public function getAll(): Collection
+    public function findById($id)
     {
-        return $this->model->orderBy('created_at', 'desc')->get();
+        return CreditApplication::find($id);
     }
 
-    public function findById($id): ?CreditApplication
+    public function findByResiNumber($resiNumber)
     {
-        return $this->model->find($id);
+        return CreditApplication::where('resi_number', $resiNumber)->first();
     }
 
-    public function findByResiNumber(string $resiNumber): ?CreditApplication
+    public function findByStatus($status, $officeCode = null)
     {
-        return $this->model->where('resi_number', $resiNumber)->first();
+        $query = CreditApplication::where('status', $status);
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
+
+        return $query->orderBy('created_at', 'desc')->get();
     }
 
-    public function findByStatus(string $status): Collection
-    {
-        return $this->model
-            ->where('status', $status)
-            ->orderBy('created_at', 'desc')
-            ->get();
-    }
-
-    public function findByOfficeCode(string $officeCode): Collection
-    {
-        return $this->model
-            ->where('office_code', $officeCode)
-            ->orderBy('created_at', 'desc')
-            ->get();
-    }
-
-    public function create(array $data): ?CreditApplication
-    {
-        return $this->model->create($data);
-    }
-
-    public function update($id, array $data): bool
+    public function updateStatus($id, $status, $responseDetail = null)
     {
         $application = $this->findById($id);
 
@@ -59,27 +41,16 @@ class CreditApplicationRepository
             return false;
         }
 
-        return $application->update($data);
-    }
-
-    public function updateStatus($id, string $status, ?string $responseDetail = null): bool
-    {
-        $application = $this->findById($id);
-
-        if (!$application) {
-            return false;
-        }
-
-        $updateData = ['status' => $status];
+        $application->status = $status;
 
         if ($responseDetail !== null) {
-            $updateData['response_detail'] = $responseDetail;
+            $application->response_detail = $responseDetail;
         }
 
-        return $application->update($updateData);
+        return $application->save();
     }
 
-    public function addChecker($id, array $checkerData): bool
+    public function addChecker($id, array $checkerData)
     {
         $application = $this->findById($id);
 
@@ -87,12 +58,11 @@ class CreditApplicationRepository
             return false;
         }
 
-        $checkerData['checked_date'] = Carbon::now();
-
-        return $application->update(['checker' => $checkerData]);
+        $application->checker = $checkerData;
+        return $application->save();
     }
 
-    public function delete($id): bool
+    public function delete($id)
     {
         $application = $this->findById($id);
 
@@ -103,159 +73,94 @@ class CreditApplicationRepository
         return $application->delete();
     }
 
-    public function forceDelete($id): bool
+    public function restore($id)
     {
-        $application = $this->model->withTrashed()->find($id);
+        return CreditApplication::withTrashed()->find($id)?->restore();
+    }
 
-        if (!$application) {
-            return false;
+    public function generateResiNumber()
+    {
+        $date = Carbon::now()->format('Ymd');
+        $lastApplication = CreditApplication::where('resi_number', 'like', "RESI-{$date}-%")
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if ($lastApplication) {
+            $lastNumber = (int) substr($lastApplication->resi_number, -4);
+            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $newNumber = '0001';
         }
 
-        return $application->forceDelete();
+        return "RESI-{$date}-{$newNumber}";
     }
 
-    public function restore($id): bool
+    public function getStatistics($officeCode = null)
     {
-        $application = $this->model->withTrashed()->find($id);
+        $query = CreditApplication::query();
 
-        if (!$application) {
-            return false;
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
         }
 
-        return $application->restore();
-    }
-
-    public function countAll(): int
-    {
-        return $this->model->count();
-    }
-
-    public function countByStatus(string $status): int
-    {
-        return $this->model->where('status', $status)->count();
-    }
-
-    public function countTodayByStatus(string $status): int
-    {
         $today = Carbon::today();
 
-        return $this->model
-            ->where('status', $status)
-            ->where('created_at', '>=', $today)
-            ->count();
+        return [
+            'total' => (clone $query)->count(),
+            'submitted' => (clone $query)->where('status', CreditApplication::STATUS_SUBMITTED)->count(),
+            'approved' => (clone $query)->where('status', CreditApplication::STATUS_SUCCESS)->count(),
+            'rejected' => (clone $query)->where('status', CreditApplication::STATUS_REJECTED)->count(),
+            'today_submitted' => (clone $query)
+                ->where('status', CreditApplication::STATUS_SUBMITTED)
+                ->whereDate('created_at', $today)
+                ->count(),
+            'today_approved' => (clone $query)
+                ->where('status', CreditApplication::STATUS_SUCCESS)
+                ->whereDate('updated_at', $today)
+                ->count(),
+        ];
     }
 
-    public function paginate(int $perPage = 15, ?string $status = null)
+    public function getStatisticsByOffice($officeCode)
     {
-        $query = $this->model->orderBy('created_at', 'desc');
+        return $this->getStatistics($officeCode);
+    }
+
+    public function search($keyword, $status = null, $officeCode = null)
+    {
+        $query = CreditApplication::query();
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
 
         if ($status) {
             $query->where('status', $status);
         }
 
-        return $query->paginate($perPage);
-    }
-
-    public function generateResiNumber(): string
-    {
-        do {
-            $resiNumber = 'CA' . strtoupper(uniqid());
-
-            $exists = $this->model->where('resi_number', $resiNumber)->exists();
-        } while ($exists);
-
-        return $resiNumber;
-    }
-
-    public function getStatistics(): array
-    {
-        return [
-            'total' => $this->countAll(),
-            'submitted' => $this->countByStatus(CreditApplication::STATUS_SUBMITTED),
-            'approved' => $this->countByStatus(CreditApplication::STATUS_SUCCESS),
-            'rejected' => $this->countByStatus(CreditApplication::STATUS_REJECTED),
-            'today_submitted' => $this->countTodayByStatus(CreditApplication::STATUS_SUBMITTED),
-            'today_approved' => $this->countTodayByStatus(CreditApplication::STATUS_SUCCESS),
-        ];
-    }
-
-    public function search(string $keyword, ?string $status = null): Collection
-    {
-        $query = $this->model->where(function($q) use ($keyword) {
-            $q->where('maker.personal_data.name', 'like', "%{$keyword}%")
+        return $query->where(function($q) use ($keyword) {
+            $q->where('resi_number', 'like', "%{$keyword}%")
+              ->orWhere('maker.personal_data.name', 'like', "%{$keyword}%")
               ->orWhere('maker.personal_data.email', 'like', "%{$keyword}%")
-              ->orWhere('maker.personal_data.NIK', 'like', "%{$keyword}%")
-              ->orWhere('resi_number', 'like', "%{$keyword}%");
-        });
+              ->orWhere('maker.personal_data.phone', 'like', "%{$keyword}%")
+              ->orWhere('maker.personal_data.NIK', 'like', "%{$keyword}%");
+        })->orderBy('created_at', 'desc')->get();
+    }
 
-        if ($status) {
-            $query->where('status', $status);
+    public function getTrashed($officeCode = null)
+    {
+        $query = CreditApplication::onlyTrashed();
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
         }
 
-        return $query->orderBy('created_at', 'desc')->get();
+        return $query->orderBy('deleted_at', 'desc')->get();
     }
 
-    public function getTrashed(): Collection
+    public function isNikExists($nik, $excludeId = null)
     {
-        return $this->model->onlyTrashed()->orderBy('deleted_at', 'desc')->get();
-    }
-
-    public function getAllWithTrashed(): Collection
-    {
-        return $this->model->withTrashed()->orderBy('created_at', 'desc')->get();
-    }
-
-    public function bulkUpdateStatus(array $ids, string $status, ?string $responseDetail = null): int
-    {
-        $updateData = ['status' => $status];
-
-        if ($responseDetail !== null) {
-            $updateData['response_detail'] = $responseDetail;
-        }
-
-        return $this->model->whereIn('_id', $ids)->update($updateData);
-    }
-
-    public function bulkDelete(array $ids): int
-    {
-        return $this->model->whereIn('_id', $ids)->delete();
-    }
-
-    public function findByDateRange(Carbon $startDate, Carbon $endDate, ?string $status = null): Collection
-    {
-        $query = $this->model
-            ->whereBetween('created_at', [$startDate, $endDate]);
-
-        if ($status) {
-            $query->where('status', $status);
-        }
-
-        return $query->orderBy('created_at', 'desc')->get();
-    }
-
-    public function getStatisticsByOffice(string $officeCode): array
-    {
-        $baseQuery = $this->model->where('office_code', $officeCode);
-
-        return [
-            'total' => $baseQuery->count(),
-            'submitted' => (clone $baseQuery)->where('status', CreditApplication::STATUS_SUBMITTED)->count(),
-            'approved' => (clone $baseQuery)->where('status', CreditApplication::STATUS_SUCCESS)->count(),
-            'rejected' => (clone $baseQuery)->where('status', CreditApplication::STATUS_REJECTED)->count(),
-        ];
-    }
-
-    public function getLatest(int $limit = 10): Collection
-    {
-        return $this->model
-            ->orderBy('created_at', 'desc')
-            ->limit($limit)
-            ->get();
-    }
-
-    public function isNikExists(string $nik, $excludeId = null): bool
-    {
-        $query = $this->model->where('maker.personal_data.NIK', $nik);
+        $query = CreditApplication::where('maker.personal_data.NIK', $nik);
 
         if ($excludeId) {
             $query->where('_id', '!=', $excludeId);
@@ -264,25 +169,55 @@ class CreditApplicationRepository
         return $query->exists();
     }
 
-    public function getTotalCreditAmount(?string $status = null): float
+    public function getTotalCreditAmount($status = null, $officeCode = null)
     {
-        $query = $this->model;
+        $query = CreditApplication::query();
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
 
         if ($status) {
             $query->where('status', $status);
         }
 
-        return $query->get()->sum('maker.credit_data.amount');
+        return $query->sum('maker.credit_data.amount');
     }
 
-    public function getAverageCreditAmount(?string $status = null): float
+    public function getAverageCreditAmount($status = null, $officeCode = null)
     {
-        $query = $this->model;
+        $query = CreditApplication::query();
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
 
         if ($status) {
             $query->where('status', $status);
         }
 
-        return $query->get()->avg('maker.credit_data.amount');
+        return $query->avg('maker.credit_data.amount');
+    }
+
+    public function getApplicationsByDateRange($startDate, $endDate, $officeCode = null)
+    {
+        $query = CreditApplication::whereBetween('created_at', [$startDate, $endDate]);
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
+
+        return $query->orderBy('created_at', 'desc')->get();
+    }
+
+    public function getRecentApplications($limit = 10, $officeCode = null)
+    {
+        $query = CreditApplication::query();
+
+        if ($officeCode) {
+            $query->where('office_code', $officeCode);
+        }
+
+        return $query->orderBy('created_at', 'desc')->limit($limit)->get();
     }
 }

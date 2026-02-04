@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Officer;
 
+use App\Http\Controllers\Controller;
 use App\Mail\ResponseMail;
 use Illuminate\Http\Request;
 use App\Services\ComplaintService;
-use App\Repositories\ComplaintRepository;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class HelpdeskController extends Controller
 {
@@ -36,122 +36,181 @@ class HelpdeskController extends Controller
             'complaintTodayCompleteds'
         ));
     }
-
     public function complaint()
     {
-        $heading = 'Kelola Pengaduan';
-        $subHeading = 'Daftar pengaduan yang perlu ditangani';
-        $title = 'Tabel Pengaduan';
-        $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
-        $breadcrumbs = [
-            ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-            ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
-        ];
-        $complaints = $this->complaintService->getPendingComplaints();
-        return view('officer.helpdesk.complaint', compact(
-            'complaints',
-            'heading',
-            'subHeading',
-            'title',
-            'tableHeader',
-            'breadcrumbs'
-        ));
+        try {
+            // 1. Ambil Data Mentah
+            $pendingComplaints = $this->complaintService->getPendingComplaints();
+
+            // 2. Format Menggunakan Service (Logic Credit)
+            $formattedData = $this->complaintService->formatComplaintsForTable($pendingComplaints);
+
+            return view('officer.helpdesk.table', [
+                'pageTitle' => 'Kelola Pengaduan | e-Form Bank Lampung',
+                'heading' => 'Kelola Pengaduan',
+                'subHeading' => 'Daftar pengaduan yang perlu ditangani',
+                'title' => 'Tabel Pengaduan',
+
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                    ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+                ],
+
+                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status'],
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'subject', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                ],
+
+                'datas' => $formattedData, // Gunakan data yang sudah diformat
+                'searchPlaceholder' => 'Cari pengaduan...',
+
+                'showActions' => true,
+                'actions' => [
+                    'delete' => [
+                        // ID sudah aman berupa string dari formatter
+                        'route' => fn($data) => route('helpdesk.delete', $data['id'])
+                    ],
+                    'edit' => [
+                        'route' => fn($data) => route('helpdesk.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+
+                'showDeleteModal' => true,
+                'deleteModal' => [
+                    'header' => 'Hapus Pengaduan',
+                    'description' => 'Apakah Anda yakin ingin menghapus pengaduan ini?'
+                ],
+
+                'emptyMessage' => 'Tidak ada pengaduan.',
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading complaints', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat daftar pengaduan');
+        }
     }
 
     public function history()
     {
-            $heading = 'Histori Pengaduan';
-            $subHeading = 'Daftar pengaduan yang telah ditangani';
-            $title = 'Tabel Pengaduan';
-            $tableHeader = ['Nama', 'Subjek', 'Email', 'No Telepon','Status'];
-            $breadcrumbs = [
-                ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
-                ['label' => 'Histori', 'url' => route('helpdesk.history')],
-            ];
-            $complaints = $this->complaintService->getRespondedComplaints();
+        try {
+            // 1. Ambil Data Mentah
+            $respondedComplaints = $this->complaintService->getRespondedComplaints();
 
-            Log::info('Complaint list loaded', [
-                'count' => $complaints->count()
+            // 2. Format Menggunakan Service
+            $formattedData = $this->complaintService->formatComplaintsForTable($respondedComplaints);
+
+            return view('officer.helpdesk.table', [
+                'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
+                'heading' => 'Histori Pengaduan',
+                'subHeading' => 'Daftar pengaduan yang telah ditangani',
+                'title' => 'Tabel Histori Pengaduan',
+
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                    ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+                    ['label' => 'Histori', 'url' => route('helpdesk.history')],
+                ],
+
+                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'subject', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                    ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
+                ],
+
+                'datas' => $formattedData, // Gunakan data yang sudah diformat
+                'searchPlaceholder' => 'Cari histori pengaduan...',
+
+                'showActions' => true,
+                'actions' => [
+                    'edit' => [
+                        'route' => fn($data) => route('helpdesk.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+
+                'showDeleteModal' => false,
+                'emptyMessage' => 'Belum ada histori pengaduan.',
             ]);
 
-            return view('officer.helpdesk.complaint', compact(
-                'complaints',
-                'heading',
-                'subHeading',
-                'title',
-                'tableHeader',
-                'breadcrumbs'
-            ));
+        } catch (\Exception $e) {
+            Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat histori pengaduan');
+        }
+    }
+
+public function detail($id)
+    {
+        try {
+            $heading = 'Detail Pengaduan';
+            $subHeading = 'Informasi lengkap pengaduan nasabah';
+            $title = 'Detail Pengaduan';
+            // Log untuk debugging
+            Log::info('Accessing complaint detail', [
+                'id' => $id,
+                'id_type' => gettype($id),
+                'id_length' => strlen($id),
+                'officer' => Auth::user()->name ?? 'Unknown'
+            ]);
+
+            $complaint = $this->complaintService->getComplaintById($id);
+
+            // Log hasil query
+            Log::info('Complaint query result', [
+                'id' => $id,
+                'found' => $complaint !== null,
+                'complaint_data' => $complaint ? json_encode($complaint) : 'null'
+            ]);
+
+            if (!$complaint) {
+                Log::warning('Complaint not found', ['id' => $id]);
+                return redirect()->route('helpdesk.complaint')
+                    ->with('error', 'Pengaduan tidak ditemukan.');
+            }
+
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('helpdesk.dashboard')],
+                ['label' => 'Pengaduan', 'url' => route('helpdesk.complaint')],
+                ['label' => 'Detail', 'url' => '#'],
+            ];
+
+            // PERBAIKAN: Typo pada nama view
+            return view('officer.helpdesk.complaintDetail', compact('complaint', 'breadcrumbs', 'title', 'heading', 'subHeading'));
+
+        } catch (\Exception $e) {
+            Log::error('Error loading complaint detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return redirect()->route('helpdesk.complaint')
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     public function delete($id)
     {
         try {
-            Log::info('Deleting complaint: ' . $id);
-
             $result = $this->complaintService->deleteComplaint($id);
-
             if (!$result) {
-                Log::warning('Complaint not found for deletion: ' . $id);
-                return redirect()->route('helpdesk.complaint')
+                return redirect()->back()
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
-
-            Log::info('Complaint deleted successfully: ' . $id);
-            return redirect()->route('helpdesk.complaint')
+            Log::info('Complaint deleted', ['id' => $id, 'officer' => Auth::user()->name ?? 'Unknown']);
+            return redirect()->back()
                 ->with('success', 'Pengaduan berhasil dihapus.');
-
         } catch (\Exception $e) {
-            Log::error('Error deleting complaint: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan saat menghapus pengaduan: ' . $e->getMessage());
-        }
-    }
-
-    public function detail($id)
-    {
-        try {
-            Log::info('Viewing complaint detail: ' . $id);
-
-            $heading = 'Detail Pengaduan';
-            $subHeading = 'Informasi lengkap pengaduan nasabah';
-            $title = 'Detail Pengaduan';
-
-            // Ambil data fresh dari database
-            $complaint = $this->complaintRepo->findById($id);
-
-            if (!$complaint) {
-                Log::warning('Complaint not found: ' . $id);
-                return redirect()->route('helpdesk.complaint')
-                    ->with('error', 'Pengaduan tidak ditemukan.');
-            }
-
-            // Transform maker data untuk view
-            $complaint->maker = (object) [
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-            ];
-            // $complaint->respond_date
-            Log::info('Complaint detail loaded', [
-                'id' => $id,
-                'status' => $complaint->status,
-                'response_text_type' => gettype($complaint->response_text),
-                'has_response' => !empty($complaint->response_text)
-            ]);
-
-            return view('officer.helpdesk.detailComplaint', compact(
-                'complaint',
-                'heading',
-                'subHeading',
-                'title'
-            ));
-
-        } catch (\Exception $e) {
-            Log::error('Error in HelpdeskController@detail: ' . $e->getMessage());
-            return redirect()->route('helpdesk.complaint')
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            Log::error('Error deleting complaint', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->back()
+                ->with('error', 'Gagal menghapus pengaduan');
         }
     }
     public function respond(Request $request, $id)

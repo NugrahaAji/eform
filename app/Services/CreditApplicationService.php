@@ -173,7 +173,7 @@ class CreditApplicationService
             // Add checker data
             $checkerAdded = $this->creditAppRepo->addChecker($id, [
                 'name' => $checkerData['name'],
-                'NPWP' => $checkerData['npwp'],
+                'npp' => $checkerData['npp'],
             ]);
 
             if (!$checkerAdded) {
@@ -242,7 +242,7 @@ class CreditApplicationService
             // Add checker data
             $checkerAdded = $this->creditAppRepo->addChecker($id, [
                 'name' => $checkerData['name'],
-                'NPWP' => $checkerData['npwp'],
+                'npp' => $checkerData['npp'],
             ]);
 
             if (!$checkerAdded) {
@@ -289,19 +289,19 @@ class CreditApplicationService
         }
     }
 
-    public function getSubmittedApplications()
+    public function getSubmittedApplications($officeCode = null)
     {
-        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUBMITTED);
+        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUBMITTED, $officeCode);
     }
 
-    public function getApprovedApplications()
+    public function getApprovedApplications($officeCode = null)
     {
-        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUCCESS);
+        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUCCESS, $officeCode);
     }
 
-    public function getRejectedApplications()
+    public function getRejectedApplications($officeCode = null)
     {
-        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_REJECTED);
+        return $this->creditAppRepo->findByStatus(CreditApplication::STATUS_REJECTED, $officeCode);
     }
 
     public function getApplicationDetail($id)
@@ -402,7 +402,7 @@ class CreditApplicationService
             // Checker Data
             'checker' => $application->checker ?? null,
             'checker_name' => $application->checker['name'] ?? null,
-            'checker_npwp' => $application->checker['NPWP'] ?? null,
+            'checker_npp' => $application->checker['npp'] ?? null,
 
             // Timestamps
             'created_at' => $application->created_at ?? null,
@@ -460,15 +460,15 @@ class CreditApplicationService
         }
     }
 
-    public function getDashboardStatistics()
+    public function getDashboardStatistics($officeCode = null)
     {
-        return $this->creditAppRepo->getStatistics();
+        return $this->creditAppRepo->getStatistics($officeCode);
     }
 
-    public function getIndexData()
+    public function getIndexData($officeCode = null)
     {
-        $applications = $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUBMITTED);
-        $stats = $this->getDashboardStatistics();
+        $applications = $this->creditAppRepo->findByStatus(CreditApplication::STATUS_SUBMITTED, $officeCode);
+        $stats = $this->getDashboardStatistics($officeCode);
 
         return [
             'applications' => $applications->map(function($app) {
@@ -492,30 +492,31 @@ class CreditApplicationService
         ];
     }
 
-   public function formatApplicationsForTable($applications)
-{
-    return $applications->map(function($app) {
-        return [
-            'id' => $app->_id ?? $app->id,
-            'name' => $app->maker['personal_data']['name'] ?? '-',
-            'email' => $app->maker['personal_data']['email'] ?? '-',
-            'phone' => $app->maker['personal_data']['phone'] ?? '-',
-            'credit_amount' => $app->maker['credit_data']['amount'] ?? 0,
-            'status' => $app->status ?? '-',
-            'resi_number' => $app->resi_number ?? '-',
-            'processed_at' => $app->updated_at ?? $app->created_at ?? null,
-            'created_at' => $app->created_at ?? null,
+    public function formatApplicationsForTable($applications)
+    {
+        return $applications->map(function($app) {
+            return [
 
-            // Searchable
-            'searchable' => strtolower(
-                ($app->maker['personal_data']['name'] ?? '') . ' ' .
-                ($app->maker['personal_data']['email'] ?? '') . ' ' .
-                ($app->maker['personal_data']['phone'] ?? '') . ' ' .
-                ($app->resi_number ?? '')
-            ),
-        ];
-    })->toArray();
-}
+                'id' => (string)($app->_id ?? $app->id),
+                'name' => $app->maker['personal_data']['name'] ?? '-',
+                'email' => $app->maker['personal_data']['email'] ?? '-',
+                'phone' => $app->maker['personal_data']['phone'] ?? '-',
+                'credit_amount' => $app->maker['credit_data']['amount'] ?? 0,
+                'status' => $app->status ?? '-',
+                'resi_number' => $app->resi_number ?? '-',
+                'processed_at' => $app->updated_at ?? $app->created_at ?? null,
+                'created_at' => $app->created_at ?? null,
+
+                // Searchable
+                'searchable' => strtolower(
+                    ($app->maker['personal_data']['name'] ?? '') . ' ' .
+                    ($app->maker['personal_data']['email'] ?? '') . ' ' .
+                    ($app->maker['personal_data']['phone'] ?? '') . ' ' .
+                    ($app->resi_number ?? '')
+                ),
+            ];
+        })->toArray();
+    }
 
     protected function uploadFile($file, $type)
     {
@@ -552,14 +553,14 @@ class CreditApplicationService
         }
     }
 
-    public function searchApplications($keyword, $status = null)
+    public function searchApplications($keyword, $status = null, $officeCode = null)
     {
-        return $this->creditAppRepo->search($keyword, $status);
+        return $this->creditAppRepo->search($keyword, $status, $officeCode);
     }
 
-    public function getTrashedApplications()
+    public function getTrashedApplications($officeCode = null)
     {
-        return $this->creditAppRepo->getTrashed();
+        return $this->creditAppRepo->getTrashed($officeCode);
     }
 
     public function isNikExists($nik, $excludeId = null)
@@ -606,11 +607,11 @@ class CreditApplicationService
         return $this->creditAppRepo->getStatisticsByOffice($officeCode);
     }
 
-    public function getCreditAmountStatistics($status = null)
+    public function getCreditAmountStatistics($status = null, $officeCode = null)
     {
         return [
-            'total' => $this->creditAppRepo->getTotalCreditAmount($status),
-            'average' => $this->creditAppRepo->getAverageCreditAmount($status),
+            'total' => $this->creditAppRepo->getTotalCreditAmount($status, $officeCode),
+            'average' => $this->creditAppRepo->getAverageCreditAmount($status, $officeCode),
         ];
     }
 }

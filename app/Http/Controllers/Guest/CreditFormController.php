@@ -168,11 +168,9 @@ class CreditFormController extends Controller
                 'office_code.required' => 'Kode kantor diperlukan'
             ]);
 
-            // 2. Simpan Data via Service
             $result = $this->creditAppService->createApplication($request->all());
 
             if ($result['success']) {
-                // 3. Redirect ke Halaman Stage Review
                 return redirect()->route('stage.check', ['resi' => $result['resi_number']])
                     ->with('success', 'Pengajuan kredit berhasil dikirim! Nomor resi Anda: ' . $result['resi_number']);
             } else {

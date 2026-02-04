@@ -13,7 +13,8 @@
   x-show="open"
   x-cloak
   style="display: none;"
-  class="fixed inset-0 z-50 overflow-y-auto"
+  class="fixed inset-0 z-[9999] overflow-y-auto"
+  id="delete-modal"
 >
 
   {{-- Backdrop --}}
@@ -24,6 +25,9 @@
     x-transition:enter="ease-out duration-300"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
+    x-transition:leave="ease-in duration-200"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
   ></div>
 
   {{-- Modal Content --}}
@@ -35,11 +39,15 @@
       x-transition:enter="ease-out duration-300"
       x-transition:enter-start="opacity-0 transform scale-90"
       x-transition:enter-end="opacity-100 transform scale-100"
+      x-transition:leave="ease-in duration-200"
+      x-transition:leave-start="opacity-100 transform scale-100"
+      x-transition:leave-end="opacity-0 transform scale-90"
     >
 
       {{-- Close Button --}}
       <button
         @click="open = false"
+        type="button"
         class="absolute right-5 top-5 text-gray-400 hover:text-gray-600 transition"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -53,25 +61,25 @@
       </h2>
 
       {{-- Description --}}
-      <p class="text-sm font-normal text-[#616161] mb-2">
+      <p class="text-sm font-normal text-[#616161] mb-6">
         {{ $description }}
       </p>
 
       {{-- Buttons --}}
-      <form class="flex justify-end gap-2" :action="deleteRoute" method="POST">
+      <form class="flex justify-end gap-2" :action="deleteRoute" method="POST" id="delete-form">
         @csrf
         @method('DELETE')
         <button
           type="button"
           @click="open = false"
-          class="p-3 text-base font-normal text-[#000] hover:bg-gray-100 rounded-lg transition"
+          class="px-4 py-3 text-base font-normal text-[#000] hover:bg-gray-100 rounded-lg transition"
         >
           Batal
         </button>
 
         <button
           type="submit"
-          class="p-3 bg-[#E53935] text-white rounded-lg text-base font-normal hover:bg-red-500 transition"
+          class="px-4 py-3 bg-[#E53935] text-white rounded-lg text-base font-normal hover:bg-red-600 transition"
         >
           Hapus
         </button>

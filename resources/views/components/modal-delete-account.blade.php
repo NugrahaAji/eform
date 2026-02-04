@@ -1,5 +1,3 @@
-{{-- File: resources/views/components/modal-delete-account.blade.php --}}
-
 @props(['accountId', 'accountNpp'])
 
 <div x-data="{
@@ -7,6 +5,7 @@
     npp: '',
     error: '',
     correctNpp: '{{ $accountNpp }}',
+    deleteRoute: '',
     isValid() {
         return this.npp === this.correctNpp;
     },
@@ -24,6 +23,7 @@
     }
 }"
 @open-modal-delete.window="open = true; npp = ''; error = ''"
+@set-account-delete.window="correctNpp = $event.detail.npp; deleteRoute = $event.detail.route"
 @keydown.escape.window="open = false"
 x-show="open"
 x-cloak
@@ -56,8 +56,9 @@ style="display: none;">
                 @click.stop
                 class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all w-full max-w-lg">
 
-                <form action="{{ route('admin.account.delete', $accountId) }}"
+                <form :action="deleteRoute || '{{ route('admin.account.delete', $accountId) }}'"
                       method="POST"
+                      id="account-delete-form"
                       @submit.prevent="if(validateAndSubmit()) $el.submit()">
                     @csrf
                     @method('DELETE')
@@ -87,12 +88,12 @@ style="display: none;">
 
                                 {{-- NPP Confirmation --}}
                                 <div class="mt-4">
-                                    <label for="confirm_npp_input_{{ $accountId }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                    <label for="confirm_npp_input" class="block text-sm font-medium text-gray-700 mb-1">
                                         Konfirmasi NPP <span class="text-red-600">*</span>
                                     </label>
                                     <input
                                         type="text"
-                                        id="confirm_npp_input_{{ $accountId }}"
+                                        id="confirm_npp_input"
                                         x-model="npp"
                                         @input="error = ''"
                                         @click.stop

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class RoleMiddleware
 {
@@ -12,29 +13,50 @@ class RoleMiddleware
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @param  mixed  $role
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     * @param  \Closure  $next
+     * @param  string  ...$roles
+     * @return mixed
      */
     public function handle(Request $request, Closure $next, ...$roles)
-{
-    // Jika pengguna sudah login dan mengakses halaman login
-    if (Auth::check() && $request->routeIs('login-admin')) {
-        return redirect()->route('dashboard')->withErrors(['login_error' => 'Anda sudah login, tidak bisa kembali ke halaman login.']);
-    }
+    {
+        // Check if user is authenticated
+        if (!Auth::check()) {
+            Log::warning('Unauthorized access attempt - User not authenticated', [
+                'ip' => $request->ip(),
+                'url' => $request->fullUrl(),
+                'method' => $request->method()
+            ]);
 
-    // Jika pengguna belum login
-    if (!Auth::check()) {
-        return redirect()->route('login')->withErrors(['login_error' => 'Silakan login terlebih dahulu.']);
-    }
+            return redirect()->route('loginPage')
+                ->with('error', 'Silakan login terlebih dahulu.');
+        }
 
-    // Periksa apakah role pengguna ada dalam daftar role yang diperbolehkan
-    if (!in_array(Auth::user()->role, $roles)) {
-        return redirect()->route('login')->withErrors(['login_error' => 'Anda tidak memiliki akses ke halaman ini.']);
-    }
+        $user = Auth::user();
 
-    return $next($request);
+        // Check if user has required role
+        if (!in_array($user->role, $roles)) {
+            Log::warning('Unauthorized access attempt - Insufficient role', [
+                'user_id' => $user->_id ?? $user->id,
+                'username' => $user->username,
+                'user_role' => $user->role,
+                'required_roles' => $roles,
+                'ip' => $request->ip(),
+                'url' => $request->fullUrl()
+            ]);
+
+            // Redirect to appropriate dashboard based on current role
+            $redirectRoutes = [
+                \App\Models\User::ROLE_SUPER_ADMIN => 'admin.dashboard',
+                \App\Models\User::ROLE_HELPDESK => 'helpdesk.dashboard',
+                \App\Models\User::ROLE_FO => 'fo.dashboard',
+            ];
+
+            $route = $redirectRoutes[$user->role] ?? 'homepage';
+
+            return redirect()->route($route)
+                ->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        return $next($request);
+    }
 }
-
-}
-

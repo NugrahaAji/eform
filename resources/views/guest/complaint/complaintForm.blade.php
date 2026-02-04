@@ -62,17 +62,7 @@
               </svg>
               <div>
                 <p class="text-sm font-normal text-[#DBEAFE]">Call Center 24/7</p>
-                <p class="text-base sm:text-lg font-normal">1500-234</p>
-              </div>
-            </div>
-
-            <div class="bg-white/10 rounded-[10px] p-4 flex gap-3">
-              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <path d="M10.6667 15.9997H10.68M16 15.9997H16.0133M21.3333 15.9997H21.3467M28 15.9997C28 21.8903 22.6267 26.6663 16 26.6663C14.0382 26.673 12.0997 26.2407 10.3267 25.401L4 26.6663L5.86 21.7063C4.68267 20.0557 4 18.0983 4 15.9997C4 10.109 9.37333 5.33301 16 5.33301C22.6267 5.33301 28 10.109 28 15.9997Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <div>
-                <p class="text-sm font-normal text-[#DBEAFE]">WhatsApp</p>
-                <p class="text-base sm:text-lg font-normal">0811-7234-567</p>
+                <p class="text-base sm:text-lg font-normal">1500-575</p>
               </div>
             </div>
 
@@ -82,7 +72,7 @@
               </svg>
               <div>
                 <p class="text-sm font-normal text-[#DBEAFE]">Email</p>
-                <p class="text-base sm:text-lg font-normal ">cs@banklampung.co.id</p>
+                <p class="text-base sm:text-lg font-normal break-all">komunikasi@banklampung.co.id</p>
               </div>
             </div>
           </div>
@@ -90,15 +80,11 @@
 
         <!-- JAM LAYANAN -->
         <div class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-6 shadow-md">
-          <h4 class="font-normal text-lg text-[#101828] mb-4">Jam Layanan</h4>
+          <h4 class="font-normal text-lg text-[#101828] mb-4">Jam Operasional</h4>
           <div class="space-y-3 text-sm font-normal text-[#101828]">
             <div class="flex justify-between">
               <span>Senin - Jumat</span>
-              <span>08:00 - 16:00</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Sabtu</span>
-              <span>08:00 - 12:00</span>
+              <span>08:00 - 15:00</span>
             </div>
             <div class="flex justify-between">
               <span>Call Center</span>
@@ -168,17 +154,81 @@
             </div>
           </div>
 
-          <!-- SUBJECT -->
-          <div>
-            <label class="block text-base font-normal mb-2">
-              Subjek Pengaduan <span class="text-[#E53935]">*</span>
-            </label>
-            <input type="text" name="subject" value="{{ old('subject') }}" placeholder="Contoh: ATM Tidak Mengeluarkan Uang"
-              class="w-full rounded-[10px] border border-[#D1D5DC] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 @error('subject') border-red-500 @enderror">
-            @error('subject')
-              <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
-            @enderror
-          </div>
+          <!-- SUBJEK PENGADUAN -->
+<div x-data="{
+  open: false,
+  selected: '{{ old('subject') ?: 'Pilih Subjek Pengaduan' }}',
+  value: '{{ old('subject') }}'
+}" class="relative">
+
+  <label class="mb-2 block text-base font-normal text-gray-900">
+    Subjek Pengaduan <span class="text-red-600">*</span>
+  </label>
+
+  {{-- Hidden Input - INI YANG DIKIRIM KE SERVER --}}
+  <input type="hidden"
+         name="subject"
+         x-model="value"
+         required>
+
+  {{-- Dropdown Button --}}
+  <div @click="open = !open"
+       @click.outside="open = false"
+       class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600 @error('subject') border-red-500 @enderror">
+    <span x-text="selected"
+          :class="selected === 'Pilih Subjek Pengaduan' ? 'text-gray-400' : 'text-black'">
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/>
+    </svg>
+  </div>
+
+  {{-- Dropdown Options --}}
+  <div x-show="open"
+       x-transition
+       class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden">
+
+    <div @click="selected='Layanan ATM'; value='Layanan ATM'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Layanan ATM
+    </div>
+
+    <div @click="selected='Layanan Digital'; value='Layanan Digital'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Layanan Digital
+    </div>
+
+    <div @click="selected='Transaksi Keuangan'; value='Transaksi Keuangan'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Transaksi Keuangan
+    </div>
+
+    <div @click="selected='Layanan Teller'; value='Layanan Teller'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Layanan Teller
+    </div>
+
+    <div @click="selected='Rekening dan Kartu'; value='Rekening dan Kartu'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Rekening dan Kartu
+    </div>
+
+    <div @click="selected='Keamanan dan Penipuan'; value='Keamanan dan Penipuan'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Keamanan dan Penipuan
+    </div>
+
+    <div @click="selected='Lainnya'; value='Lainnya'; open=false"
+         class="px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-600 transition cursor-pointer">
+      Lainnya
+    </div>
+  </div>
+
+  {{-- Error Message --}}
+  @error('subject')
+    <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+  @enderror
+</div>
 
           <!-- DETAIL -->
           <div>
@@ -221,7 +271,7 @@
             </button>
 
             <button type="submit"
-              class="pl-4 pr-3 py-4 rounded-[10px] text-base bg-gradient-to-br from-[#FF6900] to-[#F54900] text-white font-normal hover:bg-[#F54900] transition flex items-center gap-2">
+              class="pl-4 pr-3 py-4 rounded-[10px] text-base bg-gradient-to-br from-[#155DFC] to-[#193CB8] text-white font-normal hover:bg-[#155DFC] transition flex items-center gap-2">
               Kirim
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M7.5 15L12.5 10L7.5 5" stroke="white" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>

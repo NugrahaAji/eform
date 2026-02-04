@@ -38,7 +38,6 @@ class OfficeService
                 'id' => $office->office_code ?? $office->_id ?? $office->id,
                 'name' => $office->name ?? '-',
                 'code' => $office->office_code ?? '-',
-                'address' => $office->address ?? '-',
                 'status' => $office->status ?? 'ACTIVE',
 
                 // Untuk search

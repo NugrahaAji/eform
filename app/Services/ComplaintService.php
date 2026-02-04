@@ -83,30 +83,33 @@ class ComplaintService
         }
     }
 
-        public function formatComplaintsForTable($complaints)
-{
-    return $complaints->map(function ($complaint) {
-        return [
-            'id' => $complaint->_id ?? $complaint->id,
-            'name' => $complaint->maker[0]['name'] ?? '-',
-            'subject' => $complaint->subject ?? '-',
-            'email' => $complaint->maker[0]['email'] ?? '-',
-            'phone' => $complaint->maker[0]['phone'] ?? '-',
-            'status' => $complaint->status ?? '-',
-            'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
-            'resi_number' => $complaint->resi_number ?? '-',
+    public function formatComplaintsForTable($complaints)
+    {
+        return $complaints->map(function ($complaint) {
+            return [
+                'id' => (string)($complaint->_id ?? $complaint->id),
 
-            // Custom searchable string for search functionality
-            'searchable' => strtolower(
-                ($complaint->maker[0]['name'] ?? '') . ' ' .
-                ($complaint->subject ?? '') . ' ' .
-                ($complaint->maker[0]['email'] ?? '') . ' ' .
-                ($complaint->maker[0]['phone'] ?? '') . ' ' .
-                ($complaint->resi_number ?? '')
-            ),
-        ];
-    })->toArray();
-}
+                'name' => $complaint->maker[0]['name'] ?? '-',
+                'subject' => $complaint->subject ?? '-',
+                'email' => $complaint->maker[0]['email'] ?? '-',
+                'phone' => $complaint->maker[0]['phone'] ?? '-',
+                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
+                'status' => $complaint->status ?? '-',
+                'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
+                'resi_number' => $complaint->resi_number ?? '-',
+                'created_at' => $complaint->created_at ?? null,
+
+                // Custom searchable string for search functionality
+                'searchable' => strtolower(
+                    ($complaint->maker[0]['name'] ?? '') . ' ' .
+                    ($complaint->subject ?? '') . ' ' .
+                    ($complaint->maker[0]['email'] ?? '') . ' ' .
+                    ($complaint->maker[0]['phone'] ?? '') . ' ' .
+                    ($complaint->resi_number ?? '')
+                ),
+            ];
+        })->toArray();
+    }
 
     public function respondToComplaint($id, $responseText)
     {
@@ -201,38 +204,20 @@ class ComplaintService
 
     public function getPendingComplaints()
     {
-        return $this->complaintRepo->getPending()->map(function ($complaint) {
-            return [
-                'id' => $complaint->_id,
-                'resi_number' => $complaint->resi_number,
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-                'subject' => $complaint->subject ?? '-',
-                'status' => $complaint->status,
-                'created_at' => $complaint->created_at
-            ];
-        });
+        return $this->complaintRepo->getPending();
     }
 
     public function getRespondedComplaints()
     {
-        return $this->complaintRepo->getResponded()->map(function ($complaint) {
-            return [
-                'id' => $complaint->_id,
-                'resi_number' => $complaint->resi_number,
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'subject' => $complaint->subject ?? '-',
-                'status' => $complaint->status,
-                'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
-                'created_at' => $complaint->created_at->format('d-m-Y H:i'),
-            ];
-        });
+        return $this->complaintRepo->getResponded();
     }
 
+    /**
+     * Get complaint detail by ID - Returns formatted array like getApplicationDetail
+     *
+     * @param string $id
+     * @return array|null
+     */
     public function getComplaintById($id)
     {
         $complaint = $this->complaintRepo->findById($id);
@@ -241,14 +226,32 @@ class ComplaintService
             return null;
         }
 
-        $complaint->maker = (object) [
-            'name' => $complaint->maker[0]['name'] ?? '-',
-            'email' => $complaint->maker[0]['email'] ?? '-',
-            'phone' => $complaint->maker[0]['phone'] ?? '-',
-            'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-        ];
+        // Format data untuk view detail (mirip dengan getApplicationDetail di CreditApplicationService)
+        $maker = $complaint->maker ?? [];
+        $makerData = $maker[0] ?? [];
 
-        return $complaint;
+        return [
+            'id' => $complaint->_id ?? $complaint->id,
+            'resi_number' => $complaint->resi_number ?? '-',
+            'status' => $complaint->status ?? '-',
+            'subject' => $complaint->subject ?? '-',
+            'detail' => $complaint->detail ?? '-',
+
+            // Maker data - diformat sebagai individual fields, bukan nested object
+            'name' => $makerData['name'] ?? '-',
+            'email' => $makerData['email'] ?? '-',
+            'phone' => $makerData['phone'] ?? '-',
+            'rekening' => $makerData['rekening'] ?? '-',
+
+            // Response data
+            'responder' => $complaint->responder ?? null,
+            'response_text' => $complaint->response_text ?? null,
+            'response_date' => $complaint->response_date ?? null,
+
+            // Timestamps
+            'created_at' => $complaint->created_at ?? null,
+            'updated_at' => $complaint->updated_at ?? null,
+        ];
     }
 
     public function getComplaintByResi($resiNumber)

@@ -16,7 +16,7 @@ class UserRepository
 
     public function all()
     {
-        return $this->model->orderBy('created_at', 'desc')->get();
+        return $this->model->orderBy('created_at', 'asc')->get();
     }
 
     public function findById($id)

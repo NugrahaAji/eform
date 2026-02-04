@@ -216,7 +216,11 @@ class SuperAdminController extends Controller
     public function complaint()
     {
         try {
+            // 1. Ambil Data Mentah
             $pendingComplaints = $this->complaintService->getPendingComplaints();
+
+            // 2. Format Menggunakan Service (Logic Credit)
+            $formattedData = $this->complaintService->formatComplaintsForTable($pendingComplaints);
 
             return view('officer.superAdmin.table', [
                 'pageTitle' => 'Kelola Pengaduan | e-Form Bank Lampung',
@@ -238,12 +242,13 @@ class SuperAdminController extends Controller
                     ['key' => 'status', 'type' => 'status', 'align' => 'center'],
                 ],
 
-                'datas' => $pendingComplaints,
+                'datas' => $formattedData, // Gunakan data yang sudah diformat
                 'searchPlaceholder' => 'Cari pengaduan...',
 
                 'showActions' => true,
                 'actions' => [
                     'delete' => [
+                        // ID sudah aman berupa string dari formatter
                         'route' => fn($data) => route('admin.complaint.delete', $data['id'])
                     ],
                     'edit' => [
@@ -268,61 +273,82 @@ class SuperAdminController extends Controller
     }
 
     public function complaintHistory()
-{
-    try {
-        $respondedComplaints = $this->complaintService->getRespondedComplaints();
-
-        return view('officer.superAdmin.table', [
-            'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
-            'heading' => 'Histori Pengaduan',
-            'subHeading' => 'Daftar pengaduan yang telah ditangani',
-            'title' => 'Tabel Histori Pengaduan',
-
-            'breadcrumbs' => [
-                ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-                ['label' => 'Pengaduan', 'url' => route('admin.complaint')],
-                ['label' => 'Histori', 'url' => route('admin.complaint.history')],
-            ],
-
-            'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
-            'tableColumns' => [
-                ['key' => 'name', 'align' => 'start'],
-                ['key' => 'subject', 'align' => 'start'],
-                ['key' => 'email', 'align' => 'start'],
-                ['key' => 'phone', 'align' => 'start'],
-                ['key' => 'status', 'type' => 'status', 'align' => 'center'],
-                ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
-            ],
-
-            'datas' => $respondedComplaints,
-            'searchPlaceholder' => 'Cari histori pengaduan...',
-
-            'showActions' => true,
-            'actions' => [
-                'edit' => [
-                    'route' => function($data) {
-                        return route('admin.complaint.detail', $data['id']);
-                    },
-                    'title' => 'Lihat Detail'
-                ],
-            ],
-
-            'showDeleteModal' => false,
-            'emptyMessage' => 'Belum ada histori pengaduan.',
-        ]);
-
-    } catch (\Exception $e) {
-        Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
-        return back()->with('error', 'Gagal memuat histori pengaduan');
-    }
-}
-
-    public function complaintDetail($id)
     {
         try {
+            // 1. Ambil Data Mentah
+            $respondedComplaints = $this->complaintService->getRespondedComplaints();
+
+            // 2. Format Menggunakan Service
+            $formattedData = $this->complaintService->formatComplaintsForTable($respondedComplaints);
+
+            return view('officer.superAdmin.table', [
+                'pageTitle' => 'Histori Pengaduan | e-Form Bank Lampung',
+                'heading' => 'Histori Pengaduan',
+                'subHeading' => 'Daftar pengaduan yang telah ditangani',
+                'title' => 'Tabel Histori Pengaduan',
+
+                'breadcrumbs' => [
+                    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+                    ['label' => 'Pengaduan', 'url' => route('admin.complaint')],
+                    ['label' => 'Histori', 'url' => route('admin.complaint.history')],
+                ],
+
+                'tableHeader' => ['Nama', 'Subjek', 'Email', 'No Telepon', 'Status', 'Tanggal Ditangani'],
+                'tableColumns' => [
+                    ['key' => 'name', 'align' => 'start'],
+                    ['key' => 'subject', 'align' => 'start'],
+                    ['key' => 'email', 'align' => 'start'],
+                    ['key' => 'phone', 'align' => 'start'],
+                    ['key' => 'status', 'type' => 'status', 'align' => 'center'],
+                    ['key' => 'respond_date', 'type' => 'date', 'align' => 'start'],
+                ],
+
+                'datas' => $formattedData, // Gunakan data yang sudah diformat
+                'searchPlaceholder' => 'Cari histori pengaduan...',
+
+                'showActions' => true,
+                'actions' => [
+                    'edit' => [
+                        'route' => fn($data) => route('admin.complaint.detail', $data['id']),
+                        'title' => 'Lihat Detail'
+                    ],
+                ],
+
+                'showDeleteModal' => false,
+                'emptyMessage' => 'Belum ada histori pengaduan.',
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error loading complaint history', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Gagal memuat histori pengaduan');
+        }
+    }
+
+public function complaintDetail($id)
+    {
+        try {
+            $heading = 'Detail Pengaduan';
+            $subHeading = 'Informasi lengkap pengaduan nasabah';
+            $title = 'Detail Pengaduan';
+            // Log untuk debugging
+            Log::info('Accessing complaint detail', [
+                'id' => $id,
+                'id_type' => gettype($id),
+                'id_length' => strlen($id),
+                'officer' => Auth::user()->name ?? 'Unknown'
+            ]);
+
             $complaint = $this->complaintService->getComplaintById($id);
 
+            // Log hasil query
+            Log::info('Complaint query result', [
+                'id' => $id,
+                'found' => $complaint !== null,
+                'complaint_data' => $complaint ? json_encode($complaint) : 'null'
+            ]);
+
             if (!$complaint) {
+                Log::warning('Complaint not found', ['id' => $id]);
                 return redirect()->route('admin.complaint')
                     ->with('error', 'Pengaduan tidak ditemukan.');
             }
@@ -333,9 +359,15 @@ class SuperAdminController extends Controller
                 ['label' => 'Detail', 'url' => '#'],
             ];
 
-            return view('officer.superAdmin.compalainDetail', compact('complaint', 'breadcrumbs'));
+            // PERBAIKAN: Typo pada nama view
+            return view('officer.superAdmin.complaintDetail', compact('complaint', 'breadcrumbs', 'title', 'heading', 'subHeading'));
+
         } catch (\Exception $e) {
-            Log::error('Error loading complaint detail', ['id' => $id, 'error' => $e->getMessage()]);
+            Log::error('Error loading complaint detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return redirect()->route('admin.complaint')
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -404,7 +436,7 @@ class SuperAdminController extends Controller
                 'showDeleteModal' => true,
                 'deleteModal' => [
                     'header' => 'Hapus Akun',
-                    'description' => 'Apakah Anda yakin ingin menghapus akun ini? Tindakan ini tidak dapat diundoing.'
+                    'description' => 'Apakah Anda yakin ingin menghapus akun ini? Tindakan ini tidak dapat dikembalikan.'
                 ],
 
                 'emptyMessage' => 'Tidak ada akun yang tersedia.',
@@ -632,7 +664,7 @@ class SuperAdminController extends Controller
 public function office()
 {
     try {
-        $offices = $this->officeService->getAllOffices();
+        $offices = $this->officeService->getFormattedOffices();
 
         return view('officer.superAdmin.table', [
             'pageTitle' => 'Kelola Kantor | e-Form Bank Lampung',

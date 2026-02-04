@@ -24,7 +24,7 @@ class UserService
     // Format data untuk view table
     return $users->map(function($user) {
         return [
-            'id' => $user->_id ?? $user->id,
+            'id' => (string)($user->_id ?? $user->id),
             'name' => $user->name ?? '-',
             'email' => $user->email ?? '-',
             'username' => $user->username ?? '-',

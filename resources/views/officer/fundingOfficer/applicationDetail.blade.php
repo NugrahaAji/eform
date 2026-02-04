@@ -175,7 +175,7 @@
                     </div>
                     <div>
                         <p class="text-[#757575]">NPWP</p>
-                        <p class="font-medium text-black">{{ $application['npwp'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ $application['NPWP'] ?? '-' }}</p>
                     </div>
                 </div>
 

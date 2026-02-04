@@ -26,10 +26,6 @@
 
         <div x-data class="flex items-center justify-between mb-[42px]">
             <h2 class="text-xl font-semibold text-[#212121]">Tambah Akun</h2>
-            <button @click.prevent="window.dispatchEvent(new Event('open-modal-import'))"
-                class="cursor-pointer p-3 bg-gradient-to-br from-[#155DFC] to-[#193CB8] text-white rounded-[10px] text-base font-normal hover:opacity-90 transition">
-                Import dari Proposal
-            </button>
         </div>
 
         <form id="form-add-account" action="{{ route('admin.account.store') }}" method="POST">
@@ -155,9 +151,4 @@
         input.type = input.type === 'password' ? 'text' : 'password';
     }
 </script>
-
-@push('modals')
-<x-modal-import-proposal />
-@endpush
-
 @endsection

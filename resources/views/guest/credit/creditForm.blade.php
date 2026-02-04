@@ -749,41 +749,53 @@ removeFile() { this.fileName = ''; this.$root.fileNameKk = ''; this.fileUrl = ''
       <input x-model="penghasilan_tambahan" type="text" @input="$event.target.value = $event.target.value.replace(/[^0-9]/g,'')" placeholder="Masukkan Nominal Penghasilan Tambahan" class="w-full rounded-lg border border-[#CFD8DC] px-3 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
     </div>
   </div>
+<div class="mt-6">
+  <label class="mb-2 block text-xs font-normal text-gray-900">
+    Kantor Cabang Bank Lampung <span class="text-red-600">*</span>
+  </label>
 
-  {{-- Kantor Cabang - FIXED VERSION --}}
-  <div class="mt-6" x-data="{
-    open: false,
-    selectedName: @js(old('office_code') ? $offices->firstWhere('office_code', old('office_code'))?->name ?? 'Pilih Kantor Cabang' : 'Pilih Kantor Cabang'),
-    selectedCode: @js(old('office_code') ?? '')
-  }">
-    <label class="mb-2 block text-xs font-normal text-gray-900">
-      Kantor Cabang Bank Lampung <span class="text-red-600">*</span>
-    </label>
-
-    {{-- Dropdown Button --}}
+  {{-- Dropdown Component - Menggunakan parent scope langsung --}}
+  <div x-data="{ open: false }">
+    {{-- Button Dropdown --}}
     <div @click="open = !open"
          @click.outside="open = false"
          class="w-full rounded-lg border border-[#CFD8DC] bg-white px-3 py-3 text-sm cursor-pointer flex justify-between items-center focus:border-blue-600">
-      <span x-text="selectedName"
-            :class="selectedName === 'Pilih Kantor Cabang' ? 'text-gray-400' : 'text-black'">
+
+      {{-- Display Selected Office Name --}}
+      <span x-text="office_code ? (@js($offices->pluck('name', 'office_code'))[office_code] || 'Pilih Kantor Cabang') : 'Pilih Kantor Cabang'"
+            :class="!office_code ? 'text-gray-400' : 'text-black'">
       </span>
+
+      {{-- Arrow Icon --}}
       <svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none">
         <path fill-rule="evenodd" clip-rule="evenodd" d="M9.69471 0.293214C9.50718 0.105743 9.25288 0.000427246 8.98771 0.000427246C8.72255 0.000427246 8.46824 0.105743 8.28071 0.293214L4.98771 3.58621L1.69471 0.293214C1.50611 0.111056 1.25351 0.0102615 0.991311 0.0125399C0.729114 0.0148182 0.478302 0.119987 0.292894 0.305395C0.107485 0.490803 0.00231622 0.741616 3.78025e-05 1.00381C-0.00224062 1.26601 0.0985542 1.51861 0.280712 1.70721L4.28071 5.70721C4.46824 5.89468 4.72255 6 4.98771 6C5.25288 6 5.50718 5.89468 5.69471 5.70721L9.69471 1.70721C9.88218 1.51969 9.9875 1.26538 9.9875 1.00021C9.9875 0.735049 9.88218 0.480742 9.69471 0.293214Z" fill="#90A4AE"/>
       </svg>
     </div>
 
-    {{-- Dropdown Options --}}
+    {{-- Dropdown Options List --}}
     <div x-show="open"
          x-transition
          class="absolute z-20 mt-1 w-full bg-white border border-[#CFD8DC] rounded-lg shadow-md overflow-hidden max-h-60 overflow-y-auto">
       @foreach($offices as $office)
-        <div @click="selectedName='{{ $office->name }}'; selectedCode='{{ $office->office_code }}'; office_code='{{ $office->office_code }}'; open=false"
-             class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer {{ old('office_code') == $office->office_code ? 'bg-blue-100' : '' }}">
+        <div @click="office_code = '{{ $office->office_code }}'; open = false"
+             class="px-4 py-2 text-sm hover:bg-blue-200 cursor-pointer"
+             :class="office_code === '{{ $office->office_code }}' ? 'bg-blue-100' : ''">
           {{ $office->name }}
         </div>
       @endforeach
     </div>
   </div>
+</div>
+
+{{-- Debug Panel (OPSIONAL - Hapus setelah selesai debug) --}}
+<div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg" x-show="office_code">
+  <p class="text-xs text-gray-600">
+    <strong>Debug:</strong> Selected office_code = <span x-text="office_code"></span>
+  </p>
+  <p class="text-xs text-gray-600">
+    Office Name: <span x-text="office_code ? (@js($offices->pluck('name', 'office_code'))[office_code] || 'Not found') : 'None'"></span>
+  </p>
+</div>
 
   {{-- Tujuan Pinjaman --}}
   <div class="mt-8">
@@ -937,46 +949,63 @@ removeFile() { this.fileName = ''; this.$root.fileNameKk = ''; this.fileUrl = ''
   </div>
 
   {{-- Preview Data Pinjaman - FIXED VERSION --}}
-  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8"
-       x-data="{
-         offices: @js($offices->map(fn($o) => ['code' => $o->office_code, 'name' => $o->name])->values()),
-         getSelectedOfficeName() {
-           const selectedOffice = this.offices.find(o => o.code === this.$root.office_code);
-           return selectedOffice ? selectedOffice.name : '-';
-         }
-       }">
-    <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pinjaman</h2>
-    <div class="space-y-4 text-sm sm:text-base">
-      <div>
-        <p class="text-[#757575]">Kantor Cabang</p>
-        <p class="font-medium text-black" x-text="getSelectedOfficeName()"></p>
-      </div>
-      <div>
-        <p class="text-[#757575]">Jumlah Pinjaman</p>
-        <p class="font-medium text-black">Rp. <span x-text="jumlah_pinjaman ? parseInt(jumlah_pinjaman).toLocaleString('id-ID') : '0'"></span></p>
-      </div>
-      <div>
-        <p class="text-[#757575]">Tenor</p>
-        <p class="font-medium text-black"><span x-text="tenor_pinjaman"></span> Bulan</p>
-      </div>
-      <div>
-        <p class="text-[#757575]">Penghasilan Bulanan</p>
-        <p class="font-medium text-black">Rp. <span x-text="penghasilan_bulanan ? parseInt(penghasilan_bulanan).toLocaleString('id-ID') : '0'"></span></p>
-      </div>
-      <div>
-        <p class="text-[#757575]">Penghasilan Tambahan</p>
-        <p class="font-medium text-black">Rp. <span x-text="penghasilan_tambahan ? parseInt(penghasilan_tambahan).toLocaleString('id-ID') : '0'"></span></p>
-      </div>
-      <div>
-        <p class="text-[#757575]">Tujuan</p>
-        <p class="font-medium text-black" x-text="tujuan_pinjaman"></p>
-      </div>
-      <div class="mt-4">
-        <p class="text-[#757575] mb-2">File Slip Gaji</p>
-        <p class="font-medium text-black" x-text="fileNameSlip || '-'"></p>
-      </div>
+  <div class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+  <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">Data Pinjaman</h2>
+  <div class="space-y-4 text-sm sm:text-base">
+
+    {{-- Kantor Cabang - FIXED --}}
+    <div>
+      <p class="text-[#757575]">Kantor Cabang</p>
+      <p class="font-medium text-black"
+         x-text="office_code ? (@js($offices->pluck('name', 'office_code'))[office_code] || '-') : '-'">
+      </p>
+    </div>
+
+    {{-- Jumlah Pinjaman --}}
+    <div>
+      <p class="text-[#757575]">Jumlah Pinjaman</p>
+      <p class="font-medium text-black">
+        Rp. <span x-text="jumlah_pinjaman ? parseInt(jumlah_pinjaman).toLocaleString('id-ID') : '0'"></span>
+      </p>
+    </div>
+
+    {{-- Tenor --}}
+    <div>
+      <p class="text-[#757575]">Tenor</p>
+      <p class="font-medium text-black">
+        <span x-text="tenor_pinjaman || '0'"></span> Bulan
+      </p>
+    </div>
+
+    {{-- Penghasilan Bulanan --}}
+    <div>
+      <p class="text-[#757575]">Penghasilan Bulanan</p>
+      <p class="font-medium text-black">
+        Rp. <span x-text="penghasilan_bulanan ? parseInt(penghasilan_bulanan).toLocaleString('id-ID') : '0'"></span>
+      </p>
+    </div>
+
+    {{-- Penghasilan Tambahan --}}
+    <div>
+      <p class="text-[#757575]">Penghasilan Tambahan</p>
+      <p class="font-medium text-black">
+        Rp. <span x-text="penghasilan_tambahan ? parseInt(penghasilan_tambahan).toLocaleString('id-ID') : '0'"></span>
+      </p>
+    </div>
+
+    {{-- Tujuan Pinjaman --}}
+    <div>
+      <p class="text-[#757575]">Tujuan Pinjaman</p>
+      <p class="font-medium text-black" x-text="tujuan_pinjaman || '-'"></p>
+    </div>
+
+    {{-- File Slip Gaji --}}
+    <div class="mt-4">
+      <p class="text-[#757575] mb-2">File Slip Gaji</p>
+      <p class="font-medium text-black" x-text="fileNameSlip || '-'"></p>
     </div>
   </div>
+</div>
 
   {{-- Submit Button --}}
   <div class="flex gap-4 pt-4">

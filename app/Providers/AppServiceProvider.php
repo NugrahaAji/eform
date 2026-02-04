@@ -3,132 +3,85 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Repositories\ProvinceRepository;
-use App\Services\ProvinceService;
+use Illuminate\Support\Facades\Schema;
+
+// Models
+use App\Models\CreditApplication;
+use App\Models\Complaint;
+use App\Models\User;
+use App\Models\Office;
+
+// Repositories
+use App\Repositories\CreditApplicationRepository;
+use App\Repositories\ComplaintRepository;
+use App\Repositories\UserRepository;
+use App\Repositories\OfficeRepository;
+
+// Services
+use App\Services\CreditApplicationService;
+use App\Services\ComplaintService;
+use App\Services\UserService;
+use App\Services\OfficeService;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
-        $this->app->bind(ProvinceRepository::class, function ($app) {
-            return new ProvinceRepository($app->make(\App\Models\Province::class));
+        // Register Repositories
+        $this->app->singleton(CreditApplicationRepository::class, function ($app) {
+            return new CreditApplicationRepository(new CreditApplication());
         });
 
-        $this->app->bind(ProvinceService::class, function ($app) {
-            return new ProvinceService($app->make(ProvinceRepository::class));
+        $this->app->singleton(ComplaintRepository::class, function ($app) {
+            return new ComplaintRepository(new Complaint());
         });
-        
-        $this->app->bind(
-            \App\Repositories\OfficeRepository::class,
-            function ($app) {
-                return new \App\Repositories\OfficeRepository(
-                    new \App\Models\Office()
-                );
-            }
-        );
 
-        $this->app->bind(
-            \App\Repositories\UserRepository::class,
-            function ($app) {
-                return new \App\Repositories\UserRepository(
-                    new \App\Models\User()
-                );
-            }
-        );
+        $this->app->singleton(UserRepository::class, function ($app) {
+            return new UserRepository(new User());
+        });
 
-        $this->app->bind(
-            \App\Repositories\AccountProposalRepository::class,
-            function ($app) {
-                return new \App\Repositories\AccountProposalRepository(
-                    new \App\Models\AccountProposal()
-                );
-            }
-        );
-
-        $this->app->bind(
-            \App\Repositories\CreditApplicationRepository::class,
-            function ($app) {
-                return new \App\Repositories\CreditApplicationRepository(
-                    new \App\Models\CreditApplication()
-                );
-            }
-        );
-
-        $this->app->bind(
-            \App\Repositories\ComplaintRepository::class,
-            function ($app) {
-                return new \App\Repositories\ComplaintRepository(
-                    new \App\Models\Complaint()
-                );
-            }
-        );
+        $this->app->singleton(OfficeRepository::class, function ($app) {
+            return new OfficeRepository(new Office());
+        });
 
         // Register Services
-        $this->app->bind(
-            \App\Services\OfficeService::class,
-            function ($app) {
-                return new \App\Services\OfficeService(
-                    $app->make(\App\Repositories\OfficeRepository::class),
-                    $app->make(\App\Repositories\UserRepository::class)
-                );
-            }
-        );
+        $this->app->singleton(CreditApplicationService::class, function ($app) {
+            return new CreditApplicationService(
+                $app->make(CreditApplicationRepository::class),
+                $app->make(OfficeRepository::class)
+            );
+        });
 
-        $this->app->bind(
-            \App\Services\UserService::class,
-            function ($app) {
-                return new \App\Services\UserService(
-                    $app->make(\App\Repositories\UserRepository::class),
-                    $app->make(\App\Repositories\OfficeRepository::class)
-                );
-            }
-        );
+        $this->app->singleton(ComplaintService::class, function ($app) {
+            return new ComplaintService(
+                $app->make(ComplaintRepository::class),
+                $app->make(UserRepository::class)
+            );
+        });
 
-        $this->app->bind(
-            \App\Services\AccountProposalService::class,
-            function ($app) {
-                return new \App\Services\AccountProposalService(
-                    $app->make(\App\Repositories\AccountProposalRepository::class),
-                    $app->make(\App\Repositories\UserRepository::class),
-                    $app->make(\App\Repositories\OfficeRepository::class)
-                );
-            }
-        );
+        $this->app->singleton(UserService::class, function ($app) {
+            return new UserService(
+                $app->make(UserRepository::class),
+                $app->make(OfficeRepository::class)
+            );
+        });
 
-        $this->app->bind(
-            \App\Services\CreditApplicationService::class,
-            function ($app) {
-                return new \App\Services\CreditApplicationService(
-                    $app->make(\App\Repositories\CreditApplicationRepository::class),
-                    $app->make(\App\Repositories\UserRepository::class),
-                    $app->make(\App\Repositories\OfficeRepository::class)
-                );
-            }
-        );
-
-        $this->app->bind(
-            \App\Services\ComplaintService::class,
-            function ($app) {
-                return new \App\Services\ComplaintService(
-                    $app->make(\App\Repositories\ComplaintRepository::class),
-                    $app->make(\App\Repositories\UserRepository::class)
-                );
-            }
-        );
+        $this->app->singleton(OfficeService::class, function ($app) {
+            return new OfficeService(
+                $app->make(OfficeRepository::class),
+                $app->make(UserRepository::class)
+            );
+        });
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        //
+        Schema::defaultStringLength(191);
     }
 }
