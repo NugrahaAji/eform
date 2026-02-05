@@ -4,6 +4,26 @@
 
 <div class="px-3 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
+    {{-- DEBUGGING PANEL (HAPUS SETELAH TESTING) --}}
+    @if(config('app.debug'))
+    <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <details>
+            <summary class="cursor-pointer font-bold text-yellow-800">🔍 DEBUG INFO (Klik untuk expand)</summary>
+            <div class="mt-2 text-xs space-y-2">
+                <p><strong>Application variable exists:</strong> {{ isset($application) ? 'YES' : 'NO' }}</p>
+                @if(isset($application))
+                    <p><strong>Application is array:</strong> {{ is_array($application) ? 'YES' : 'NO' }}</p>
+                    <p><strong>Application count:</strong> {{ count($application) }}</p>
+                    <p><strong>Keys available:</strong></p>
+                    <pre class="bg-white p-2 rounded text-xs overflow-auto max-h-40">{{ print_r(array_keys($application), true) }}</pre>
+                    <p><strong>Sample data:</strong></p>
+                    <pre class="bg-white p-2 rounded text-xs overflow-auto max-h-60">{{ print_r(array_slice($application, 0, 10, true), true) }}</pre>
+                @endif
+            </div>
+        </details>
+    </div>
+    @endif
+
     {{-- Alert Messages --}}
     @if(session('success'))
         <div class="mb-4 p-4 bg-[#E8F5E9] border border-[#4CAF50] text-[#2E7D32] rounded-lg flex items-start gap-3">
@@ -34,8 +54,10 @@
         </div>
     @endif
 
-    {{-- Breadcrumb (dinamis dari controller) --}}
-    <x-breadcrumb :links="$breadcrumbs" />
+    {{-- Breadcrumb --}}
+    @if(isset($breadcrumbs))
+        <x-breadcrumb :links="$breadcrumbs" />
+    @endif
 
     {{-- Title --}}
     <div class="mb-5">
@@ -44,6 +66,13 @@
             Data pengajuan kredit yang perlu ditangani
         </p>
     </div>
+
+    {{-- HELPER FUNCTION untuk ambil data dengan fallback --}}
+    @php
+        function getData($array, $key, $default = '-') {
+            return $array[$key] ?? $default;
+        }
+    @endphp
 
     {{-- Alpine Stepper --}}
     <div x-data="documentChecker()">
@@ -63,23 +92,23 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Nama Lengkap</p>
-                        <p class="font-medium text-black">{{ $application['name'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'name') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Tempat Lahir</p>
-                        <p class="font-medium text-black">{{ $application['place_of_birth'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'place_of_birth') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Jenis Kelamin</p>
-                        <p class="font-medium text-black">{{ $application['gender'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'gender') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">No. Telepon</p>
-                        <p class="font-medium text-black">{{ $application['phone'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'phone') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Agama</p>
-                        <p class="font-medium text-black">{{ $application['religion'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'religion') }}</p>
                     </div>
                 </div>
 
@@ -87,19 +116,19 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">NIK</p>
-                        <p class="font-medium text-black">{{ $application['nik'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'nik') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Tanggal Lahir</p>
-                        <p class="font-medium text-black">{{ $application['date_of_birth'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'date_of_birth') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Status Perkawinan</p>
-                        <p class="font-medium text-black">{{ $application['marital_status'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'marital_status') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Email</p>
-                        <p class="font-medium text-black">{{ $application['email'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'email') }}</p>
                     </div>
                 </div>
 
@@ -108,8 +137,8 @@
             {{-- Alamat --}}
             <div class="mt-6">
                 <p class="text-[#757575] mb-2">Alamat</p>
-                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-36.5">
-                    {{ $application['address'] ?? '-' }}
+                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-24">
+                    {{ getData($application, 'address') }}
                 </div>
             </div>
 
@@ -117,19 +146,19 @@
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm sm:text-base">
                 <div>
                     <p class="text-[#757575]">Kecamatan</p>
-                    <p class="font-medium text-black">{{ $application['district'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'district') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Kabupaten / Kota</p>
-                    <p class="font-medium text-black">{{ $application['city'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'city') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Provinsi</p>
-                    <p class="font-medium text-black">{{ $application['province'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'province') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Kode Pos</p>
-                    <p class="font-medium text-black">{{ $application['postal_code'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'postal_code') }}</p>
                 </div>
             </div>
         </div>
@@ -147,19 +176,19 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Nama Instansi / Tempat Kerja</p>
-                        <p class="font-medium text-black">{{ $application['workplace_name'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'workplace_name') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Jabatan / Posisi</p>
-                        <p class="font-medium text-black">{{ $application['job_title'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'job_title') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Lama Bekerja</p>
-                        <p class="font-medium text-black">{{ $application['years_of_work'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'years_of_work') }} tahun</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Alamat Tempat Kerja</p>
-                        <p class="font-medium text-black">{{ $application['workplace_address'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'workplace_address') }}</p>
                     </div>
                 </div>
 
@@ -167,15 +196,15 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Unit Kerja Bagian</p>
-                        <p class="font-medium text-black">{{ $application['work_unit'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'work_unit') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Status Pekerjaan</p>
-                        <p class="font-medium text-black">{{ $application['employment_status'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'employment_status') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">NPWP</p>
-                        <p class="font-medium text-black">{{ $application['NPWP'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'NPWP') }}</p>
                     </div>
                 </div>
 
@@ -198,11 +227,11 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Nama Ayah Kandung</p>
-                        <p class="font-medium text-black">{{ $application['father_name'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'father_name') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">NIK Ayah</p>
-                        <p class="font-medium text-black">{{ $application['father_nik'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'father_nik') }}</p>
                     </div>
                 </div>
 
@@ -210,11 +239,11 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Nama Ibu Kandung</p>
-                        <p class="font-medium text-black">{{ $application['mother_name'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'mother_name') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">NIK Ibu</p>
-                        <p class="font-medium text-black">{{ $application['mother_nik'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'mother_nik') }}</p>
                     </div>
                 </div>
 
@@ -223,8 +252,8 @@
             {{-- Alamat Keluarga --}}
             <div class="mt-6">
                 <p class="text-[#757575] mb-2">Alamat</p>
-                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-36.5">
-                    {{ $application['family_address'] ?? '-' }}
+                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-24">
+                    {{ getData($application, 'family_address') }}
                 </div>
             </div>
 
@@ -232,19 +261,19 @@
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm sm:text-base">
                 <div>
                     <p class="text-[#757575]">Kecamatan</p>
-                    <p class="font-medium text-black">{{ $application['family_district'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'family_district') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Kabupaten / Kota</p>
-                    <p class="font-medium text-black">{{ $application['family_city'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'family_city') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Provinsi</p>
-                    <p class="font-medium text-black">{{ $application['family_province'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'family_province') }}</p>
                 </div>
                 <div>
                     <p class="text-[#757575]">Kode Pos</p>
-                    <p class="font-medium text-black">{{ $application['family_postal_code'] ?? '-' }}</p>
+                    <p class="font-medium text-black">{{ getData($application, 'family_postal_code') }}</p>
                 </div>
             </div>
         </div>
@@ -262,11 +291,11 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Nama Lengkap Kontak Darurat</p>
-                        <p class="font-medium text-black">{{ $application['emergency_name'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'emergency_name') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Nomor Telepon Kontak Darurat</p>
-                        <p class="font-medium text-black">{{ $application['emergency_phone'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'emergency_phone') }}</p>
                     </div>
                 </div>
 
@@ -274,7 +303,7 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Hubungan dengan Nasabah</p>
-                        <p class="font-medium text-black">{{ $application['emergency_relation'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'emergency_relation') }}</p>
                     </div>
                 </div>
 
@@ -296,11 +325,11 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Jumlah Pinjaman</p>
-                        <p class="font-medium text-black">Rp. {{ number_format($application['amount'] ?? 0, 0, ',', '.') }}</p>
+                        <p class="font-medium text-black">Rp. {{ number_format(getData($application, 'amount', 0), 0, ',', '.') }}</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Penghasilan Bulanan</p>
-                        <p class="font-medium text-black">Rp. {{ number_format($application['monthly_income'] ?? 0, 0, ',', '.') }}</p>
+                        <p class="font-medium text-black">Rp. {{ number_format(getData($application, 'monthly_income', 0), 0, ',', '.') }}</p>
                     </div>
                 </div>
 
@@ -308,12 +337,12 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-[#757575]">Tenor Pinjaman</p>
-                        <p class="font-medium text-black">{{ $application['term'] ?? '-' }}</p>
+                        <p class="font-medium text-black">{{ getData($application, 'term') }} bulan</p>
                     </div>
                     <div>
                         <p class="text-[#757575]">Penghasilan Tambahan (Opsional)</p>
                         <p class="font-medium text-black">
-                            @if(($application['additional_income'] ?? 0) > 0)
+                            @if(getData($application, 'additional_income', 0) > 0)
                                 Rp. {{ number_format($application['additional_income'], 0, ',', '.') }}
                             @else
                                 -
@@ -327,14 +356,14 @@
             {{-- Tujuan Pinjaman --}}
             <div class="mt-6">
                 <p class="text-[#757575] mb-2">Tujuan Pinjaman</p>
-                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-36.5">
-                    {{ $application['purpose'] ?? '-' }}
+                <div class="border border-[#CFD8DC] rounded-lg p-4 text-sm sm:text-base min-h-24">
+                    {{ getData($application, 'purpose') }}
                 </div>
             </div>
         </div>
 
 
- {{-- ================== STEP 4: DOKUMEN & APPROVAL ================== --}}
+        {{-- ================== STEP 4: DOKUMEN & APPROVAL ================== --}}
 
         <div x-show="step === 4" class="bg-white border border-[#E0E0E0] rounded-2xl p-6 shadow-sm">
 
@@ -350,7 +379,8 @@
                 {{-- KTP --}}
                 <div class="flex justify-between items-center bg-[#F1F3F4] rounded-lg px-4 py-3">
                     <p class="font-medium text-[#424242]">KTP (Kartu Tanda Penduduk)</p>
-                    <button @click="openModal('{{ $application['ktp_url'] ?? '' }}')" class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
+                    <button @click="openModal('{{ getData($application, 'ktp_url') }}')"
+                            class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         Lihat
                     </button>
@@ -359,7 +389,8 @@
                 {{-- KK --}}
                 <div class="flex justify-between items-center bg-[#F1F3F4] rounded-lg px-4 py-3">
                     <p class="font-medium text-[#424242]">KK (Kartu Keluarga)</p>
-                    <button @click="openModal('{{ $application['kk_url'] ?? '' }}')" class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
+                    <button @click="openModal('{{ getData($application, 'kk_url') }}')"
+                            class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         Lihat
                     </button>
@@ -368,7 +399,8 @@
                 {{-- Slip Gaji --}}
                 <div class="flex justify-between items-center bg-[#F1F3F4] rounded-lg px-4 py-3">
                     <p class="font-medium text-[#424242]">Slip Gaji (3 Bulan Terakhir)</p>
-                    <button @click="openModal('{{ $application['slip_url'] ?? '' }}')" class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
+                    <button @click="openModal('{{ getData($application, 'slip_url') }}')"
+                            class="px-4 py-2 bg-[#155DFC] text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#1049C7] transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         Lihat
                     </button>
@@ -379,19 +411,19 @@
             <div class="mt-8 pt-6 border-t border-[#E0E0E0]">
 
                 {{-- LOGIKA UTAMA: TAMPILKAN TOMBOL HANYA JIKA STATUS SUBMITTED --}}
-                @if(isset($application['status']) && $application['status'] === 'SUBMITTED')
+                @if(getData($application, 'status') === 'SUBMITTED')
 
                     <div class="flex flex-col sm:flex-row gap-4 justify-end">
-                         {{-- TOMBOL REJECT (Memicu Modal) --}}
-                         <button type="button"
-                             @click="showRejectModal = true"
-                             class="px-6 py-3 bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2] rounded-lg text-sm font-semibold hover:bg-[#FFCDD2] transition flex items-center justify-center gap-2">
-                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
-                             Tolak Pengajuan
-                         </button>
+                        {{-- TOMBOL REJECT (Memicu Modal) --}}
+                        <button type="button"
+                            @click="showRejectModal = true"
+                            class="px-6 py-3 bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2] rounded-lg text-sm font-semibold hover:bg-[#FFCDD2] transition flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                            Tolak Pengajuan
+                        </button>
 
                         {{-- TOMBOL APPROVE (Submit Form Langsung) --}}
-                        <form id="approveForm" action="{{ route('fo.approve', $application['id']) }}" method="POST">
+                        <form id="approveForm" action="{{ route('fo.approve', getData($application, 'id')) }}" method="POST">
                             @csrf
                             <input type="hidden" name="checker_name" value="{{ Auth::user()->name ?? 'Officer' }}">
                             <input type="hidden" name="checker_npwp" value="{{ Auth::user()->npwp ?? '-' }}">
@@ -410,22 +442,22 @@
                     <div class="p-4 bg-[#F5F5F5] rounded-lg border border-[#E0E0E0]">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="text-sm font-medium text-[#757575]">Status Pengajuan:</span>
-                            @if($application['status'] === 'APPROVED')
+                            @if(getData($application, 'status') === 'APPROVED')
                                 <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded">DISETUJUI</span>
-                            @elseif($application['status'] === 'REJECTED')
+                            @elseif(getData($application, 'status') === 'REJECTED')
                                 <span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded">DITOLAK</span>
                             @else
-                                <span class="font-bold text-[#212121]">{{ $application['status'] }}</span>
+                                <span class="font-bold text-[#212121]">{{ getData($application, 'status') }}</span>
                             @endif
                         </div>
 
-                        @if($application['checker_name'])
+                        @if(getData($application, 'checker_name'))
                             <p class="text-sm text-[#757575]">
                                 Diproses oleh: <span class="font-medium text-[#212121]">{{ $application['checker_name'] }}</span>
                             </p>
                         @endif
 
-                        @if($application['response_detail'])
+                        @if(getData($application, 'response_detail'))
                             <div class="mt-3 p-3 bg-white border border-[#EEEEEE] rounded text-sm text-[#616161]">
                                 <span class="font-medium text-[#212121]">Catatan / Alasan:</span><br>
                                 {{ $application['response_detail'] }}
@@ -512,7 +544,7 @@
                 <h3 class="font-semibold text-[#212121] mb-2">Tolak Pengajuan Kredit</h3>
                 <p class="text-sm text-[#757575] mb-4">Silakan masukkan alasan penolakan pengajuan kredit ini.</p>
 
-                <form id="rejectForm" action="{{ route('fo.reject', $application['id']) }}" method="POST">
+                <form id="rejectForm" action="{{ route('fo.reject', getData($application, 'id')) }}" method="POST">
                     @csrf
                     <input type="hidden" name="checker_name" value="{{ Auth::user()->name ?? '' }}">
                     <input type="hidden" name="checker_npwp" value="{{ Auth::user()->npwp ?? '' }}">

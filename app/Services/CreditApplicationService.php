@@ -306,108 +306,169 @@ class CreditApplicationService
 
     public function getApplicationDetail($id)
     {
-        $application = $this->creditAppRepo->findById($id);
+        try {
+            // Ambil data dari MongoDB
+            $application = CreditApplication::findOrFail($id);
 
-        if (!$application) {
-            return null;
+            // Extract nested data dari MongoDB
+            $maker = $application->maker ?? [];
+            $personalData = $maker['personal_data'] ?? [];
+            $jobData = $maker['job_data'] ?? [];
+            $familyData = $maker['family_data'] ?? [];
+            $creditData = $maker['credit_data'] ?? [];
+            $checker = $application->checker ?? [];
+
+            // Helper function untuk generate URL file
+            $generateFileUrl = function($path) {
+                if (!$path) {
+                    Log::warning('File path is empty');
+                    return null;
+                }
+
+                // Cek apakah file exists di storage
+                if (!Storage::disk('public')->exists($path)) {
+                    Log::warning('File not found in storage', [
+                        'path' => $path,
+                        'disk_path' => Storage::disk('public')->path($path)
+                    ]);
+                    return null;
+                }
+
+                // Generate URL dan encode
+                $url = Storage::url($path);
+
+                // Parse URL untuk encode hanya path-nya
+                $urlParts = parse_url($url);
+                $pathParts = explode('/', $urlParts['path']);
+
+                // Encode setiap bagian path kecuali 'storage'
+                $encodedParts = array_map(function($part) {
+                    return $part === 'storage' ? $part : rawurlencode($part);
+                }, $pathParts);
+
+                $encodedUrl = implode('/', $encodedParts);
+
+                Log::info('File URL generated', [
+                    'path' => $path,
+                    'original_url' => $url,
+                    'encoded_url' => $encodedUrl,
+                    'exists' => file_exists(public_path('storage/' . $path))
+                ]);
+
+                return $encodedUrl;
+            };
+
+            // Build array data untuk view
+            $data = [
+                // Metadata
+                'id' => (string) $application->_id,
+                'resi_number' => $application->resi_number ?? '-',
+                'status' => $application->status ?? 'SUBMITTED',
+                'response_detail' => $application->response_detail ?? '',
+                'office_code' => $application->office_code ?? '',
+
+                // Data Pribadi
+                'name' => $personalData['name'] ?? '-',
+                'nik' => $personalData['NIK'] ?? '-',
+                'NPWP' => $personalData['NPWP'] ?? '-',
+                'date_of_birth' => $personalData['bornDate'] ?? '-',
+                'place_of_birth' => $personalData['bornPlace'] ?? '-',
+                'gender' => $personalData['gender'] ?? '-',
+                'religion' => $personalData['religion'] ?? '-',
+                'marital_status' => $personalData['maritalStatus'] ?? '-',
+                'phone' => $personalData['phone'] ?? '-',
+                'email' => $personalData['email'] ?? '-',
+
+                // Alamat Pribadi
+                'address' => $personalData['adress']['detail'] ?? '-',
+                'province' => $personalData['adress']['province'] ?? '-',
+                'city' => $personalData['adress']['city'] ?? '-',
+                'district' => $personalData['adress']['district'] ?? '-',
+                'postal_code' => $personalData['adress']['posCode'] ?? '-',
+
+                // File KTP
+                'ktp_url' => $generateFileUrl($personalData['file'] ?? null),
+
+                // Data Pekerjaan
+                'workplace_name' => $jobData['name'] ?? '-',
+                'work_unit' => $jobData['unit'] ?? '-',
+                'job_title' => $jobData['position'] ?? '-',
+                'employment_status' => $jobData['status'] ?? '-',
+                'years_of_work' => $jobData['term'] ?? '-',
+                'job_npwp' => $jobData['NPWP'] ?? '-',
+
+                // Alamat Pekerjaan
+                'workplace_address' => $jobData['adress']['detail'] ?? '-',
+                'job_province' => $jobData['adress']['province'] ?? '-',
+                'job_city' => $jobData['adress']['city'] ?? '-',
+                'job_district' => $jobData['adress']['district'] ?? '-',
+                'job_postal_code' => $jobData['adress']['posCode'] ?? '-',
+
+                // Data Keluarga
+                'father_name' => $familyData['father_name'] ?? '-',
+                'mother_name' => $familyData['mother_name'] ?? '-',
+                'father_nik' => $familyData['father_NIK'] ?? '-',
+                'mother_nik' => $familyData['mother_NIK'] ?? '-',
+
+                // Alamat Keluarga
+                'family_address' => $familyData['adress']['detail'] ?? '-',
+                'family_province' => $familyData['adress']['province'] ?? '-',
+                'family_city' => $familyData['adress']['city'] ?? '-',
+                'family_district' => $familyData['adress']['district'] ?? '-',
+                'family_postal_code' => $familyData['adress']['posCode'] ?? '-',
+
+                // File KK
+                'kk_url' => $generateFileUrl($familyData['file'] ?? null),
+
+                // Kontak Darurat
+                'emergency_name' => $familyData['emergency_contact']['name'] ?? '-',
+                'emergency_phone' => $familyData['emergency_contact']['phone'] ?? '-',
+                'emergency_relation' => $familyData['emergency_contact']['status'] ?? '-',
+
+                // Data Kredit
+                'amount' => $creditData['amount'] ?? 0,
+                'term' => $creditData['term'] ?? 0,
+                'monthly_income' => $creditData['income'] ?? 0,
+                'additional_income' => $creditData['additional_income'] ?? 0,
+                'purpose' => $creditData['purposes'] ?? '-',
+
+                // File Slip Gaji
+                'slip_url' => $generateFileUrl($creditData['file'] ?? null),
+
+                // Checker Data
+                'checker' => $checker,
+                'checker_name' => $checker['name'] ?? null,
+                'checker_npp' => $checker['npp'] ?? null,
+
+                // Timestamps
+                'created_at' => $application->created_at ?? null,
+                'updated_at' => $application->updated_at ?? null,
+            ];
+
+            Log::info('File URLs Generated', [
+                'ktp_url' => $data['ktp_url'],
+                'kk_url' => $data['kk_url'],
+                'slip_url' => $data['slip_url'],
+                'ktp_path_raw' => $personalData['file'] ?? null,
+                'kk_path_raw' => $familyData['file'] ?? null,
+                'slip_path_raw' => $creditData['file'] ?? null,
+                'ktp_exists' => $personalData['file'] ? Storage::disk('public')->exists($personalData['file']) : false,
+                'kk_exists' => $familyData['file'] ? Storage::disk('public')->exists($familyData['file']) : false,
+                'slip_exists' => $creditData['file'] ? Storage::disk('public')->exists($creditData['file']) : false,
+            ]);
+
+
+            return $data;
+
+        } catch (\Exception $e) {
+            Log::error('Error getting application detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            throw $e;
         }
-
-        // Helper untuk get nested value dengan fallback
-        $maker = $application->maker ?? [];
-        $personalData = $maker['personal_data'] ?? [];
-        $jobData = $maker['job_data'] ?? [];
-        $familyData = $maker['family_data'] ?? [];
-        $creditData = $maker['credit_data'] ?? [];
-        $personalAddress = $personalData['adress'] ?? [];
-        $jobAddress = $jobData['adress'] ?? [];
-        $familyAddress = $familyData['adress'] ?? [];
-        $emergencyContact = $familyData['emergency_contact'] ?? [];
-
-        // Format data untuk view
-        return [
-            'id' => $application->_id,
-            'resi_number' => $application->resi_number ?? '-',
-            'status' => $application->status ?? '-',
-            'response_detail' => $application->response_detail ?? null,
-            'office_code' => $application->office_code ?? '-',
-
-            // Personal Data - DIPERBAIKI KEY NAMES
-            'name' => $personalData['name'] ?? '-',
-            'nik' => $personalData['NIK'] ?? '-',
-            'NPWP' => $personalData['NPWP'] ?? '-',
-            'date_of_birth' => $personalData['bornDate'] ?? '-', // FIXED
-            'place_of_birth' => $personalData['bornPlace'] ?? '-', // FIXED
-            'gender' => $personalData['gender'] ?? '-',
-            'religion' => $personalData['religion'] ?? '-', // TAMBAHKAN INI
-            'marital_status' => $personalData['marital_status'] ?? '-', // TAMBAHKAN INI
-            'phone' => $personalData['phone'] ?? '-',
-            'email' => $personalData['email'] ?? '-',
-
-            // Personal Address - DIPERBAIKI
-            'address' => $personalAddress['detail'] ?? '-',
-            'province' => $personalAddress['province'] ?? '-',
-            'city' => $personalAddress['city'] ?? '-',
-            'district' => $personalAddress['district'] ?? '-',
-            'postal_code' => $personalAddress['posCode'] ?? '-',
-
-            // File URLs - TAMBAHKAN STORAGE URL
-            'ktp_url' => $personalData['file'] ? Storage::url($personalData['file']) : null,
-
-            // Job Data - DIPERBAIKI KEY NAMES
-            'workplace_name' => $jobData['name'] ?? '-', // FIXED
-            'work_unit' => $jobData['unit'] ?? '-', // FIXED
-            'job_title' => $jobData['position'] ?? '-', // FIXED
-            'employment_status' => $jobData['status'] ?? '-', // FIXED
-            'years_of_work' => $jobData['term'] ?? '-', // FIXED
-            'job_npwp' => $jobData['NPWP'] ?? '-',
-
-            // Job Address
-            'workplace_address' => $jobAddress['detail'] ?? '-',
-            'job_province' => $jobAddress['province'] ?? '-',
-            'job_city' => $jobAddress['city'] ?? '-',
-            'job_district' => $jobAddress['district'] ?? '-',
-            'job_postal_code' => $jobAddress['posCode'] ?? '-',
-
-            // Family Data
-            'father_name' => $familyData['father_name'] ?? '-',
-            'mother_name' => $familyData['mother_name'] ?? '-',
-            'father_nik' => $familyData['father_NIK'] ?? '-',
-            'mother_nik' => $familyData['mother_NIK'] ?? '-',
-
-            // Family Address
-            'family_address' => $familyAddress['detail'] ?? '-',
-            'family_province' => $familyAddress['province'] ?? '-',
-            'family_city' => $familyAddress['city'] ?? '-',
-            'family_district' => $familyAddress['district'] ?? '-',
-            'family_postal_code' => $familyAddress['posCode'] ?? '-',
-
-            // File URLs
-            'kk_url' => $familyData['file'] ? Storage::url($familyData['file']) : null,
-
-            // Emergency Contact
-            'emergency_name' => $emergencyContact['name'] ?? '-',
-            'emergency_phone' => $emergencyContact['phone'] ?? '-',
-            'emergency_relation' => $emergencyContact['status'] ?? '-',
-
-            // Credit Data
-            'amount' => $creditData['amount'] ?? 0,
-            'term' => $creditData['term'] ?? 0,
-            'monthly_income' => $creditData['income'] ?? 0, // FIXED
-            'additional_income' => $creditData['additional_income'] ?? 0,
-            'purpose' => $creditData['purposes'] ?? '-', // FIXED (singular)
-
-            // File URLs
-            'slip_url' => $creditData['file'] ? Storage::url($creditData['file']) : null,
-
-            // Checker Data
-            'checker' => $application->checker ?? null,
-            'checker_name' => $application->checker['name'] ?? null,
-            'checker_npp' => $application->checker['npp'] ?? null,
-
-            // Timestamps
-            'created_at' => $application->created_at ?? null,
-            'updated_at' => $application->updated_at ?? null,
-        ];
     }
 
     public function getApplicationByResiNumber($resiNumber)
@@ -518,25 +579,48 @@ class CreditApplicationService
         })->toArray();
     }
 
-    protected function uploadFile($file, $type)
-    {
-        if (!$file) {
-            return null;
-        }
-
-        try {
-            $filename = time() . '_' . $type . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('credit_applications/' . $type, $filename, 'public');
-
-            return $path;
-        } catch (\Exception $e) {
-            Log::error('File upload failed', [
-                'type' => $type,
-                'error' => $e->getMessage()
-            ]);
-            return null;
-        }
+protected function uploadFile($file, $type)
+{
+    if (!$file) {
+        return null;
     }
+
+    try {
+        // Sanitize filename - remove spaces, special characters
+        $originalName = $file->getClientOriginalName();
+
+        // Replace spaces with underscores
+        $sanitizedName = str_replace(' ', '_', $originalName);
+
+        // Remove parentheses and other special chars
+        $sanitizedName = preg_replace('/[^\w\.-]/', '_', $sanitizedName);
+
+        // Remove multiple underscores
+        $sanitizedName = preg_replace('/_+/', '_', $sanitizedName);
+
+        // Generate filename
+        $filename = time() . '_' . $type . '_' . $sanitizedName;
+
+        // Store file
+        $path = $file->storeAs('credit_applications/' . $type, $filename, 'public');
+
+        Log::info('File uploaded successfully', [
+            'type' => $type,
+            'original_name' => $originalName,
+            'sanitized_name' => $sanitizedName,
+            'path' => $path
+        ]);
+
+        return $path;
+
+    } catch (\Exception $e) {
+        Log::error('File upload failed', [
+            'type' => $type,
+            'error' => $e->getMessage()
+        ]);
+        return null;
+    }
+}
 
     protected function deleteApplicationFiles($application)
     {

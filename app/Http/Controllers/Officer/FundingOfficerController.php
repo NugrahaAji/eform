@@ -161,6 +161,13 @@ class FundingOfficerController extends Controller
             $officeCode = Auth::user()->office_code;
             $application = $this->creditAppService->getApplicationDetail($id);
 
+            // DEBUGGING: Log semua data yang diterima
+            Log::info('Application Detail Data', [
+                'id' => $id,
+                'application' => $application,
+                'keys' => $application ? array_keys($application) : []
+            ]);
+
             if (!$application) {
                 Log::warning('Credit application not found', ['id' => $id]);
                 return redirect()->back()->with('error', 'Pengajuan kredit tidak ditemukan');
@@ -182,11 +189,19 @@ class FundingOfficerController extends Controller
                 ['label' => 'Detail', 'url' => '#'],
             ];
 
+            // DEBUGGING: Log data sebelum dikirim ke view
+            Log::info('Sending to view', [
+                'application_count' => count($application),
+                'sample_keys' => array_slice(array_keys($application), 0, 10)
+            ]);
+
             return view('officer.fundingOfficer.applicationDetail', compact('application', 'breadcrumbs'));
+
         } catch (\Exception $e) {
             Log::error('Error loading credit application detail', [
                 'id' => $id,
                 'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
             return redirect()->back()->with('error', 'Gagal memuat detail pengajuan kredit');
         }

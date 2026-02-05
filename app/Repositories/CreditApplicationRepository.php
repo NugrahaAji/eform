@@ -80,19 +80,7 @@ class CreditApplicationRepository
 
     public function generateResiNumber()
     {
-        $date = Carbon::now()->format('Ymd');
-        $lastApplication = CreditApplication::where('resi_number', 'like', "RESI-{$date}-%")
-            ->orderBy('created_at', 'desc')
-            ->first();
-
-        if ($lastApplication) {
-            $lastNumber = (int) substr($lastApplication->resi_number, -4);
-            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $newNumber = '0001';
-        }
-
-        return "RESI-{$date}-{$newNumber}";
+        return "CA".strtoupper(uniqid());
     }
 
     public function getStatistics($officeCode = null)
