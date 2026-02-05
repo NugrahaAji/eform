@@ -35,28 +35,184 @@ class SuperAdminController extends Controller
     // ===================================================
     // DASHBOARD
     // ===================================================
-    public function index()
-    {
-        try {
-            $data = $this->creditAppService->getIndexData();
-            Log::info('Super Admin Dashboard accessed', [
-                'officer' => Auth::user()->name ?? 'Unknown',
-            ]);
-            return view('officer.superAdmin.index', [
-                'applications' => $data['applications'],
-                'applicationTotals' => $data['applicationTotals'],
-                'applicationApproved' => $data['applicationApproved'],
-                'applicationSubmitted' => $data['applicationSubmitted'],
-                'applicationTodaySubmitted' => $data['applicationTodaySubmitted'],
-                'applicationTodayApproved' => $data['applicationTodayApproved'],
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error loading Super Admin dashboard', [
-                'error' => $e->getMessage()
-            ]);
-            return view('officer.superAdmin.index')->with('error', 'Gagal memuat data dashboard');
+public function index()
+{
+    try {
+        // ===== 1. DATA PENGAJUAN KREDIT =====
+        $creditData = $this->creditAppService->getIndexData();
+
+        // ===== 2. DATA PENGADUAN =====
+        $complaintStats = $this->complaintService->getComplaintStats();
+        $pendingComplaints = $this->complaintService->getPendingComplaints();
+        $todayPendingComplaints = $this->complaintService->getTodaysPendingComplaints();
+
+        // ===== 3. DATA AKUN =====
+        $allUsers = $this->userService->getAllUsers();
+        $totalUsers = is_array($allUsers) ? count($allUsers) : $allUsers->count();
+
+        // ===== 4. DATA KANTOR =====
+        $allOffices = $this->officeService->getAllOffices();
+        $totalOffices = is_array($allOffices) ? count($allOffices) : $allOffices->count();
+
+        // Hitung active offices dengan safe check
+        $activeOffices = 0;
+        if (is_array($allOffices)) {
+            $activeOffices = count(array_filter($allOffices, function($office) {
+                $status = is_array($office) ? ($office['status'] ?? 'ACTIVE') : ($office->status ?? 'ACTIVE');
+                return $status === 'ACTIVE';
+            }));
+        } else {
+            $activeOffices = $allOffices->filter(function($office) {
+                return ($office->status ?? 'ACTIVE') === 'ACTIVE';
+            })->count();
         }
+
+        // ===== 5. AKTIVITAS TERBARU =====
+        $recentActivities = collect();
+
+        // Ambil recent applications - FIXED
+        $recentApplications = collect($creditData['applications'])
+            ->sortByDesc(function($app) {
+                // Handle both array and object
+                return is_array($app) ? ($app['created_at'] ?? null) : ($app->created_at ?? null);
+            })
+            ->take(5)
+            ->map(function($app) {
+                // Ensure consistent array format
+                if (is_object($app)) {
+                    return [
+                        'id' => (string)($app->_id ?? $app->id),
+                        'type' => 'credit',
+                        'activity_type' => 'Pengajuan Kredit Baru',
+                        'name' => $app->name ?? '-',
+                        'status' => $app->status ?? 'SUBMITTED',
+                        'created_at' => $app->created_at ?? null,
+                        'resi_number' => $app->resi_number ?? '-',
+                    ];
+                }
+                return [
+                    'id' => $app['id'] ?? '-',
+                    'type' => 'credit',
+                    'activity_type' => 'Pengajuan Kredit Baru',
+                    'name' => $app['name'] ?? '-',
+                    'status' => $app['status'] ?? 'SUBMITTED',
+                    'created_at' => $app['created_at'] ?? null,
+                    'resi_number' => $app['resi_number'] ?? '-',
+                ];
+            });
+
+        // Ambil recent complaints - FIXED
+        $recentComplaintsData = collect($pendingComplaints)
+            ->sortByDesc(function($complaint) {
+                return is_object($complaint) ? $complaint->created_at : ($complaint['created_at'] ?? null);
+            })
+            ->take(5)
+            ->map(function($complaint) {
+                if (is_object($complaint)) {
+                    return [
+                        'id' => (string)($complaint->_id ?? $complaint->id),
+                        'type' => 'complaint',
+                        'activity_type' => 'Pengaduan Baru',
+                        'name' => $complaint->maker[0]['name'] ?? '-',
+                        'status' => $complaint->status ?? 'SUBMITTED',
+                        'created_at' => $complaint->created_at ?? null,
+                        'resi_number' => $complaint->resi_number ?? '-',
+                    ];
+                }
+                return [
+                    'id' => $complaint['id'] ?? '-',
+                    'type' => 'complaint',
+                    'activity_type' => 'Pengaduan Baru',
+                    'name' => $complaint['name'] ?? '-',
+                    'status' => $complaint['status'] ?? 'SUBMITTED',
+                    'created_at' => $complaint['created_at'] ?? null,
+                    'resi_number' => $complaint['resi_number'] ?? '-',
+                ];
+            });
+
+        // Gabungkan dan sort
+        $recentActivities = $recentApplications
+            ->merge($recentComplaintsData)
+            ->sortByDesc('created_at')
+            ->take(10)
+            ->values();
+
+        // ===== 6. STATISTIK DASHBOARD =====
+        $dashboardStats = [
+            // Kantor
+            'total_offices' => $totalOffices,
+            'active_offices' => $activeOffices,
+            'new_offices_count' => 1,
+
+            // Pengajuan Kredit
+            'total_applications' => $creditData['applicationTotals'] ?? 0,
+            'approved_applications' => $creditData['applicationApproved'] ?? 0,
+            'submitted_applications' => $creditData['applicationSubmitted'] ?? 0,
+            'today_submitted_applications' => $creditData['applicationTodaySubmitted'] ?? 0,
+            'today_approved_applications' => $creditData['applicationTodayApproved'] ?? 0,
+            'new_applications_count' => $creditData['applicationTodaySubmitted'] ?? 0,
+
+            // Pengaduan
+            'total_complaints' => $complaintStats['total'] ?? 0,
+            'pending_complaints' => $complaintStats['pending'] ?? 0,
+            'responded_complaints' => $complaintStats['responded'] ?? 0,
+            'today_complaints' => is_array($todayPendingComplaints) ? count($todayPendingComplaints) : $todayPendingComplaints->count(),
+            'new_complaints_count' => is_array($todayPendingComplaints) ? count($todayPendingComplaints) : $todayPendingComplaints->count(),
+
+            // Akun
+            'total_users' => $totalUsers,
+            'active_users' => is_array($allUsers)
+                ? count(array_filter($allUsers, function($user) {
+                    $isActive = is_array($user) ? ($user['is_active'] ?? 'ACTIVE') : ($user->is_active ?? 'ACTIVE');
+                    return $isActive === 'ACTIVE';
+                }))
+                : collect($allUsers)->filter(function($user) {
+                    return ($user['is_active'] ?? 'ACTIVE') === 'ACTIVE';
+                })->count(),
+        ];
+
+        Log::info('Super Admin Dashboard accessed', [
+            'officer' => Auth::user()->name ?? 'Unknown',
+            'stats' => $dashboardStats
+        ]);
+
+        return view('officer.superAdmin.index', [
+            'stats' => $dashboardStats,
+            'recentActivities' => $recentActivities,
+            'applications' => $creditData['applications'] ?? [],
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Error loading Super Admin dashboard', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        // Return view dengan data kosong
+        return view('officer.superAdmin.index', [
+            'stats' => [
+                'total_offices' => 0,
+                'active_offices' => 0,
+                'new_offices_count' => 0,
+                'total_applications' => 0,
+                'approved_applications' => 0,
+                'submitted_applications' => 0,
+                'today_submitted_applications' => 0,
+                'today_approved_applications' => 0,
+                'new_applications_count' => 0,
+                'total_complaints' => 0,
+                'pending_complaints' => 0,
+                'responded_complaints' => 0,
+                'today_complaints' => 0,
+                'new_complaints_count' => 0,
+                'total_users' => 0,
+                'active_users' => 0,
+            ],
+            'recentActivities' => collect(),
+            'applications' => [],
+        ])->with('error', 'Gagal memuat data dashboard: ' . $e->getMessage());
     }
+}
 
     // ===================================================
     // PENGAJUAN KREDIT

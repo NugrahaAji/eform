@@ -171,7 +171,7 @@ class CreditFormController extends Controller
             $result = $this->creditAppService->createApplication($request->all());
 
             if ($result['success']) {
-                return redirect()->route('stage.check', ['resi' => $result['resi_number']])
+                return redirect()->route('stage.checkResi', ['resi' => $result['resi_number']])
                     ->with('success', 'Pengajuan kredit berhasil dikirim! Nomor resi Anda: ' . $result['resi_number']);
             } else {
                 return redirect()->back()

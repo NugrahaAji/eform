@@ -5,24 +5,6 @@
 <div class="px-3 sm:px-4 lg:px-6 py-6 min-h-[calc(100vh-80px)] font-poppins">
 
     {{-- DEBUGGING PANEL (HAPUS SETELAH TESTING) --}}
-    @if(config('app.debug'))
-    <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-        <details>
-            <summary class="cursor-pointer font-bold text-yellow-800">🔍 DEBUG INFO (Klik untuk expand)</summary>
-            <div class="mt-2 text-xs space-y-2">
-                <p><strong>Application variable exists:</strong> {{ isset($application) ? 'YES' : 'NO' }}</p>
-                @if(isset($application))
-                    <p><strong>Application is array:</strong> {{ is_array($application) ? 'YES' : 'NO' }}</p>
-                    <p><strong>Application count:</strong> {{ count($application) }}</p>
-                    <p><strong>Keys available:</strong></p>
-                    <pre class="bg-white p-2 rounded text-xs overflow-auto max-h-40">{{ print_r(array_keys($application), true) }}</pre>
-                    <p><strong>Sample data:</strong></p>
-                    <pre class="bg-white p-2 rounded text-xs overflow-auto max-h-60">{{ print_r(array_slice($application, 0, 10, true), true) }}</pre>
-                @endif
-            </div>
-        </details>
-    </div>
-    @endif
 
     {{-- Alert Messages --}}
     @if(session('success'))

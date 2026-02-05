@@ -75,7 +75,7 @@ class ComplaintFormController extends Controller
             }
 
             return redirect()
-                ->route('stage.check', ['resi' => $complaint->resi_number])
+                ->route('stage.checkResi', ['resi' => $complaint->resi_number])
                 ->with('success', 'Pengaduan Anda berhasil dikirim dengan nomor resi: ' . $complaint->resi_number);
 
         } catch (\Illuminate\Database\QueryException $e) {
