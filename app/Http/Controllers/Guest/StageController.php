@@ -43,7 +43,7 @@ class StageController extends Controller
             if (!$this->isValidResiFormat($resi)) {
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', 'Format nomor resi tidak valid. Gunakan format POXXX untuk pengaduan atau CAXXX untuk kredit.');
+                    ->with('error', 'Format nomor resi tidak valid. Gunakan format PO-XXX untuk pengaduan atau CA-XXX untuk kredit.');
             }
 
             $data = $this->getDataByResi($resi);
@@ -111,15 +111,11 @@ class StageController extends Controller
 
     private function buildViewData($resi, $type, $submission, $isCompleted)
     {
-        // Extract data sesuai type
-        $extractedData = $this->extractSubmissionData($type, $submission);
-
         $viewData = [
             'resi'        => $resi,
             'type'        => $type,
-            'submission'  => $extractedData, // Data yang sudah di-extract
+            'submission'  => $submission,
             'isCompleted' => $isCompleted,
-            'status'      => $this->getStatusType($type, $submission->status),
         ];
 
         if (!$isCompleted) {
@@ -127,64 +123,6 @@ class StageController extends Controller
         }
 
         return array_merge($viewData, $this->getCompletedData($type, $submission));
-    }
-
-    /**
-     * FUNGSI BARU: Extract data dari submission sesuai type
-     */
-    private function extractSubmissionData($type, $submission)
-    {
-        if ($type === 'COMPLAINT') {
-            // Extract data dari complaint
-            return (object) [
-                'name' => $submission->maker[0]['name'] ?? '-',
-                'email' => $submission->maker[0]['email'] ?? '-',
-                'phone' => $submission->maker[0]['phone'] ?? '-',
-                'subject' => $submission->subject ?? '-',
-                'detail' => $submission->detail ?? '-',
-                'created_at' => $submission->created_at,
-                'updated_at' => $submission->updated_at ?? null,
-            ];
-        }
-
-        // Extract data dari credit application
-        $maker = $submission->maker ?? [];
-        $personalData = $maker['personal_data'] ?? [];
-        $creditData = $maker['credit_data'] ?? [];
-
-        return (object) [
-            'name' => $personalData['name'] ?? '-',
-            'email' => $personalData['email'] ?? '-',
-            'phone' => $personalData['phone'] ?? '-',
-            'credit_type' => $creditData['purposes'] ?? '-', // Purposes sebagai credit type
-            'credit_amount' => $creditData['amount'] ?? 0,
-            'credit_term' => $creditData['term'] ?? 0,
-            'office_code' => $submission->office_code ?? '-',
-            'created_at' => $submission->created_at,
-            'updated_at' => $submission->updated_at ?? null,
-        ];
-    }
-
-    /**
-     * Menentukan tipe status untuk styling
-     */
-    private function getStatusType($type, $status)
-    {
-        if ($type === 'COMPLAINT') {
-            return $status === 'RESPONDED' ? 'completed' : 'pending';
-        }
-
-        if ($type === 'CREDIT') {
-            if ($status === 'SUCCESS') {
-                return 'success'; // Hijau
-            } elseif ($status === 'REJECTED') {
-                return 'rejected'; // Merah
-            } else {
-                return 'pending'; // Kuning (SUBMITTED atau status lain)
-            }
-        }
-
-        return 'pending';
     }
 
     private function getPendingData($type, $submission)
@@ -224,62 +162,27 @@ class StageController extends Controller
                 'subTitle'      => 'Tim kami telah menanggapi pengaduan Anda.',
                 'image'         => asset('assets/images/Apply.png'),
                 'response_text' => $submission->response_text ?? 'Pengaduan telah ditanggapi.',
-                'responder'     => $submission->responder ?? 'Tim Helpdesk',
+                'responder'     => $submission->checker['name'] ?? 'Tim Helpdesk',
             ]);
         }
 
-        // Logic untuk kredit
-        if ($submission->status === 'SUCCESS') {
-            // Get office/branch info
-            $officeCode = $submission->office_code ?? null;
-            $branchInfo = $this->getBranchName($officeCode);
-
+        if ($submission->status === 'APPROVED') {
             return array_merge($base, [
                 'title'         => 'Pengajuan Kredit Disetujui',
-                'subTitle'      => 'Selamat! Pengajuan kredit Anda telah disetujui.',
+                'subTitle'      => 'Selamat! Pengajuan kredit Anda telah disetujui. Silahkan datang ke kantor cabang yang Anda ajukan untuk melakukan proses lanjutan terkait pelayanan ini.',
                 'image'         => asset('assets/images/Apply.png'),
-                'branch_info'   => $branchInfo,
-                'office_code'   => $officeCode,
-                'message'       => 'Silakan datang ke ' . $branchInfo . ' untuk melakukan proses lanjutan terkait pelayanan ini.',
-            ]);
-        }
-
-        if ($submission->status === 'REJECTED') {
-            return array_merge($base, [
-                'title'         => 'Pengajuan Kredit Ditolak',
-                'subTitle'      => 'Mohon maaf, pengajuan kredit Anda belum dapat kami setujui.',
-                'image'         => asset('assets/images/reject.png'),
-                'response_text' => $submission->response_detail ?? 'Tidak memenuhi persyaratan.',
+                'response_text' => $submission->response_detail ?? 'Pengajuan kredit Anda telah disetujui.',
                 'responder'     => $submission->checker['name'] ?? 'Tim Funding Officer',
             ]);
         }
 
-        // Fallback jika ada status lain yang completed
         return array_merge($base, [
-            'title'         => 'Status Pengajuan Kredit',
-            'subTitle'      => 'Pengajuan kredit Anda telah diproses.',
-            'image'         => asset('assets/images/Apply.png'),
-            'response_text' => $submission->response_detail ?? 'Status: ' . $submission->status,
+            'title'         => 'Pengajuan Kredit Ditolak',
+            'subTitle'      => 'Mohon maaf, pengajuan kredit Anda belum dapat kami setujui.',
+            'image'         => asset('assets/images/reject.png'),
+            'response_text' => 'Alasan: ' . ($submission->response_detail ?? 'Tidak memenuhi persyaratan.'),
+            'responder'     => $submission->checker['name'] ?? 'Tim Funding Officer',
         ]);
-    }
-
-    /**
-     * FUNGSI BARU: Get branch name dari office code
-     */
-    private function getBranchName($officeCode)
-    {
-        // Mapping office code ke nama cabang
-        // Sesuaikan dengan data kantor cabang yang sebenarnya
-        $branches = [
-            '001' => 'Kantor Pusat Bank Lampung',
-            '002' => 'Kantor Cabang Tanjung Karang',
-            '003' => 'Kantor Cabang Teluk Betung',
-            '004' => 'Kantor Cabang Metro',
-            '005' => 'Kantor Cabang Kotabumi',
-            // Tambahkan mapping lainnya sesuai kebutuhan
-        ];
-
-        return $branches[$officeCode] ?? 'kantor cabang yang Anda ajukan (Kode: ' . $officeCode . ')';
     }
 
     private function getDataByResi($resi)
@@ -318,7 +221,7 @@ class StageController extends Controller
         }
 
         if ($type === 'CREDIT') {
-            return in_array($status, ['SUCCESS', 'REJECTED']);
+            return in_array($status, ['APPROVED', 'REJECTED']);
         }
 
         return false;
