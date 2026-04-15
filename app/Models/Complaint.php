@@ -12,10 +12,14 @@ class Complaint extends Model
     protected $connection = 'mongodb';
     protected $collection = 'complaints';
 
+    // No $casts for embedded objects — jenssegers/mongodb stores PHP arrays
+    // with string keys natively as BSON documents (objects), not JSON strings.
+    // Adding 'array' cast would wrongly serialize them as JSON strings.
+
     protected $fillable = [
         'status',
         'resi_number',
-        'esi_number',
+        'office_code',
         'maker',
         'subject',
         'detail',
@@ -26,8 +30,7 @@ class Complaint extends Model
 
     protected $dates = ['deleted_at', 'response_date', 'created_at', 'updated_at'];
 
-    const STATUS_PENDING = 'SUBMITTED';
+    const STATUS_PENDING   = 'SUBMITTED';
     const STATUS_RESPONDED = 'RESPONDED';
-    const STATUS_CLOSED = 'CLOSED';
-
+    const STATUS_CLOSED    = 'CLOSED';
 }

@@ -181,7 +181,7 @@
         <h1 class="main-title">Pengaduan Anda Telah Diterima</h1>
 
         <div class="greeting-section">
-          <h2 class="greeting-title">Yth. {{ $complaint->maker[0]['name'] ?? 'Nasabah' }}</h2>
+          <h2 class="greeting-title">Yth. {{ $complaint->maker['name'] ?? 'Nasabah' }}</h2>
           <p class="response-text">
             {{ $responseText }}
           </p>

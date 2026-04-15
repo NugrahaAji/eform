@@ -25,16 +25,7 @@
         </div>
     @endif
 
-    @if($errors->any())
-        <div class="mb-4 p-4 bg-[#FFEBEE] border border-[#F44336] text-[#C62828] rounded-lg">
-            <p class="font-medium mb-2">Terjadi kesalahan:</p>
-            <ul class="list-disc list-inside text-sm space-y-1">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    {{-- TEMPORARY NO ERRORS --}}
 
     {{-- Breadcrumb --}}
     @if(isset($breadcrumbs))
@@ -63,6 +54,7 @@
 
         {{-- CARD DATA PRIBADI --}}
         <div x-show="step === 1" class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+
 
             <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
                 Data Pribadi
@@ -148,6 +140,7 @@
         {{-- CARD DATA PEKERJAAN --}}
         <div x-show="step === 1" class="mt-4 bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
 
+
             <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
                 Data Pekerjaan
             </h2>
@@ -198,6 +191,7 @@
 
         {{-- CARD DATA KELUARGA --}}
         <div x-show="step === 2" class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
+
 
             <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
                 Data Keluarga
@@ -297,6 +291,7 @@
 
         <div x-show="step === 3" class="bg-white border border-[#E0E0E0] shadow-sm rounded-2xl p-5 sm:p-8">
 
+
             <h2 class="text-base sm:text-lg font-semibold text-[#212121] mb-6">
                 Data Pinjaman
             </h2>
@@ -350,6 +345,7 @@
         <div x-show="step === 4" class="bg-white border border-[#E0E0E0] rounded-2xl p-6 shadow-sm">
 
 <div class="mb-4">
+
         <h2 class="font-semibold text-[#212121]">Kelengkapan Dokumen</h2>
         <p class="text-sm text-[#757575]">
             Preview dokumen yang dilampirkan oleh pemohon
@@ -653,8 +649,8 @@
             <template x-if="currentImage && !imageError && !imageLoading">
                 <div class="flex justify-center">
                     <img :src="currentImage"
-                         @load="imageLoading = false; imageError = false"
-                         @error="imageError = true; imageLoading = false"
+                         x-on:load="imageLoading = false; imageError = false"
+                         x-on:error="imageError = true; imageLoading = false"
                          class="max-w-full h-auto rounded-lg border-2 border-gray-200 shadow-lg"
                          alt="Dokumen">
                 </div>

@@ -14,11 +14,11 @@ class OfficeService
     public function __construct(OfficeRepository $officeRepo, UserRepository $userRepo)
     {
         $this->officeRepo = $officeRepo;
-        $this->userRepo = $userRepo;
+        $this->userRepo   = $userRepo;
     }
 
     /**
-     * Get all offices - returns original collection for form display
+     * Raw collection — used in form dropdowns where office_code + name are needed.
      */
     public function getAllOffices()
     {
@@ -26,94 +26,71 @@ class OfficeService
     }
 
     /**
-     * Get formatted offices for table/admin view
+     * Formatted for admin table view.
      */
     public function getFormattedOffices()
     {
-        $offices = $this->officeRepo->all();
-
-        // Format untuk table view
-        return $offices->map(function($office) {
-            return [
-                'id' => $office->office_code ?? $office->_id ?? $office->id,
-                'name' => $office->name ?? '-',
-                'code' => $office->office_code ?? '-',
-                'status' => $office->status ?? 'ACTIVE',
-
-                // Untuk search
-                'searchable' => strtolower(
-                    ($office->name ?? '') . ' ' .
-                    ($office->office_code ?? '') . ' ' .
-                    ($office->address ?? '')
-                ),
-            ];
-        });
+        return $this->officeRepo->all()->map(fn ($office) => [
+            'id'         => $office->office_code ?? $office->_id ?? $office->id,
+            'name'       => $office->name ?? '-',
+            'code'       => $office->office_code ?? '-',
+            'status'     => $office->status ?? 'ACTIVE',
+            'searchable' => strtolower(
+                ($office->name ?? '') . ' ' .
+                ($office->office_code ?? '') . ' ' .
+                ($office->address ?? '')
+            ),
+        ]);
     }
 
     public function getOfficeDetail($officeCode)
     {
         $office = $this->officeRepo->findByCode($officeCode);
+
         if (!$office) {
             throw new Exception('Office not found');
         }
 
         $employees = $this->userRepo->findByOfficeCode($officeCode);
 
-        return [
-            'office' => $office,
-            'employees' => $employees
-        ];
-    }
-
-    public function createOffice(array $data)
-    {
-        $data['status'] = $data['status'] ?? 'ACTIVE';
-        return $this->officeRepo->create($data);
+        return ['office' => $office, 'employees' => $employees];
     }
 
     public function updateOffice($officeCode, array $data)
     {
         $office = $this->officeRepo->update($officeCode, $data);
+
         if (!$office) {
             throw new Exception('Office not found');
         }
-        return $office;
-    }
 
-    public function deleteOffice($officeCode)
-    {
-        $result = $this->officeRepo->delete($officeCode);
-        if (!$result) {
-            throw new Exception('Office not found or failed to delete');
-        }
-        return $result;
+        return $office;
     }
 
     public function freezeOffice($officeCode)
     {
         $office = $this->officeRepo->freezeOffice($officeCode);
+
         if (!$office) {
             throw new Exception('Office not found');
         }
+
         return $office;
     }
 
     public function activateOffice($officeCode)
     {
         $office = $this->officeRepo->activateOffice($officeCode);
+
         if (!$office) {
             throw new Exception('Office not found');
         }
+
         return $office;
     }
 
     public function getActiveOffices()
     {
         return $this->officeRepo->getActiveOffices();
-    }
-
-    public function getFrozenOffices()
-    {
-        return $this->officeRepo->getFrozenOffices();
     }
 }

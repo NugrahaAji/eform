@@ -92,7 +92,7 @@ class StageController extends Controller
 
             $submission = $data['submission'];
             $type = $data['type'];
-            $isCompleted = $this->isCompletedStatus($type, $submission->status);
+            $isCompleted = $this->isCompletedStatus($type, $submission['status'] ?? '');
 
             $viewData = $this->buildViewData($resi, $type, $submission, $isCompleted);
 
@@ -116,6 +116,7 @@ class StageController extends Controller
             'type'        => $type,
             'submission'  => $submission,
             'isCompleted' => $isCompleted,
+            'status'      => $this->mapStatusForView($type, $submission['status'] ?? ''),
         ];
 
         if (!$isCompleted) {
@@ -127,7 +128,7 @@ class StageController extends Controller
 
     private function getPendingData($type, $submission)
     {
-        $isPending = $submission->status === 'SUBMITTED';
+        $isPending = ($submission['status'] ?? '') === 'SUBMITTED';
 
         if ($type === 'COMPLAINT') {
             return [
@@ -153,26 +154,34 @@ class StageController extends Controller
     private function getCompletedData($type, $submission)
     {
         $base = [
-            'response_date' => $submission->updated_at ?? $submission->respond_date ?? now(),
+            'response_date' => $submission['updated_at'] ?? $submission['response_date'] ?? now(),
         ];
 
         if ($type === 'COMPLAINT') {
+            $responder = $submission['responder'] ?? null;
             return array_merge($base, [
                 'title'         => 'Pengaduan Telah Ditanggapi',
                 'subTitle'      => 'Tim kami telah menanggapi pengaduan Anda.',
                 'image'         => asset('assets/images/Apply.png'),
-                'response_text' => $submission->response_text ?? 'Pengaduan telah ditanggapi.',
-                'responder'     => $submission->checker['name'] ?? 'Tim Helpdesk',
+                'response_text' => $submission['response_text'] ?? 'Pengaduan telah ditanggapi.',
+                'responder'     => is_array($responder) ? ($responder['name'] ?? 'Tim Helpdesk') : ($responder ?? 'Tim Helpdesk'),
             ]);
         }
 
-        if ($submission->status === 'APPROVED') {
+        $checkerName = $submission['checker_name'] ?? null;
+        if (!$checkerName) {
+            $checker = $submission['checker'] ?? null;
+            $checkerName = is_array($checker) ? ($checker['name'] ?? 'Tim Funding Officer') : 'Tim Funding Officer';
+        }
+
+        if (($submission['status'] ?? '') === 'SUCCESS' || ($submission['status'] ?? '') === 'APPROVED') {
             return array_merge($base, [
                 'title'         => 'Pengajuan Kredit Disetujui',
                 'subTitle'      => 'Selamat! Pengajuan kredit Anda telah disetujui. Silahkan datang ke kantor cabang yang Anda ajukan untuk melakukan proses lanjutan terkait pelayanan ini.',
                 'image'         => asset('assets/images/Apply.png'),
-                'response_text' => $submission->response_detail ?? 'Pengajuan kredit Anda telah disetujui.',
-                'responder'     => $submission->checker['name'] ?? 'Tim Funding Officer',
+                'response_text' => $submission['response_detail'] ?? 'Pengajuan kredit Anda telah disetujui.',
+                'responder'     => $checkerName,
+                'office_code'   => $submission['office_code'] ?? null,
             ]);
         }
 
@@ -180,8 +189,8 @@ class StageController extends Controller
             'title'         => 'Pengajuan Kredit Ditolak',
             'subTitle'      => 'Mohon maaf, pengajuan kredit Anda belum dapat kami setujui.',
             'image'         => asset('assets/images/reject.png'),
-            'response_text' => 'Alasan: ' . ($submission->response_detail ?? 'Tidak memenuhi persyaratan.'),
-            'responder'     => $submission->checker['name'] ?? 'Tim Funding Officer',
+            'response_text' => 'Alasan: ' . ($submission['response_detail'] ?? 'Tidak memenuhi persyaratan.'),
+            'responder'     => $checkerName,
         ]);
     }
 
@@ -191,13 +200,13 @@ class StageController extends Controller
             if (str_starts_with($resi, 'PO')) {
                 $submission = $this->complaintService->getComplaintByResi($resi);
                 if ($submission) {
-                    Log::info('Complaint found', ['resi' => $resi, 'status' => $submission->status]);
+                    Log::info('Complaint found', ['resi' => $resi, 'status' => $submission['status'] ?? '']);
                     return ['type' => 'COMPLAINT', 'submission' => $submission];
                 }
             } elseif (str_starts_with($resi, 'CA')) {
                 $submission = $this->creditService->getApplicationByResiNumber($resi);
                 if ($submission) {
-                    Log::info('Credit application found', ['resi' => $resi, 'status' => $submission->status]);
+                    Log::info('Credit application found', ['resi' => $resi, 'status' => $submission['status'] ?? '']);
                     return ['type' => 'CREDIT', 'submission' => $submission];
                 }
             }
@@ -225,6 +234,24 @@ class StageController extends Controller
         }
 
         return false;
+    }
+
+    private function mapStatusForView($type, $rawStatus)
+    {
+        if ($type === 'COMPLAINT') {
+            return $rawStatus === 'RESPONDED' ? 'completed' : 'pending';
+        }
+
+        if ($type === 'CREDIT') {
+            if (in_array($rawStatus, ['APPROVED', 'SUCCESS'])) {
+                return 'success';
+            }
+            if ($rawStatus === 'REJECTED') {
+                return 'rejected';
+            }
+        }
+
+        return 'pending';
     }
 
     private function isValidResiFormat($resi)

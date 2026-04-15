@@ -71,7 +71,7 @@
                         </svg>
                         <p class="text-base font-medium text-gray-600">Nama</p>
                     </div>
-                    <p class="font-medium">{{ $submission->name ?? '-' }}</p>
+                    <p class="font-medium">{{ $submission['name'] ?? '-' }}</p>
                 </div>
 
                 {{-- EMAIL --}}
@@ -83,7 +83,7 @@
                         </svg>
                         <p class="text-base font-medium text-gray-600">Email</p>
                     </div>
-                    <p class="font-medium break-all">{{ $submission->email ?? '-' }}</p>
+                    <p class="font-medium break-all">{{ $submission['email'] ?? '-' }}</p>
                 </div>
 
                 {{-- TANGGAL PENGAJUAN --}}
@@ -95,7 +95,7 @@
                         <p class="text-base font-medium text-gray-600">Tanggal Pengajuan</p>
                     </div>
                     <p class="font-medium">
-                        {{ \Carbon\Carbon::parse($submission->created_at)->translatedFormat('d F Y, H:i') }}
+                        {{ \Carbon\Carbon::parse($submission['created_at'])->translatedFormat('d F Y, H:i') }}
                     </p>
                 </div>
 
@@ -107,7 +107,7 @@
                         </svg>
                         <p class="text-base font-medium text-gray-600">No. Telepon</p>
                     </div>
-                    <p class="font-medium">{{ $submission->phone ?? '-' }}</p>
+                    <p class="font-medium">{{ $submission['phone'] ?? '-' }}</p>
                 </div>
 
                 {{-- SUBJEK / TUJUAN KREDIT --}}
@@ -115,19 +115,19 @@
                     <p class="text-gray-500">
                         {{ $type === 'COMPLAINT' ? 'Subjek Pengaduan' : 'Tujuan Kredit' }}
                     </p>
-                    <p class="font-medium">{{ $submission->subject ?? $submission->credit_type ?? '-' }}</p>
+                    <p class="font-medium">{{ $submission['subject'] ?? $submission['purpose'] ?? '-' }}</p>
                 </div>
 
                 {{-- INFO TAMBAHAN UNTUK KREDIT --}}
                 @if($type === 'CREDIT')
                     <div class="flex flex-col gap-1">
                         <p class="text-gray-500">Jumlah Pengajuan</p>
-                        <p class="font-medium text-blue-600">Rp {{ number_format($submission->credit_amount ?? 0, 0, ',', '.') }}</p>
+                        <p class="font-medium text-blue-600">Rp {{ number_format($submission['amount'] ?? 0, 0, ',', '.') }}</p>
                     </div>
 
                     <div class="flex flex-col gap-1">
                         <p class="text-gray-500">Jangka Waktu</p>
-                        <p class="font-medium">{{ $submission->credit_term ?? '-' }} Bulan</p>
+                        <p class="font-medium">{{ $submission['term'] ?? '-' }} Bulan</p>
                     </div>
                 @endif
             </div>

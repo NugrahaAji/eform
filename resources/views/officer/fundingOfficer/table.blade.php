@@ -291,15 +291,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Delete Modal Handler
 function setDeleteRoute(route) {
-    const deleteForm = document.getElementById('delete-form');
-    if (deleteForm) {
-        deleteForm.action = route;
-        // Trigger modal open
-        const modal = document.getElementById('delete-modal');
-        if (modal) {
-            modal.dispatchEvent(new CustomEvent('open-modal-delete'));
-        }
-    }
+    window.dispatchEvent(new CustomEvent('set-delete-route', { detail: { route: route } }));
+    window.dispatchEvent(new CustomEvent('open-modal-delete'));
 }
 </script>
 @endpush

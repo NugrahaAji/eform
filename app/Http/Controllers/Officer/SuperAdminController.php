@@ -42,9 +42,8 @@ public function index()
         $creditData = $this->creditAppService->getIndexData();
 
         // ===== 2. DATA PENGADUAN =====
-        $complaintStats = $this->complaintService->getComplaintStats();
+        $complaintStats = $this->complaintService->getDashboardStats();
         $pendingComplaints = $this->complaintService->getPendingComplaints();
-        $todayPendingComplaints = $this->complaintService->getTodaysPendingComplaints();
 
         // ===== 3. DATA AKUN =====
         $allUsers = $this->userService->getAllUsers();
@@ -101,32 +100,30 @@ public function index()
                 ];
             });
 
-        // Ambil recent complaints - FIXED
+        // Ambil recent complaints
         $recentComplaintsData = collect($pendingComplaints)
-            ->sortByDesc(function($complaint) {
-                return is_object($complaint) ? $complaint->created_at : ($complaint['created_at'] ?? null);
-            })
+            ->sortByDesc(fn ($c) => is_object($c) ? $c->created_at : ($c['created_at'] ?? null))
             ->take(5)
-            ->map(function($complaint) {
+            ->map(function ($complaint) {
                 if (is_object($complaint)) {
                     return [
-                        'id' => (string)($complaint->_id ?? $complaint->id),
-                        'type' => 'complaint',
+                        'id'            => (string) ($complaint->_id ?? $complaint->id),
+                        'type'          => 'complaint',
                         'activity_type' => 'Pengaduan Baru',
-                        'name' => $complaint->maker[0]['name'] ?? '-',
-                        'status' => $complaint->status ?? 'SUBMITTED',
-                        'created_at' => $complaint->created_at ?? null,
-                        'resi_number' => $complaint->resi_number ?? '-',
+                        'name'          => $complaint->maker['name'] ?? '-',
+                        'status'        => $complaint->status ?? 'SUBMITTED',
+                        'created_at'    => $complaint->created_at ?? null,
+                        'resi_number'   => $complaint->resi_number ?? '-',
                     ];
                 }
                 return [
-                    'id' => $complaint['id'] ?? '-',
-                    'type' => 'complaint',
+                    'id'            => $complaint['id'] ?? '-',
+                    'type'          => 'complaint',
                     'activity_type' => 'Pengaduan Baru',
-                    'name' => $complaint['name'] ?? '-',
-                    'status' => $complaint['status'] ?? 'SUBMITTED',
-                    'created_at' => $complaint['created_at'] ?? null,
-                    'resi_number' => $complaint['resi_number'] ?? '-',
+                    'name'          => $complaint['name'] ?? '-',
+                    'status'        => $complaint['status'] ?? 'SUBMITTED',
+                    'created_at'    => $complaint['created_at'] ?? null,
+                    'resi_number'   => $complaint['resi_number'] ?? '-',
                 ];
             });
 
@@ -156,8 +153,8 @@ public function index()
             'total_complaints' => $complaintStats['total'] ?? 0,
             'pending_complaints' => $complaintStats['pending'] ?? 0,
             'responded_complaints' => $complaintStats['responded'] ?? 0,
-            'today_complaints' => is_array($todayPendingComplaints) ? count($todayPendingComplaints) : $todayPendingComplaints->count(),
-            'new_complaints_count' => is_array($todayPendingComplaints) ? count($todayPendingComplaints) : $todayPendingComplaints->count(),
+            'today_complaints' => $complaintStats['today_pending'] ?? 0,
+            'new_complaints_count' => $complaintStats['today_pending'] ?? 0,
 
             // Akun
             'total_users' => $totalUsers,
@@ -275,10 +272,10 @@ public function index()
     public function applicationHistory()
     {
         try {
-            $approved = $this->creditAppService->getApprovedApplications();
-            $rejected = $this->creditAppService->getRejectedApplications();
-            $mergedApplications = $approved->merge($rejected)->sortByDesc('created_at');
-            $formattedData = $this->creditAppService->formatApplicationsForTable($mergedApplications);
+            // Single DB query instead of two queries + PHP merge
+            $formattedData = $this->creditAppService->formatApplicationsForTable(
+                $this->creditAppService->getProcessedApplications()
+            );
 
             return view('officer.superAdmin.table', [
                 'pageTitle' => 'Histori Pengajuan Kredit | e-Form Bank Lampung',

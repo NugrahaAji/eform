@@ -17,27 +17,29 @@ class ComplaintService
     public function __construct(ComplaintRepository $complaintRepo, UserRepository $userRepo)
     {
         $this->complaintRepo = $complaintRepo;
-        $this->userRepo = $userRepo;
+        $this->userRepo      = $userRepo;
     }
 
-    // ===== POST function
+    // ===================================================
+    // CREATE
+    // ===================================================
+
     public function createComplaint(array $data)
     {
         try {
             $complaintData = [
-                'status' => 'SUBMITTED',
-                'resi_number' => 'PO' . strtoupper(uniqid()),
-                'maker' => [
-                    [
-                        'name' => $data['name'],
-                        'email' => $data['email'],
-                        'phone' => $data['phone'],
-                        'rekening' => $data['rekening'] ?? null,
-                    ]
+                'status'        => 'SUBMITTED',
+                'resi_number'   => 'PO' . strtoupper(uniqid()),
+                // maker is now a plain OBJECT (not array of objects)
+                'maker'         => [
+                    'name'     => $data['name'],
+                    'email'    => $data['email'],
+                    'phone'    => $data['phone'],
+                    'rekening' => $data['rekening'] ?? null,
                 ],
-                'subject' => $data['subject'],
-                'detail' => $data['detail'],
-                'responder' => null,
+                'subject'       => $data['subject'],
+                'detail'        => $data['detail'],
+                'responder'     => null,
                 'response_text' => null,
                 'response_date' => null,
             ];
@@ -48,31 +50,25 @@ class ComplaintService
                 throw new \Exception('Repository gagal membuat complaint');
             }
 
-            // Kirim email notifikasi ke nasabah
-            $recipientEmail = $complaint->maker[0]['email'] ?? null;
-            $recipientName = $complaint->maker[0]['name'] ?? 'Nasabah';
+            $recipientEmail = $complaint->maker['email'] ?? null;
 
             if ($recipientEmail) {
                 try {
                     Mail::to($recipientEmail)->send(new NotificationMail($complaint));
-
                     Log::info('Notification email sent successfully', [
-                        'complaint_id' => $complaint->_id,
+                        'complaint_id'    => $complaint->_id,
                         'recipient_email' => $recipientEmail,
-                        'resi_number' => $complaint->resi_number
+                        'resi_number'     => $complaint->resi_number,
                     ]);
                 } catch (\Exception $e) {
-                    // Log error tapi tetap lanjut karena complaint sudah tersimpan
                     Log::error('Failed to send notification email', [
-                        'complaint_id' => $complaint->_id,
+                        'complaint_id'    => $complaint->_id,
                         'recipient_email' => $recipientEmail,
-                        'error' => $e->getMessage()
+                        'error'           => $e->getMessage(),
                     ]);
                 }
             } else {
-                Log::warning('No email found for complaint notification', [
-                    'complaint_id' => $complaint->_id
-                ]);
+                Log::warning('No email found for complaint notification', ['complaint_id' => $complaint->_id]);
             }
 
             return $complaint;
@@ -83,124 +79,58 @@ class ComplaintService
         }
     }
 
-    public function formatComplaintsForTable($complaints)
-    {
-        return $complaints->map(function ($complaint) {
-            return [
-                'id' => (string)($complaint->_id ?? $complaint->id),
+    // ===================================================
+    // RESPOND
+    // ===================================================
 
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'subject' => $complaint->subject ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-                'status' => $complaint->status ?? '-',
-                'respond_date' => $complaint->respond_date ?? $complaint->updated_at ?? null,
-                'resi_number' => $complaint->resi_number ?? '-',
-                'created_at' => $complaint->created_at ?? null,
-
-                // Custom searchable string for search functionality
-                'searchable' => strtolower(
-                    ($complaint->maker[0]['name'] ?? '') . ' ' .
-                    ($complaint->subject ?? '') . ' ' .
-                    ($complaint->maker[0]['email'] ?? '') . ' ' .
-                    ($complaint->maker[0]['phone'] ?? '') . ' ' .
-                    ($complaint->resi_number ?? '')
-                ),
-            ];
-        })->toArray();
-    }
-
-    public function respondToComplaint($id, $responseText)
+    public function respondToComplaint($id, $responseText, $responderName = null)
     {
         try {
-            // Cari complaint
             $complaint = $this->complaintRepo->findById($id);
+
             if (!$complaint) {
                 return false;
             }
 
-            // Update complaint dengan response
-            $result = $this->complaintRepo->respond($id, $responseText);
+            $result = $this->complaintRepo->respond($id, $responseText, $responderName);
 
             if (!$result) {
                 return false;
             }
 
-            // Ambil complaint yang sudah di-update untuk mendapat data terbaru
             $updatedComplaint = $this->complaintRepo->findById($id);
+            $recipientEmail   = $updatedComplaint->maker['email'] ?? null;
 
-            // Ambil email dari maker
-            $recipientEmail = $updatedComplaint->maker[0]['email'] ?? null;
-            $recipientName = $updatedComplaint->maker[0]['name'] ?? 'Nasabah';
-
-            // Kirim email jika email tersedia
             if ($recipientEmail) {
                 try {
                     Mail::to($recipientEmail)->send(new ResponseMail($updatedComplaint, $responseText));
-
                     Log::info('Response email sent successfully', [
-                        'complaint_id' => $id,
+                        'complaint_id'    => $id,
                         'recipient_email' => $recipientEmail,
-                        'resi_number' => $updatedComplaint->resi_number
+                        'resi_number'     => $updatedComplaint->resi_number,
                     ]);
                 } catch (\Exception $e) {
-                    // Log error tapi tetap return true karena update sudah berhasil
                     Log::error('Failed to send response email', [
-                        'complaint_id' => $id,
+                        'complaint_id'    => $id,
                         'recipient_email' => $recipientEmail,
-                        'error' => $e->getMessage()
+                        'error'           => $e->getMessage(),
                     ]);
                 }
             } else {
-                Log::warning('No email found for complaint', [
-                    'complaint_id' => $id
-                ]);
+                Log::warning('No email found for complaint', ['complaint_id' => $id]);
             }
 
             return $result;
 
         } catch (\Exception $e) {
-            Log::error('Error in respondToComplaint', [
-                'complaint_id' => $id,
-                'error' => $e->getMessage()
-            ]);
+            Log::error('Error in respondToComplaint', ['complaint_id' => $id, 'error' => $e->getMessage()]);
             throw $e;
         }
     }
 
-    // ===== GET functions
-    public function getAllComplaints()
-    {
-        return $this->complaintRepo->all()->map(function ($complaint) {
-            return [
-                'id' => $complaint->_id,
-                'resi_number' => $complaint->resi_number,
-                'name' => $complaint->maker[0]['name'] ?? '-',
-                'email' => $complaint->maker[0]['email'] ?? '-',
-                'phone' => $complaint->maker[0]['phone'] ?? '-',
-                'subject' => $complaint->subject ?? '-',
-                'status' => $complaint->status,
-                'created_at' => $complaint->created_at->format('d-m-Y H:i'),
-            ];
-        });
-    }
-
-    public function getTodaysPendingComplaints()
-    {
-        $today = now()->startOfDay();
-        return $this->complaintRepo->getPending()->filter(function ($complaint) use ($today) {
-            return $complaint->created_at->greaterThanOrEqualTo($today);
-        });
-    }
-
-    public function getTodaysRespondedComplaints()
-    {
-        $today = now()->startOfDay();
-        return $this->complaintRepo->getResponded()->filter(function ($complaint) use ($today) {
-            return $complaint->created_at->greaterThanOrEqualTo($today);
-        });
-    }
+    // ===================================================
+    // READ / LISTING
+    // ===================================================
 
     public function getPendingComplaints()
     {
@@ -213,11 +143,66 @@ class ComplaintService
     }
 
     /**
-     * Get complaint detail by ID - Returns formatted array like getApplicationDetail
-     *
-     * @param string $id
-     * @return array|null
+     * Returns formatted array usable as table rows.
      */
+    public function formatComplaintsForTable($complaints)
+    {
+        return $complaints->map(fn ($complaint) => [
+            'id'          => (string) ($complaint->_id ?? $complaint->id),
+            'name'        => $complaint->maker['name'] ?? '-',
+            'subject'     => $complaint->subject ?? '-',
+            'email'       => $complaint->maker['email'] ?? '-',
+            'phone'       => $complaint->maker['phone'] ?? '-',
+            'rekening'    => $complaint->maker['rekening'] ?? '-',
+            'status'      => $complaint->status ?? '-',
+            'respond_date'=> $complaint->response_date ?? $complaint->updated_at ?? null,
+            'resi_number' => $complaint->resi_number ?? '-',
+            'created_at'  => $complaint->created_at ?? null,
+            'searchable'  => strtolower(
+                ($complaint->maker['name'] ?? '') . ' ' .
+                ($complaint->subject ?? '') . ' ' .
+                ($complaint->maker['email'] ?? '') . ' ' .
+                ($complaint->maker['phone'] ?? '') . ' ' .
+                ($complaint->resi_number ?? '')
+            ),
+        ])->toArray();
+    }
+
+    /**
+     * Single call to get all complaint stats for a dashboard.
+     * Delegates to the repository's optimized getStats().
+     */
+    public function getComplaintStats()
+    {
+        return $this->complaintRepo->getStats();
+    }
+
+    /**
+     * Returns all stat counts + today counts in one service call
+     * for dashboard controllers that need both.
+     */
+    public function getDashboardStats()
+    {
+        $stats         = $this->complaintRepo->getStats();
+        $todayPending  = $this->complaintRepo->getTodayPending()->count();
+        $todayResponded = $this->complaintRepo->getTodayResponded()->count();
+
+        return array_merge($stats, [
+            'today_pending'   => $todayPending,
+            'today_responded' => $todayResponded,
+        ]);
+    }
+
+    public function getTodaysPendingCount()
+    {
+        return $this->complaintRepo->getTodayPending()->count();
+    }
+
+    public function getTodaysRespondedCount()
+    {
+        return $this->complaintRepo->getTodayResponded()->count();
+    }
+
     public function getComplaintById($id)
     {
         $complaint = $this->complaintRepo->findById($id);
@@ -226,31 +211,24 @@ class ComplaintService
             return null;
         }
 
-        // Format data untuk view detail (mirip dengan getApplicationDetail di CreditApplicationService)
-        $maker = $complaint->maker ?? [];
-        $makerData = $maker[0] ?? [];
-
         return [
-            'id' => $complaint->_id ?? $complaint->id,
-            'resi_number' => $complaint->resi_number ?? '-',
-            'status' => $complaint->status ?? '-',
-            'subject' => $complaint->subject ?? '-',
-            'detail' => $complaint->detail ?? '-',
+            'id'            => $complaint->_id ?? $complaint->id,
+            'resi_number'   => $complaint->resi_number ?? '-',
+            'status'        => $complaint->status ?? '-',
+            'subject'       => $complaint->subject ?? '-',
+            'detail'        => $complaint->detail ?? '-',
 
-            // Maker data - diformat sebagai individual fields, bukan nested object
-            'name' => $makerData['name'] ?? '-',
-            'email' => $makerData['email'] ?? '-',
-            'phone' => $makerData['phone'] ?? '-',
-            'rekening' => $makerData['rekening'] ?? '-',
+            'name'          => $complaint->maker['name'] ?? '-',
+            'email'         => $complaint->maker['email'] ?? '-',
+            'phone'         => $complaint->maker['phone'] ?? '-',
+            'rekening'      => $complaint->maker['rekening'] ?? '-',
 
-            // Response data
-            'responder' => $complaint->responder ?? null,
+            'responder'     => $complaint->responder ?? null,
             'response_text' => $complaint->response_text ?? null,
             'response_date' => $complaint->response_date ?? null,
 
-            // Timestamps
-            'created_at' => $complaint->created_at ?? null,
-            'updated_at' => $complaint->updated_at ?? null,
+            'created_at'    => $complaint->created_at ?? null,
+            'updated_at'    => $complaint->updated_at ?? null,
         ];
     }
 
@@ -262,39 +240,32 @@ class ComplaintService
             return null;
         }
 
-        $complaint->maker_info = (object) [
-            'name' => $complaint->maker[0]['name'] ?? '-',
-            'email' => $complaint->maker[0]['email'] ?? '-',
-            'phone' => $complaint->maker[0]['phone'] ?? '-',
-            'rekening' => $complaint->maker[0]['rekening'] ?? '-',
-        ];
-
-        return $complaint;
-    }
-
-    public function getComplaintStats()
-    {
-        return $this->complaintRepo->getStats();
+        return $this->getComplaintById($complaint->_id);
     }
 
     public function getComplaintStatusByResi($resiNumber)
     {
         $complaint = $this->getComplaintByResi($resiNumber);
+
         if (!$complaint) {
             return null;
         }
-        return $complaint->status;
+
+        return $complaint['status'] ?? null;
     }
 
-    // ===== DELETE function
+    // ===================================================
+    // DELETE
+    // ===================================================
+
     public function deleteComplaint($id)
     {
         $complaint = $this->complaintRepo->findById($id);
+
         if (!$complaint) {
             return false;
         }
 
         return $this->complaintRepo->delete($id);
     }
-
 }

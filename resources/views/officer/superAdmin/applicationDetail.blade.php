@@ -653,8 +653,8 @@
             <template x-if="currentImage && !imageError && !imageLoading">
                 <div class="flex justify-center">
                     <img :src="currentImage"
-                         @load="imageLoading = false; imageError = false"
-                         @error="imageError = true; imageLoading = false"
+                         x-on:load="imageLoading = false; imageError = false"
+                         x-on:error="imageError = true; imageLoading = false"
                          class="max-w-full h-auto rounded-lg border-2 border-gray-200 shadow-lg"
                          alt="Dokumen">
                 </div>

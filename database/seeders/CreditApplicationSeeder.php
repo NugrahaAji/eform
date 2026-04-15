@@ -49,8 +49,14 @@ class CreditApplicationSeeder extends Seeder
         // Generate NIK unique
         $nik = $faker->unique()->numerify('################');
 
-        // Random office codes
-        $officeCodes = ['BL001', 'BL002', 'BL003', 'BL004', 'BL005', 'BL006', 'BL007', 'BL008'];
+        // Random office codes from Model
+        static $officeCodes = null;
+        if ($officeCodes === null) {
+            $officeCodes = \App\Models\Office::where('status', 'ACTIVE')->pluck('office_code')->toArray();
+            if (empty($officeCodes)) {
+                $officeCodes = ['BL001'];
+            }
+        }
         $officeCode = $faker->randomElement($officeCodes);
 
         // Generate resi number

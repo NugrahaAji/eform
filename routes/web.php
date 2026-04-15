@@ -20,6 +20,7 @@ Route::get('/', [BoardingController::class, 'home'])->name('homepage');
 Route::get('/kredit', [BoardingController::class, 'kredit'])->name('kredit');
 
 // Formulir Kredit Pegawai
+// Route::apiResource('formulir-kredit', CreditFormController::class);
 Route::get('/formulir-kredit', [CreditFormController::class, 'showForm'])->name('kredit.form');
 Route::post('/formulir-kredit', [CreditFormController::class, 'store'])->name('kredit.store');
 Route::get('/pengajuan-sukses', [CreditFormController::class, 'success'])->name('kredit.success');
@@ -38,8 +39,8 @@ Route::prefix('check-status')->group(function() {
 // ========== AUTHENTICATION ROUTES ==========
 
 Route::middleware(['guest'])->group(function () {
-    Route::get('/login/admin', [AuthController::class, 'loginPage'])->name('loginPage');
-    Route::post('/login/admin', [AuthController::class, 'login'])->name('login');
+    Route::get('/admin/login', [AuthController::class, 'loginPage'])->name('loginPage');
+    Route::post('/admin/login', [AuthController::class, 'login'])->name('login');
 });
 
 Route::middleware(['auth'])->group(function () {

@@ -12,8 +12,7 @@ class DatabaseSeeder extends Seeder
             OfficeSeeder::class,
             UserSeeder::class,
             CreditApplicationSeeder::class,
-            ComplaintSeeder::class,
-            ProvinceSeeder::class,
+            ComplaintSeeder::class
         ]);
     }
 }
